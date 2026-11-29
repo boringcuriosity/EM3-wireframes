@@ -1174,6 +1174,16 @@
   @keyframes bloom { 0% { opacity: 0; transform: scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  /* ?spot=<meal id>: arriving from Home, the page glides to that meal and a thread of green light traces its edge once */
+  @property --spA { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .meal.spotlit { position: relative; animation: spGlow 2.8s cubic-bezier(.33,1,.68,1) both; }
+  .meal.spotlit::after { content: ""; position: absolute; inset: -3px; padding: 3px; border-radius: inherit; pointer-events: none; z-index: 3;
+    background: conic-gradient(from var(--spA), transparent 0deg, rgba(41,157,107,.4) 30deg, #299D6B 70deg, #fff 92deg, #299D6B 112deg, rgba(41,157,107,.4) 150deg, transparent 185deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: spTrace 2.4s cubic-bezier(.45,0,.25,1) .15s both; }
+  @keyframes spTrace { 0% { --spA: 0deg; opacity: 0; } 8% { opacity: 1; } 82% { opacity: 1; } 100% { --spA: 540deg; opacity: 0; } }
+  @keyframes spGlow { 20%, 70% { box-shadow: 0 0 0 1.5px rgba(41,157,107,.45), 0 0 22px 2px rgba(41,157,107,.3), 0 18px 36px -16px rgba(41,157,107,.55); } }
+  @media (prefers-reduced-motion: reduce) { .meal.spotlit::after { animation: none; opacity: 0; } }
 </style>
 </head>
 <body>
@@ -3431,6 +3441,9 @@ function mealsIn() {
 
   /* ?meal=<id> opens that meal's sheet on arrival, for the doc */
   if (Q.get("meal")) setTimeout(function () { var mm = byId(Q.get("meal")); if (mm) mealSheet(mm); }, 500);
+  if (Q.get("spot")) setTimeout(function () { var el = document.getElementById("meal-" + Q.get("spot")); if (!el) return;
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY - 120, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    setTimeout(function () { el.classList.remove("spotlit"); void el.offsetWidth; el.classList.add("spotlit"); }, 450); }, 600);
 
   /* ---------- the sheet a logged food's tick opens ---------- */
   var MI = {
