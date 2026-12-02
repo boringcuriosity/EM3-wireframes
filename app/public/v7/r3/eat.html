@@ -690,6 +690,26 @@
   .tip.done .askk { display: none; }
   .tip .td { font-size: 12px; color: var(--g-500); line-height: 18px; margin-top: 2px; }
   .tip.done .tt { color: var(--g-500); }
+  /* ?tips=read: a tip is an instruction to read, not a box to tick. Coaches
+     write paragraphs, so the row shows two lines and the sheet holds the rest.
+     Two lines by height, not line-clamp, so no "..." is drawn behind the fade.
+     Read more sits on the second line's end and the words fade out under it;
+     the fade is eased (several stops, not one linear ramp) so the words thin
+     out gently instead of hitting a wall just before the link. */
+  .tip.ins { display: block; position: relative; }
+  .tip.ins .td { font-size: 14px; line-height: 20px; color: var(--g-700); margin-top: 0;
+    max-height: 60px; overflow: hidden; white-space: pre-line; }
+  /* Three lines, then Read more sits on the third line's end and the words
+     fade out under it with eased stops, so the cut never lands as a hard edge */
+  .tip.ins .tipmore { position: absolute; right: 8px; bottom: 0; padding: 0 0 0 72px; border: 0; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--brand-700);
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,.55) 24px,
+      rgba(255,255,255,.88) 44px, #fff 64px);
+    transition: opacity .15s ease-out; }
+  .tipmore:active { opacity: .6; }
+  .tipmore::after { content: ""; position: absolute; inset: -12px -8px -12px 48px; }
+  /* the coach's own line breaks and blank lines, kept as typed */
+  #es-tip .ins-full { font-size: 14px; line-height: 22px; color: var(--g-700); white-space: pre-line; }
 
   /* ---- Ticking a tip, lifted from the To-do in the EM3 wireframes ----
      Transcribed from app/public/v6/assets (taskPop, haloOut, confettiOut,
@@ -2509,6 +2529,21 @@ var MEALS = [
     tips: [{ title: "Soak 5 almonds ready for tomorrow morning", tip: "In a small bowl of water, before bed. Peel them in the morning.", done: false }] }
 ];
 
+/* ?tips=read: tips as coaches actually write them, long paragraphs of how-to.
+   Breakfast and bedtime text is adapted from prod diet templates (moong dal chilla, GLP 2).
+   One instruction block per meal: a coach's paragraphs live in one tip, split by \n in the sheet. */
+var TIPREAD = new URLSearchParams(location.search).get("tips") === "read";
+if (TIPREAD) {
+  MEALS[1].tips = [
+    { title: "How to make the chilla softer and higher in protein", tip: "Soak moong dal for 4 to 6 hours, or overnight, and grind it into a smooth batter with ginger and a green chilli. Mix in grated lauki or chopped onion and tomato. Spread it thin on a hot tawa with half a spoon of oil and cook both sides until golden.\n\nServe it with green chutney or curd rather than sauce. If you are short of time, keep the batter in the fridge for up to 2 days.\n\nStart with the protein and the curd, then the chilla. Eating protein first slows how fast the carbs reach your blood, so your sugar rises more gently after breakfast. Finish within 20 minutes rather than grazing through the morning." }
+  ];
+  /* the two samples Shaheer pasted on 2 Dec, line breaks as the coach typed them */
+  MEALS[0].tips = [{ tip: "🌿 Jeera Water\nSoak 1 tsp cumin seeds in 1 glass of water overnight.\nNext morning, boil it for 2–3 minutes, strain, and drink warm on an empty stomach.\n✅ Key Benefits\n1️⃣ Boosts Digestion (Good with Mounjaro)\n\nGentle on digestion\nMounjaro slows gastric emptying → can cause bloating.\nWarm jeera water helps stimulate digestive enzymes gently → reduces bloating & mild nausea." }];
+  MEALS[3].tips = [{ tip: "🔹 Benefits :\n🌾 High fibre oats + sprouts keep you full longer, supporting steady weight loss as normal appetite returns.\n\nProtein and easy digestion\n💪 Moong sprouts add plant protein, great for muscle health and PCOS-friendly balanced meals.\n🥗 Easy to digest, nutrient-rich, and perfect to stabilise energy and gut health post-injection." }];
+  MEALS[2].tips = [{ title: "Start with the salad", tip: "Eat a bowl of salad before the rest of the plate." }];
+  MEALS[5].tips = [{ title: "Soak 5 almonds ready for tomorrow morning", tip: "Put 5 almonds in a small bowl of water before bed and leave them overnight. In the morning, peel off the skin and eat them first thing, before tea. Soaking makes them easier to digest, and the skin holds compounds that block some of the nutrients, so peeling is worth the minute it takes." }];
+}
+
 /* Each meal's suggested window, read back out of the line the card already
    shows, in minutes. The app decides a log's meal from the time it was eaten,
    so the window is what the confirm step measures a chosen time against. */
@@ -2565,7 +2600,7 @@ var LOGS = {
        came with the day or was added by hand just now */
     m.manual = (m.logExtras ? (m.extras || []).slice() : []);
     m.manual.forEach(function (it) { it.done = true; });
-    m.tips && m.tips.forEach(function (t) { t.done = S.diary.logged === "all" || (S.diary.logged === "mid" && t.title.indexOf("methi") > -1); });
+    m.tips && m.tips.forEach(function (t) { t.done = S.diary.logged === "all" || (S.diary.logged === "mid" && (t.title || "").indexOf("methi") > -1); });
   });
 })();
 
@@ -2797,7 +2832,14 @@ function body(m) {
      only to make that shortcut reversible. What is left is the one thing a
      plan cannot anticipate: that you ate something it does not list. */
   h += elseRow(m);
-  if (m.tips) {
+  if (m.tips && TIPREAD) {
+    /* one block per meal: however many tips the coach wrote, they read as one set of instructions */
+    var all = m.tips.map(function (t) { return t.tip; }).join("\n\n");
+    /* ponytail: a line-count guess decides Read more (about 42 characters a line at 390 wide); measure with scrollHeight if it misfires */
+    h += '<div class="tips"><div class="lab">Instructions</div><div class="tip ins"><div class="td">' +
+      all + '</div>' +
+      (all.split("\n").reduce(function (n, l) { return n + Math.max(1, Math.ceil(l.length / 42)); }, 0) > 3 ? '<button class="tipmore" data-tipmore="' + m.id + '">Read more</button>' : "") + '</div></div>';
+  } else if (m.tips) {
     h += '<div class="tips"><div class="lab">Tips from your coach</div><div class="tiplist">' + m.tips.map(function (t, i) {
       /* a tip's mark is square and grey, not the round green tick, because it
          does not open the confirm step a food's tick opens */
@@ -3616,6 +3658,11 @@ function mealsIn() {
        the logger's KAIRA strip opens */
     var kb = e.target.closest(".kairabtn");
     if (kb) return goLog("kaira", kb.dataset.meal);   /* her chat, in the logger */
+    var tmo = e.target.closest(".tipmore");
+    if (tmo) {
+      var mall = byId(tmo.dataset.tipmore).tips.map(function (t) { return t.tip; }).join("\n\n");
+      return openSheet("es-tip", "Instructions", '<div class="ins-full">' + mall + '</div>');
+    }
     var ta = e.target.closest(".askk");
     if (ta) {
       var tq = ta.dataset.tipask.split("|"), qm = byId(tq[0]), qt = qm.tips[+tq[1]];
