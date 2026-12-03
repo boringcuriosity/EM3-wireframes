@@ -698,7 +698,7 @@
      out gently instead of hitting a wall just before the link. */
   .tip.ins { display: block; position: relative; }
   .tip.ins .td { font-size: 14px; line-height: 20px; color: var(--g-700); margin-top: 0;
-    max-height: 60px; overflow: hidden; white-space: pre-line; }
+    max-height: 60px; overflow: hidden; }
   /* Three lines, then Read more sits on the third line's end and the words
      fade out under it with eased stops, so the cut never lands as a hard edge */
   .tip.ins .tipmore { position: absolute; right: 8px; bottom: 0; padding: 0 0 0 72px; border: 0; cursor: pointer;
@@ -2835,10 +2835,13 @@ function body(m) {
   if (m.tips && TIPREAD) {
     /* one block per meal: however many tips the coach wrote, they read as one set of instructions */
     var all = m.tips.map(function (t) { return t.tip; }).join("\n\n");
-    /* ponytail: a line-count guess decides Read more (about 42 characters a line at 390 wide); measure with scrollHeight if it misfires */
+    /* the card's 3 lines run the text on, so a short line never leaves a gap
+       before Read more; the sheet keeps the coach's line breaks */
+    var flat = all.replace(/([^.!?:,;])?\s*\n+\s*/g, function (_, c) { return c ? c + ". " : " "; });
+    /* ponytail: a length guess decides Read more (about 42 characters a line, 3 lines, at 390 wide); measure with scrollHeight if it misfires */
     h += '<div class="tips"><div class="lab">Instructions</div><div class="tip ins"><div class="td">' +
-      all + '</div>' +
-      (all.split("\n").reduce(function (n, l) { return n + Math.max(1, Math.ceil(l.length / 42)); }, 0) > 3 ? '<button class="tipmore" data-tipmore="' + m.id + '">Read more</button>' : "") + '</div></div>';
+      flat + '</div>' +
+      (flat.length > 126 ? '<button class="tipmore" data-tipmore="' + m.id + '">Read more</button>' : "") + '</div></div>';
   } else if (m.tips) {
     h += '<div class="tips"><div class="lab">Tips from your coach</div><div class="tiplist">' + m.tips.map(function (t, i) {
       /* a tip's mark is square and grey, not the round green tick, because it
