@@ -344,6 +344,12 @@
      back when it was the only thing saying this row was in the meal; now the
      minus and the plus say that, and three greens in one pill left nothing to
      read. */
+  /* the count is a box you can type into; it looks like the old number until tapped */
+  .qin { width: 32px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: #F2F4F7; text-align: center;
+    font: 700 14px/1 Roboto, sans-serif; color: #101828; font-variant-numeric: tabular-nums; outline: none; }
+  .qin:focus { background: #fff; box-shadow: 0 0 0 2px #299D6B; }
+  .qin.big { width: 44px; height: 34px; font-size: 20px; background: rgba(255,255,255,.18); color: #fff; }
+  .qin.big:focus { background: rgba(255,255,255,.28); box-shadow: 0 0 0 2px #fff; }
   .step b { min-width: 24px; text-align: center; font-size: 14px; font-weight: 700; color: #101828; }
 
   /* the coach's plan: one option is chosen, its items tick off one tap each */
@@ -1609,7 +1615,7 @@ function planRow(it) {
       ? '<button class="lgd" data-plan="' + fd.id + ":" + it.qty + '" aria-label="' + esc(fd.name) + ' is logged. Add another serving">' +
         '<span class="tk">' + I.check + "</span></button>"
       : qty
-      ? '<span class="step"><button data-dec="' + fd.id + '" aria-label="One less ' + esc(fd.name) + '">' + I.minus + "</button><b>" + qty + "</b>" +
+      ? '<span class="step"><button data-dec="' + fd.id + '" aria-label="One less ' + esc(fd.name) + '">' + I.minus + "</button>" + '<input class="qin" inputmode="numeric" maxlength="2" data-qn="' + fd.id + '" value="' + qty + '" aria-label="How many">' +
         '<button data-inc="' + fd.id + '" aria-label="One more ' + esc(fd.name) + '">' + I.plusSm + "</button></span>"
       : '<button class="add" data-plan="' + fd.id + ":" + it.qty + '" aria-label="Add ' + esc(fd.name) + '">' + I.plus + "</button>") +
     "</div>";
@@ -1622,7 +1628,7 @@ function foodRow(fd) {
     '<button class="nm"><b>' + esc(fd.name) + I.chev + '</b><span>' + esc(fd.unit) + " · " + fd.kcal + " kcal" + '</span></button>' +
     '<button class="heart' + (fav ? " on" : "") + '" data-fav="' + fd.id + '" aria-label="' + (fav ? "Remove from favourites" : "Add to favourites") + '">' + I.heart(fav) + '</button>' +
     (qty
-      ? '<span class="step"><button data-dec="' + fd.id + '" aria-label="One less ' + esc(fd.name) + '">' + I.minus + '</button><b>' + qty + '</b>' +
+      ? '<span class="step"><button data-dec="' + fd.id + '" aria-label="One less ' + esc(fd.name) + '">' + I.minus + '</button><input class="qin" inputmode="numeric" maxlength="2" data-qn="' + fd.id + '" value="' + qty + '" aria-label="How many">' +
         '<button data-inc="' + fd.id + '" aria-label="One more ' + esc(fd.name) + '">' + I.plusSm + '</button></span>'
       : '<button class="add" data-inc="' + fd.id + '" aria-label="Add ' + esc(fd.name) + '">' + I.plus + '</button>') +
     "</div>";
@@ -1851,7 +1857,7 @@ function renderSheet() {
       return '<div class="trayrow">' +
         '<button class="nm" data-qty="' + it.id + '"><b>' + esc(fd.name) + "</b>" +
         "<span>" + (it.qty > 1 ? it.qty + " x " : "") + esc(fd.unit) + " \u00b7 " + Math.round(fd.kcal * it.qty) + " kcal</span></button>" +
-        '<div class="st2"><button data-dec="' + it.id + '" aria-label="' + (it.qty === 1 ? "Remove " : "One less ") + esc(fd.name) + '">' + MN + "</button><b>" + it.qty + "</b>" +
+        '<div class="st2"><button data-dec="' + it.id + '" aria-label="' + (it.qty === 1 ? "Remove " : "One less ") + esc(fd.name) + '">' + MN + "</button>" + '<input class="qin" inputmode="numeric" maxlength="2" data-qn="' + it.id + '" value="' + it.qty + '" aria-label="How many">' +
         '<button data-inc="' + it.id + '" aria-label="One more ' + esc(fd.name) + '">' + PL + "</button></div></div>";
     }).join("") + "</div>";
   } else if (s.kind === "tray") {
@@ -1867,7 +1873,7 @@ function renderSheet() {
       return '<div class="pi"><div class="t"><div class="nm2">' + esc(fd.name) + '</div><div class="mt">' +
         (it.qty > 1 ? it.qty + " x " : "") + esc(fd.unit) + " \u00b7 " + Math.round(fd.kcal * it.qty) + " kcal</div></div>" +
         '<div class="ctl"><button class="tc2" data-itime="' + it.id + '" aria-label="Change the time for ' + esc(fd.name) + ", now " + fmtTime(itemTime(it)) + '">' + CLK + fmtTime(itemTime(it)) + "</button>" +
-        '<div class="st2"><button data-dec="' + it.id + '" aria-label="' + (it.qty === 1 ? "Remove " : "One less ") + esc(fd.name) + '">' + MIN + "</button><b>" + it.qty + "</b>" +
+        '<div class="st2"><button data-dec="' + it.id + '" aria-label="' + (it.qty === 1 ? "Remove " : "One less ") + esc(fd.name) + '">' + MIN + "</button>" + '<input class="qin" inputmode="numeric" maxlength="2" data-qn="' + it.id + '" value="' + it.qty + '" aria-label="How many">' +
         '<button data-inc="' + it.id + '" aria-label="One more ' + esc(fd.name) + '">' + PLS + "</button></div></div></div>";
     }).join("") +
       '<div class="rft"><div class="tot"><span>Total</span><b>' + kcalTotal() + ' kcal</b></div>' +
@@ -1909,7 +1915,7 @@ function renderSheet() {
         /* once it is in, the same place becomes the control that changes it */
         ? '<div class="qstep"><button id="qMinus" aria-label="' +
             (q2 === 1 ? "Take it out of this meal" : "One less") + '">' + I.minus + "</button>" +
-            '<span class="v"><b>' + q2 + "</b><i>" + esc(unitPlural(fd.unit, q2)) + "</i></span>" +
+            '<span class="v"><input class="qin big" inputmode="numeric" maxlength="2" data-qn="' + S.sheet.id + '" value="' + q2 + '" aria-label="How many"><i>' + esc(unitPlural(fd.unit, q2)) + "</i></span>" +
             '<button id="qPlus" aria-label="One more">' + I.plusSm + "</button></div>"
         : '<button class="sok" id="qSave">' + (s.plan ? "Log it" : "Add to meal") + "</button>");
   }
@@ -2351,10 +2357,19 @@ function save() {
 }
 
 /* ---------- events ---------- */
+/* a typed count lands when the box is left or Enter is pressed; empty or 0 puts the old count back (minus at 1 still removes) */
+document.addEventListener("input", function (e) { if (e.target.dataset && e.target.dataset.qn) e.target.value = e.target.value.replace(/\D/g, ""); });
+document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.dataset && e.target.dataset.qn) e.target.blur(); });
+document.addEventListener("change", function (e) {
+  var f = e.target, id = f.dataset && f.dataset.qn; if (!id) return;
+  var cur = S.items.filter(function (x) { return x.id === id; })[0], v = parseInt(f.value, 10);
+  if (cur && v > 0 && v !== cur.qty) bump(id, v - cur.qty); else render();
+});
 document.addEventListener("click", function (e) {
   var t = e.target;
   var hit = function (sel) { return t.closest(sel); };
 
+  if (hit("[data-qn]")) return;
   var inc = hit("[data-inc]"); if (inc) return bump(inc.getAttribute("data-inc"), 1, inc);
   var dec = hit("[data-dec]"); if (dec) return bump(dec.getAttribute("data-dec"), -1);
   var rm = hit("[data-rm]"); if (rm) { S.items = S.items.filter(function (x) { return x.id !== rm.getAttribute("data-rm"); }); return render(); }

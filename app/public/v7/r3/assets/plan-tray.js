@@ -102,7 +102,7 @@
     ".pts .wc div{height:44px;display:grid;place-items:center;scroll-snap-align:center;font:500 20px/1 Roboto,sans-serif;color:#98A2B3;font-variant-numeric:tabular-nums;cursor:pointer;transition:color .15s ease-out}",
     ".pts .wc div.on{color:#101828;font-weight:700}",
     ".pts .st{display:flex;align-items:center;height:36px;border:1px solid #E4E7EC;border-radius:10px;flex-shrink:0}",
-    ".pts .st button{width:34px;height:36px;border:0;background:none;color:#299D6B;display:grid;place-items:center;cursor:pointer}.pts .st b{min-width:18px;text-align:center;font:600 15px/1 Roboto,sans-serif;font-variant-numeric:tabular-nums}",
+    ".pts .st button{width:34px;height:36px;border:0;background:none;color:#299D6B;display:grid;place-items:center;cursor:pointer}.pts .st input{width:30px;height:28px;padding:0;border:0;border-radius:6px;background:#F2F4F7;text-align:center;font:600 15px/1 Roboto,sans-serif;color:#101828;font-variant-numeric:tabular-nums;outline:none;-moz-appearance:textfield}.pts .st input:focus{background:#fff;box-shadow:0 0 0 2px #299D6B}",
     ".pts .ft{position:sticky;bottom:0;display:flex;align-items:center;gap:16px;margin:4px -16px 0;padding:14px 16px calc(14px + var(--gf-home-h,20px));background:#fff;border-top:1px solid #F2F4F7}",
     ".pts .ft .tot span{display:block}.pts .ft .tot b{display:block;font:700 18px/24px Roboto,sans-serif;color:#101828;font-variant-numeric:tabular-nums}.pts .ft .tot span{font:400 12px/16px Roboto,sans-serif;color:#667085}",
     ".pts .ft .done{flex:1;width:auto;margin-bottom:7px}",
@@ -409,7 +409,7 @@
         return '<div class="pi"><div class="t"><div class="nm">' + x.it.name + '</div><div class="mt">' + helping(x) + " · " + Math.round(x.it.cal / x.it.n * x.n) + " kcal</div></div>" +
           '<div class="ctl"><button class="tc' + (future(x) ? " fut" : "") + '" data-pt="wheel" data-i="' + i + '" aria-label="Change the time for ' + x.it.name + ', now ' + fmt(x.time) + '">' + CLOCK + fmt(x.time) + "</button>" +
           /* minus at one takes the food out; the label says so, the glyph stays a minus */
-          '<div class="st"><button data-pt="dec" data-i="' + i + '" aria-label="' + (x.n === 1 ? "Remove " : "One less ") + x.it.name + '">' + MINUS + "</button><b>" + x.n + "</b>" +
+          '<div class="st"><button data-pt="dec" data-i="' + i + '" aria-label="' + (x.n === 1 ? "Remove " : "One less ") + x.it.name + '">' + MINUS + '</button><input inputmode="numeric" maxlength="2" data-qn="' + i + '" value="' + x.n + '" aria-label="How many ' + x.it.name + '">' +
           '<button data-pt="inc" data-i="' + i + '" aria-label="One more ' + x.it.name + '">' + PLUS + "</button></div></div></div>";
       }).join("") +
       /* the sheet ends the job: Log is here, with the total beside it, so there is no Done that only closes */
@@ -584,6 +584,21 @@
       setTimeout(function () { sheet.querySelectorAll(".tc").forEach(function (c) { c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }); }, 60);
       return;
     }
+  });
+
+  /* typing a count: the row's helping, kcal and the total update as you type; an empty or 0 box goes back to 1 on leaving it */
+  document.addEventListener("input", function (e) {
+    var f = e.target.closest && e.target.closest("[data-qn]"); if (!f || !T) return;
+    f.value = f.value.replace(/\D/g, "");
+    var x = T.items[+f.dataset.qn], v = parseInt(f.value, 10); if (!x || !(v > 0)) return;
+    x.n = v;
+    f.closest(".pi").querySelector(".mt").textContent = helping(x) + " \u00b7 " + Math.round(x.it.cal / x.it.n * x.n) + " kcal";
+    sheet.querySelector(".ft .tot b").textContent = kcal() + " kcal";
+    render();
+  });
+  document.addEventListener("change", function (e) {
+    var f = e.target.closest && e.target.closest("[data-qn]"); if (!f || !T) return;
+    if (!(parseInt(f.value, 10) > 0)) { T.items[+f.dataset.qn].n = 1; render(); review(); }
   });
 
   /* ?pt=future: the sheet with later times. ?pt=long: the same, with long dish names, for the 2 line limit on a name */

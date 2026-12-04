@@ -893,15 +893,16 @@ var PIN=null;   /* the bar whose tooltip a tap has pinned open */
 var TOUCH=matchMedia('(hover:none)').matches;
 
 /* ---------- side panel: the plan, when they move, what they add ---------- */
-function prow(c,val,of,unit,frac,foot){
-  return `<div class="prow">${ctile(c)}<div class="pm"><span class="n">${CMP.find(x=>x.k==c).name}<span class="g"><b>${val}</b> / ${of}${unit}</span></span>
+/* share of the plan done, not raw units, so it reads the same whatever goals a plan sets */
+function prow(c,frac,foot){
+  return `<div class="prow">${ctile(c)}<div class="pm"><span class="n">${CMP.find(x=>x.k==c).name}<span class="g"><b>${Math.round(frac*100)}%</b></span></span>
     <div class="meter" style="--mc:${CMP.find(x=>x.k==c).col}"><i style="width:${Math.min(1,frac)*100}%"></i></div>${foot?`<span class="prow-f">${foot}</span>`:''}</div></div>`;
 }
 function plan(a,one){
   return `<div class="grp"><h5>Plan done${one?'':', a day'}${tip('the plan',HELP.plan,'r')}</h5>`+
-    prow('w',nf(a.burned),PLAN.kcal,' kcal',a.burned/PLAN.kcal,one?(one.own?`Includes ${one.own.n}, ${one.own.kcal} kcal, logged by Sahana`:''):`Full on <b>${a.fullW} of ${a.nl}</b> days`)+
-    prow('m',one?one.moves:a.moves.toFixed(1),PLAN.moves,'',a.moves/PLAN.moves,one?'':`All done on <b>${a.allM} of ${a.nl}</b> days`)+
-    prow('s',nf(a.steps),nf(PLAN.steps),'',a.steps/PLAN.steps,one?'':`Goal met on <b>${a.goalS} of ${a.nl}</b> days`)+`</div>`;
+    prow('w',a.burned/PLAN.kcal,one?(one.own?`Includes ${one.own.n}, ${one.own.kcal} kcal, logged by Sahana`:''):'')+
+    prow('m',(one?one.moves:a.moves)/PLAN.moves)+
+    prow('s',a.steps/PLAN.steps)+`</div>`;
 }
 function side(){
   const el=document.getElementById('side'),b=state.sel!=null?B[state.sel]:null;
