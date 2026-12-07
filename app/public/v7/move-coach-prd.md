@@ -130,10 +130,11 @@ Escape closes the question and keeps editing.
 | Field | Rules |
 |---|---|
 | Exercise Name | Up to 50 characters. Required: "*Plan name required". From a template: the template's name. |
-| Indication | Read only, from the patient. |
 | Start Date | Today or later, from the date picker only. Default today. |
-| Select Disease | Diabetes, Fatty liver, PCOS, Thyroid, GLP, Obesity. Default Diabetes. Changing it resets the assessment. |
-| Select Assessment | The patient's assessments for that disease. |
+
+Indication, Select Disease and Select Assessment are no longer on step 1. The assessment is read from **View assessment** (top right, beside the X), a side panel with Shared profile, Baseline and Follow-ups, and a "Show N unanswered" toggle.
+
+**Intensity:** the closed dropdown shows only the level (Light, Moderate, Vigorous); the MET value appears only beside each option in the open list.
 
 ### Weeks and days
 
@@ -220,8 +221,8 @@ In Small moves and Steps goal, Copy this day is off until something is set ("Set
 Title: "Copy exercise plan" / "Copy small moves" / "Copy steps goal".
 - **Copy:** "Day N", "Routine N only" (when the day has more than one), "{Part} only" (small moves), or "All of week W". A line under it says what goes: "Week 1, Day 1: 2 routines, 45 min", "Every day of week W goes to the same day in the weeks you pick." and so on.
 - **To:** "Rest of week W", "Day N of every week", "Every day of the plan", "Clear all"; for a week, "All other weeks". Edited by hand it reads "Your own pick on the grid".
-- **Grid:** a row per week, a column per day (D1 to D7); a row or column header picks the lot. Legend: "Copying from", "Copying to", "Already set".
-- **On days already set** (not for steps): **"Replace what is there"** (default) or **"Add to it"**.
+- **Grid:** a row per week, a column per day (D1 to D7); a row or column header picks the lot. Legend at the top right of the grid card, drawn as mini grid cells with the same icons: "From", "To", "Has a routine" (a white cell with a small indigo dot at the top right; an empty day is a white cell with no dot).
+- **If a day has a routine** (not for steps): **"Replace what is there"** (default) or **"Add additional exercises to it"** (merges these exercises into the routine already there).
 - Foot: "N days picked" (or "Pick days on the grid"), **"Cancel"**, **"Copy to N days"**. Toast: "Copied to N days".
 
 Rules: replacing a whole day replaces its rest day status too; a working day copied onto a rest day makes it a working day. Small moves added are de-duplicated by title. A No Moves Day copies with a whole day, never with one part.
@@ -233,12 +234,12 @@ Rules: replacing a whole day replaces its rest day status too; a working day cop
 - "Short bits of everyday movement, split across the parts of the day. The user ticks the ones you set here; they cannot add their own. Set a day, then copy it to as many days or weeks as you like." **"Edit times"**.
 - Weeks and days as in Step 1, each day saying "N moves", "No small moves" or "Not set".
 - Over the day: "Week W, Day D" and "N small moves" / "Nothing set yet", **"Mark as No Moves Day"**, **"Clear day"**, the copy buttons.
-- **Four part cards** (icon, name, window, count). Each small move: a **headline** (up to 60, required: "Give each small move a headline, or remove it") and **a line on why it helps** (up to 140). A dashed full width **"Add small move"** box in every part. No limit per part.
+- **Four part cards** (icon, name, window, count). **Coaches pick small moves from a fixed list; they don't type their own.** Each card has a **"Select small move"** dropdown listing that part's moves and the anytime ones (title over its line; no time, no tags), with a **"Search small moves"** box at the top that filters by title or line as you type ("No small move matches" when nothing fits). A move already on the day is left out of the list; when none are left the button reads "All small moves added". Picking adds it ("{title} added") and closes the list. A picked move shows read-only, title over its line, with a remove button. A dashed full width **"Add small move"** box in every part. No limit per part.
 - **No Moves Day:** "Day N has no small moves" · "Small moves won’t count in Momentum this day. Unmark it to plan moves." The moves stay underneath.
 
 ### Suggestions
 
-A bulb on each part card opens that part's suggestions, each with **"+ Add"** (or "✓ Added"). Toast: "{title} added". Titles are actions; no times or tags are shown.
+The list each "Select small move" dropdown shows. Titles are actions; options show only the title and its line, with no time or tags. (The bulb tip and free-text headline and line fields are removed.)
 
 | Part | Suggestion | Line |
 |---|---|---|
@@ -394,7 +395,7 @@ The score sits over each day, with a badge for their own workouts. Legend: "Done
 
 | # | Question | Notes |
 |---|---|---|
-| 1 | Two routines at the same time of day | Decided: one routine per time of day. Add a Routine and the time picker already block a taken part. Copying with "Add to it", or copying one routine, merges its exercises into the routine already at that time. |
+| 1 | Two routines at the same time of day | Decided: one routine per time of day. Add a Routine and the time picker already block a taken part. Copying with "Add additional exercises to it", or copying one routine, merges its exercises into the routine already at that time. |
 | 2 | The coach KAIRA says "each part of the day adds 10 points" | It is about 4 (15 ÷ 4). Fix the reply. |
 | 3 | Small moves for each level of mobility | The deck has Mild, Moderate and Wheelchair versions; the builder offers only the "No limitation" ones. Show the patient's level's version? |
 | 4 | Must-have small moves | Marked in the data; not shown to the coach. Show them, or pre-fill them? |

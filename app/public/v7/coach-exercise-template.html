@@ -384,7 +384,7 @@
   .hmb img{width:14px;opacity:.6;transition:transform .25s ease}
   /* the table: more room for names, and units readable in full */
   .cols,.row{grid-template-columns:17.5% 8% 8.5% 8.5% 11.5% 11.5% 10.5% 11.5% 7% 5.5%}
-  /* intensity: a small dropdown, the level over its MET value */
+  /* intensity: a small dropdown showing only the level; the MET value is shown only on the options in the open list */
   .isel{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;max-width:132px;height:36px;padding:0 8px 0 10px;border:1px solid #d0d5dd;border-radius:6px;background:#fff;cursor:pointer;text-align:left}
   .isel:hover{border-color:var(--primary)}
   .isel .v{display:flex;flex-direction:column;min-width:0;line-height:14px}
@@ -533,8 +533,9 @@
   .days button .ic{width:14px;height:14px}
   .days button.isrest{color:var(--ind-ink)}
   /* a readout, not a control: plain text, no fill, no green */
-  .daytot{padding:0;border-radius:0;background:none;color:#667085;font-size:13.5px}
-  .daytot b{color:#101828;font-weight:600}
+  /* same readout as a routine total, but a teal fade so the day total reads as the level above the routine (indigo) */
+  .daytot{display:flex;align-items:baseline;gap:10px;padding:8px 14px 8px 48px;border-radius:var(--r-sm);background:linear-gradient(to left,#D6F1EE 0%,rgba(226,245,242,.6) 55%,rgba(226,245,242,0) 100%);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+  .daytot b{font-size:18px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);font-variant-numeric:tabular-nums}
 
   /* actions: one solid green, the rest as tinted chips in their own GoodFlip tone */
   .acts{align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -585,7 +586,9 @@
   .rtfoot{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)}
   .addex{background:var(--primary-l)!important;color:var(--primary)!important;box-shadow:none!important}
   .addex img{filter:invert(41%) sepia(66%) saturate(511%) hue-rotate(104deg) brightness(91%);width:14px}
-  .rtot{padding:4px 10px;border-radius:999px;background:#f2f4f7}
+  /* a readout, not a button: small caps label, the figures large and dark, no pill */
+  .rtot{display:flex;align-items:baseline;gap:10px;padding:8px 14px 8px 48px;border-radius:var(--r-sm);background:linear-gradient(to left,#E4E8FB 0%,rgba(238,240,252,.6) 55%,rgba(238,240,252,0) 100%);border:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+  .rtot b{font-size:18px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);font-variant-numeric:tabular-nums}
   .rest{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;padding:48px 0;border:1px dashed #c7d7fe;border-radius:var(--r-lg);background:var(--ind-bg);color:var(--ind-ink)}
   .rest .ic{width:32px;height:32px;margin-bottom:4px}
   .rest b{font-size:16px;color:var(--ind-ink)}
@@ -670,20 +673,25 @@
   .cquick{display:flex;flex-wrap:wrap;gap:6px}
   .cquick .chipb{height:32px;border-radius:999px}
   .cquick .chipb:hover{border-color:var(--primary);color:var(--primary)}
-  .cgrid{flex:1;min-height:120px;max-height:340px;overflow:auto;padding:10px;border:1px solid var(--bd);border-radius:var(--r-md);background:#fafbfc}
+  .cgbox{flex:1;min-height:0;display:flex;flex-direction:column;margin:12px 0;border:1px solid var(--bd);border-radius:var(--r-md);background:#fafbfc}
+  .cgrid{flex:1;min-height:120px;max-height:340px;overflow:auto;padding:4px 10px 10px}
   .cgh,.cgr{display:grid;grid-template-columns:84px repeat(7,minmax(0,1fr));gap:6px;align-items:center}
-  .cgh{position:sticky;top:-10px;margin:-10px -10px 6px;padding:10px 10px 6px;background:#fafbfc;z-index:1}
+  .cgh{position:sticky;top:-4px;margin:-4px -10px 6px;padding:4px 10px 6px;background:#fafbfc;z-index:1}
   .cgr + .cgr{margin-top:6px}
   .cgh button,.cwk{height:28px;border:0;border-radius:var(--r-sm);background:none;font-size:12px;font-weight:600;color:var(--ink3);cursor:pointer}
   .cwk{text-align:left;padding:0 8px;font-size:13px;color:#344054}
   .cgh button:hover:not(:disabled),.cwk:hover:not(:disabled){background:#eef1f4;color:var(--ink)}
   .cgh button:disabled,.cwk:disabled{cursor:default;opacity:.5}
-  .cc{position:relative;display:grid;place-items:center;height:32px;border:1px solid var(--bd2);border-radius:var(--r-sm);background:#fff;color:#fff;cursor:pointer;transition:background .12s,border-color .12s}
+  .cc{position:relative;display:grid;place-items:center;height:32px;border:1px solid #C4CDD8;border-radius:var(--r-sm);background:#fff;color:#fff;cursor:pointer;transition:background .12s,border-color .12s}
   .cc:hover:not(:disabled):not(.on){border-color:var(--primary);background:var(--primary-l)}
   .cc .ic{width:16px;height:16px}
-  .cc.has::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--gold-ink)}
+  /* a day with a routine is shaded, like a booked slot; an empty day stays white */
+  .cc.has{background:#fff;border-color:#C4CDD8}
+  .cc.has::before{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#5B67C9}
+  .cc.on.has::before,.cc.from.has::before{display:none}
+  .cc.has:hover:not(:disabled):not(.on){border-color:var(--primary);background:var(--primary-l)}
   .cc.on{background:var(--primary);border-color:var(--primary)}
-  .cc.on.has::after{background:#fff}
+  .cc.on.has{background:var(--primary);border-color:var(--primary)}
   .cc.from{background:var(--gold-bg);border:1.5px solid #E7C144;color:var(--gold-ink);cursor:default}
   .cc.from.has::after{display:none}
   .wmode .cc:not(.from):not(.on){cursor:pointer}
@@ -691,16 +699,16 @@
   .cc.from.self:not(:disabled){cursor:pointer}.cc.from.self:not(:disabled):hover{border-color:var(--primary)}
   .cc.from.self.on{background:var(--primary);border-color:var(--primary);color:#fff}
   .cself .clab{width:auto;text-transform:none;letter-spacing:0;font-size:13px}
-  .clegend{display:flex;gap:16px;font-size:12px;color:var(--ink3)}
+  .clegend{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 16px;padding:12px 12px 20px;font-size:12px;font-weight:500;color:var(--ink2)}
   .clegend span{display:flex;align-items:center;gap:6px}
-  .clegend .cc{display:inline-block;width:14px;height:14px;border-radius:4px}
-  .clegend .cc.has{background:#fff}
-  .clegend .cc.has::after{top:3px;right:3px;width:4px;height:4px}
+  .clegend .cc{display:inline-grid;width:26px;height:18px;border-radius:5px;cursor:default}.clegend .cc .ic{width:12px;height:12px}
+  .clegend .cc.has{background:#fff;border-color:#C4CDD8}.clegend .cc.has::before{top:3px;right:3px;width:5px;height:5px}
+  
   .cfoot{display:flex;align-items:center;gap:10px;margin:16px -24px 0;padding:14px 24px;border-top:1px solid var(--bd)}
   .csum{flex:1;font-size:14px;color:var(--ink2)}
 
   /* round 2: five fields on one row, time of day stands out, darker part borders, a bigger steps card */
-  .fields{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 20px;margin-bottom:24px}
+  .fields{grid-template-columns:minmax(0,420px) minmax(0,240px);gap:16px 20px;margin-bottom:24px}
   .fields h4{margin:0 0 8px}
   @media (max-width:1180px){.fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .type{font-weight:500;font-size:14px;color:var(--ink2)}
@@ -829,6 +837,26 @@
   .cfrom{margin-left:56px}
 
   @media (prefers-reduced-motion: reduce){.sorting .row,.row.settle,.addr > .b .car{transition:none}.row.moved,.rt.fresh{animation:none}}
+  /* small moves are picked from a list: read-only rows, and a dropdown under each part */
+  .mcard.mro{align-items:center;padding:10px 6px 10px 12px}
+  .mcard.mro .mfields{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .mcard.mro .mfields b{font-size:14.5px;line-height:20px;font-weight:600;color:#101828}
+  .mcard.mro .mfields small{font-size:13px;line-height:18px;color:#475467}
+  .msel{position:relative}
+  .msel .addbox{justify-content:flex-start}
+  .msel .addbox:disabled{color:#98a2b3;cursor:default;border-style:dashed}
+  .msel .mcar{margin-left:auto;width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .15s ease-out}
+  .msel.open .mcar{transform:rotate(-135deg);margin-top:4px}
+  .mpanel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;max-height:320px;overflow:auto;padding:6px;border:1px solid #e4e7ec;border-radius:12px;background:#fff;box-shadow:0 12px 24px -6px rgba(16,24,40,.18)}
+  .mopt{display:flex;align-items:flex-start;gap:12px;width:100%;padding:10px;border:0;border-radius:8px;background:none;text-align:left;font:inherit;cursor:pointer}
+  .mopt:hover,.mopt:focus-visible{background:#F3FAF6;outline:none}
+  .msearch{position:sticky;top:-6px;z-index:1;display:flex;align-items:center;gap:8px;margin:-6px -6px 6px;padding:10px 12px;background:#fff;border-bottom:1px solid #f2f4f7}
+  .msearch .ic{width:16px;height:16px;color:#98a2b3;flex-shrink:0}
+  .msearch input{flex:1;min-width:0;height:32px;border:0;outline:none;font:inherit;font-size:14px;color:#101828;background:none}
+  .mnone{padding:14px 10px;font-size:13px;color:#667085;text-align:center}
+  .mopt[hidden],.mnone[hidden]{display:none}
+  .mopt span{flex:1;min-width:0}.mopt b{display:block;font-size:14px;font-weight:600;color:#101828}.mopt small{display:block;margin-top:2px;font-size:12.5px;color:#667085}
+  .mopt em{font-style:normal;font-size:12px;color:#98a2b3;white-space:nowrap;margin-top:2px}
   /* small move suggestions */
   .pcard .ph{position:relative}
   .sugtip{margin-left:auto;width:32px;height:32px;display:grid;place-items:center;border:1px solid transparent;border-radius:999px;background:rgb(255 255 255 / .7);color:var(--tink,#667085);cursor:pointer}
@@ -903,10 +931,7 @@
         <div class="ttl"><span class="picon t-green"><i class="ic" style="--ic:url(/v7/img/coach/icons/barbell-outline.svg)"></i></span><span><b>Assign Exercise Plan</b></span></div>
         <div class="fields">
           <div><label><i class="ic" style="--ic:url(/v7/img/coach/icons/document-text-outline.svg)"></i>Exercise Name</label><input class="fin" id="pname" placeholder=" Enter plan name" maxlength="50"><div class="req" id="preq">*Plan name required</div></div>
-          <div><label><i class="ic" style="--ic:url(/v7/img/coach/icons/clipboard-outline.svg)"></i>Indication</label><input class="fin" id="ind" readonly></div>
           <div><label><i class="ic" style="--ic:url(/v7/img/coach/icons/calendar-number-outline.svg)"></i>Start Date</label><div class="datebox"><input id="sshow" readonly placeholder="MM/DD/YYYY"><input id="sdate" type="date" tabindex="-1" aria-hidden="true" style="position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"><svg viewBox="0 0 24 24" fill="none" stroke="#299D6B" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="7" y="13" width="4" height="4" fill="#299D6B" stroke="none"/></svg></div></div>
-            <div><h4><i class="ic" style="--ic:url(/v7/img/coach/icons/medkit-outline.svg)"></i>Select Disease</h4><div class="rsel" id="dis"></div></div>
-            <div><h4><i class="ic" style="--ic:url(/v7/img/coach/icons/person-outline.svg)"></i>Select Assessment</h4><div class="rsel" id="ass"></div></div>
         </div>
         <div class="ed">
           <div class="box">
@@ -1420,7 +1445,7 @@ Yoga for Back Pain -2|P|27|min`;
 
   /* ================= the top fields and the two assessment dropdowns ================= */
   $("pname").value = "28 days Plan";
-  $("ind").value = "Others";
+  if ($("ind")) $("ind").value = "Others";
   var today = new Date(), iso = function (d) { return d.toISOString().slice(0, 10); };
   $("sdate").min = iso(today); $("sdate").max = "2070-12-31";
   /* the date only comes from the picker, shown as MM/DD/YYYY */
@@ -1440,6 +1465,7 @@ Yoga for Back Pain -2|P|27|min`;
     };
   }
   function drawAssess() {
+    if (!$("dis")) return;   /* the fields were removed from step 1; the View assessment panel shows the assessment */
     rselect($("dis"), S.disease, DISEASES, "Select Disease", function (v) { S.disease = v; S.assessment = null; drawAssess(); });
     rselect($("ass"), S.assessment, [], "Select Assessment", function () {});   /* this patient has no exercise assessment yet */
   }
@@ -1463,9 +1489,9 @@ Yoga for Back Pain -2|P|27|min`;
   function intSel(ex, path) {
     if (!ex.exerciseType) return '<span class="isel off" aria-label="Intensity, pick an exercise first">–</span>';
     var c = exInt(ex), L = exLevels(ex);
-    if (L.length < 2) return '<span class="isel fixed" title="This exercise has one intensity" aria-label="Intensity, ' + c[0] + ', ' + c[1] + ' MET, one level only"><span class="v"><b>' + c[0] + '</b><small>' + c[1] + ' MET</small></span></span>';
+    if (L.length < 2) return '<span class="isel fixed" title="This exercise has one intensity" aria-label="Intensity, ' + c[0] + ', ' + c[1] + ' MET, one level only"><span class="v"><b>' + c[0] + '</b></span></span>';
     return '<div class="isel" data-isel="' + path + '" role="button" tabindex="0" aria-haspopup="listbox" aria-label="Intensity, ' + c[0] + ', ' + c[1] + ' MET">' +
-      '<span class="v"><b>' + c[0] + '</b><small>' + c[1] + ' MET</small></span><span class="car"></span><div class="panel" role="listbox">' +
+      '<span class="v"><b>' + c[0] + '</b></span><span class="car"></span><div class="panel" role="listbox">' +
       L.map(function (x) { return '<div class="opt' + (x[1] === c[1] ? " sel" : "") + '" role="option" tabindex="-1" data-met="' + x[1] + '">' + x[0] + '<i>' + x[1] + ' MET</i></div>'; }).join("") + '</div></div>';
   }
   function numBox(val, key, path) {
@@ -2019,21 +2045,24 @@ Yoga for Back Pain -2|P|27|min`;
       (sugHas(pk, x) ? '<span class="sugok">' + ico("checkmark-outline") + 'Added</span>' : '<button class="sugadd" data-sugadd="' + pk + '|' + i + '">' + ico("add") + 'Add</button>') + '</div>';
   }
   var PLUSQ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>';   /* Move's square plus */
+  /* Coaches pick small moves from the list; they don't type their own. Each part of the day has a "Select small move"
+     dropdown with that part's moves and the anytime ones; a move already on the day is left out of the list.
+     A picked move shows read-only, title over its line, with a remove button. */
   function partsHTML(list) {
     return '<div class="parts">' + PARTS.map(function (p) {
-      var rows = list[p.k], st = PS[p.k];
+      var rows = list[p.k], st = PS[p.k], opts = sugFor(p.k), left = opts.filter(function (x) { return !sugHas(p.k, x); }).length, open = S.mselOpen === p.k;
       return '<div class="pcard t-' + st.tone + '"><div class="ph"><span class="picon">' + ico(st.ic) + '</span><div class="pt"><b>' + p.label + '</b><small>' + span(p) + '</small></div>' +
-          (rows.length ? '<span class="pcount" aria-label="' + rows.length + ' small moves">' + rows.length + '</span>' : "") +
-          (SUGBAR ? "" : '<button class="sugtip' + (S.sugOpen === p.k ? " on" : "") + '" data-sugtip="' + p.k + '" aria-expanded="' + (S.sugOpen === p.k) + '" aria-label="Suggestions for ' + p.label + '" title="Suggestions">' + ico("bulb-outline") + '</button>') + '</div>' +
-        (!SUGBAR && S.sugOpen === p.k ? '<div class="sugp"><div class="sugh">Suggested for the ' + p.label.toLowerCase() + '</div>' + sugFor(p.k).map(function (x, i) { return sugItem(p.k, x, i); }).join("") + '</div>' : "") +
+          (rows.length ? '<span class="pcount" aria-label="' + rows.length + ' small moves">' + rows.length + '</span>' : "") + '</div>' +
         (rows.length ? '<div class="mlist">' + rows.map(function (m, i) {
-          return '<div class="mcard' + (m.bad ? " bad" : "") + '"><div class="mfields">' +
-              '<input class="mname" value="' + esc(m.title) + '" placeholder="Headline" data-mname="' + p.k + '|' + i + '" maxlength="60" aria-label="' + p.label + ' small move ' + (i + 1) + ', headline">' +
-              '<textarea class="msub2" rows="1" placeholder="A line on why it helps" data-msub="' + p.k + '|' + i + '" maxlength="140" aria-label="' + p.label + ' small move ' + (i + 1) + ', subtext">' + esc(m.sub) + '</textarea></div>' +
-            '<button class="mx2" data-mrm="' + p.k + '|' + i + '" aria-label="Remove ' + (m.title ? esc(m.title) : "this small move") + '" title="Remove">' + ico("trash-outline") + '</button></div>';
+          return '<div class="mcard mro"><div class="mfields"><b>' + esc(m.title || "Untitled") + '</b>' + (m.sub ? '<small>' + esc(m.sub) + '</small>' : "") + '</div>' +
+            '<button class="mx2" data-mrm="' + p.k + '|' + i + '" aria-label="Remove ' + esc(m.title || "this small move") + '" title="Remove">' + ico("trash-outline") + '</button></div>';
         }).join("") + '</div>' : "") +
-        /* the dashed box is the way to add, under the moves once there are some, so it never jumps */
-        '<button class="addbox" data-madd="' + p.k + '">' + PLUSQ + 'Add small move</button></div>';
+        '<div class="msel' + (open ? " open" : "") + '"><button class="addbox" data-msel="' + p.k + '" aria-haspopup="listbox" aria-expanded="' + open + '"' + (left ? "" : " disabled") + '>' +
+          PLUSQ + (left ? "Select small move" : "All small moves added") + '<span class="mcar"></span></button>' +
+          (open ? '<div class="mpanel" role="listbox" aria-label="Small moves for the ' + p.label.toLowerCase() + '"><div class="msearch">' + ico("search-outline") + '<input type="search" data-msq placeholder="Search small moves" aria-label="Search small moves"></div>' + opts.map(function (x, i) {
+            if (sugHas(p.k, x)) return "";
+            return '<button class="mopt" role="option" data-mpick="' + p.k + '|' + i + '"><span><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></span></button>';
+          }).join("") + '<div class="mnone" hidden>No small move matches</div></div>' : "") + '</div></div>';
     }).join("") + '</div>';
   }
   /* subtext grows with what is typed, so nothing hides behind a scrollbar */
@@ -2177,7 +2206,7 @@ Yoga for Back Pain -2|P|27|min`;
       (curQ ? curQ[1] : nSel ? "Your own pick on the grid" : isWeek() ? "Choose weeks" : "Choose days") + '</span><span class="car"></span><div class="panel">' +
       q.map(function (o) { return '<div class="opt' + (o[0] === C.q ? " sel" : "") + (o[0] === "none" ? " clr" : "") + '" data-cq="' + o[0] + '">' + (o[0] === "none" ? "Clear all" : o[1]) + '</div>'; }).join("") + '</div></div></div>';
     /* the grid: a row per week, a column per day */
-    h += '<div class="cgrid' + (isWeek() ? " wmode" : "") + '"><div class="cgh"><span></span>' + DSHORT.map(function (_, di) {
+    h += '<div class="cgbox"><div class="clegend" aria-hidden="true"><span><i class="cc from">' + ico("copy-outline") + '</i>From</span><span><i class="cc on">' + ico("checkmark-outline") + '</i>To</span><span><i class="cc has"></i>Has a routine</span></div><div class="cgrid' + (isWeek() ? " wmode" : "") + '"><div class="cgh"><span></span>' + DSHORT.map(function (_, di) {
       return '<button data-ccol="' + di + '"' + (isWeek() ? " disabled" : "") + ' title="Day ' + (di + 1) + ' of every week">D' + (di + 1) + '</button>';
     }).join("") + '</div>' + PLAN.map(function (w, wi) {
       var srcRow = wi === C.w;
@@ -2191,15 +2220,14 @@ Yoga for Back Pain -2|P|27|min`;
         return '<button class="cc' + (from ? " from" : on ? " on" : "") + (has ? " has" : "") + '" data-cell="' + wi + '|' + di + '"' + (from ? ' disabled aria-label="Copying from here"' : ' aria-pressed="' + !!on + '" aria-label="Week ' + w.week_no + ' Day ' + (di + 1) + '"') + '>' +
           (from ? ico("copy-outline") : on ? ico("checkmark-outline") : "") + '</button>';
       }).join("") + '</div>';
-    }).join("") + '</div>';
+    }).join("") + '</div></div>';
     if (selfRi() >= 0 && C.sel[selfKey()]) {
       var ft = freeTimes(); if (!ft.some(function (p) { return p.k === C.at; })) C.at = ft.length ? ft[0].k : "";
       h += '<div class="cq cself"><span class="clab">On Day ' + (C.d + 1) + ', the copy goes to</span><div class="cseg sm" role="radiogroup" aria-label="Time of day for the copy on Day ' + (C.d + 1) + '">' +
         ft.map(function (p) { return '<button role="radio" aria-checked="' + (p.k === C.at) + '" class="' + (p.k === C.at ? "on" : "") + '" data-cat="' + p.k + '">' + tod(p.k) + p.label + '</button>'; }).join("") + '</div></div>';
     }
-    h += '<div class="clegend"><span><i class="cc from"></i>Copying from</span><span><i class="cc on"></i>Copying to</span><span><i class="cc has"></i>Already set</span></div>';
-    if (C.g !== "s") h += '<div class="cq cmodeq"><span class="clab">On days already set</span><div class="cseg sm">' +
-      '<button class="' + (C.mode === "replace" ? "on" : "") + '" data-cmode="replace">Replace what is there</button><button class="' + (C.mode === "add" ? "on" : "") + '" data-cmode="add">Add to it</button></div></div>';
+    if (C.g !== "s") h += '<div class="cq cmodeq"><span class="clab">If a day has a routine</span><div class="cseg sm">' +
+      '<button class="' + (C.mode === "replace" ? "on" : "") + '" data-cmode="replace">Replace what is there</button><button class="' + (C.mode === "add" ? "on" : "") + '" data-cmode="add">Add additional exercises to it</button></div></div>';
     var n = selCount(), unit = isWeek() ? (n === 1 ? "week" : "weeks") : (n === 1 ? "day" : "days");
     $("cTitle").textContent = C.g === "n" ? "Copy small moves" : C.g === "s" ? "Copy steps goal" : "Copy exercise plan";
     $("cbody").innerHTML = h;
@@ -2377,6 +2405,10 @@ Yoga for Back Pain -2|P|27|min`;
   /* suggestions: add one from a card's tip, or pick several at once from the bar's sheet */
   document.addEventListener("click", function (e) {
     var t = e.target, a;
+    /* the small move dropdown: open one part's list, pick a move into it, or close it by clicking elsewhere */
+    if ((a = t.closest("[data-msel]"))) { S.mselOpen = S.mselOpen === a.dataset.msel ? "" : a.dataset.msel; drawNeat(); var q = document.querySelector("[data-msq]"); if (q) q.focus(); return; }
+    if ((a = t.closest("[data-mpick]"))) { var mp = a.dataset.mpick.split("|"), mx = sugFor(mp[0])[+mp[1]]; sugAdd(mp[0], mx); S.mselOpen = ""; drawNeat(); drawBar(); return toast(mx.t + " added"); }
+    if (S.mselOpen && !t.closest(".mpanel")) { S.mselOpen = ""; drawNeat(); }
     if ((a = t.closest("[data-sugtip]"))) { S.sugOpen = S.sugOpen === a.dataset.sugtip ? "" : a.dataset.sugtip; return drawNeat(); }
     if ((a = t.closest("[data-sugadd]"))) { var q = a.dataset.sugadd.split("|"), x = sugFor(q[0])[+q[1]]; sugAdd(q[0], x); drawNeat(); drawBar(); return toast(x.t + " added"); }
     if ((a = t.closest("[data-sugall]"))) return sugSheet();
@@ -2385,6 +2417,13 @@ Yoga for Back Pain -2|P|27|min`;
       var n = 0; document.querySelectorAll("#sugm input:checked:not(:disabled)").forEach(function (c) { var q = c.value.split("|"); sugAdd(q[0], sugFor(q[0])[+q[1]]); n++; });
       $("sugm").remove(); drawNeat(); drawBar(); return toast(n + (n === 1 ? " small move" : " small moves") + " added");
     }
+  });
+  /* the search box in a small move dropdown: hides options that don't match the title or its line */
+  document.addEventListener("input", function (e) {
+    if (!e.target.matches("[data-msq]")) return;
+    var q = e.target.value.trim().toLowerCase(), pn = e.target.closest(".mpanel"), any = false;
+    pn.querySelectorAll(".mopt").forEach(function (o) { var hit = !q || o.textContent.toLowerCase().indexOf(q) > -1; o.hidden = !hit; if (hit) any = true; });
+    pn.querySelector(".mnone").hidden = any;
   });
   document.addEventListener("change", function (e) {
     if (!e.target.closest("#sugm")) return;
@@ -2407,5 +2446,6 @@ Yoga for Back Pain -2|P|27|min`;
 <!-- on a phone: layout only, linked last so it wins -->
 <link rel="stylesheet" href="/v7/coach-exercise/mobile.css">
 <script src="/v7/coach-exercise/mobile.js"></script>
+<script src="/v7/coach-exercise/assessment.js"></script>
 </body>
 </html>
