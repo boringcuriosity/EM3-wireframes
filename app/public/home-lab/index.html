@@ -231,7 +231,8 @@
   function renderWho() {
     const U = LAB.user; if (!U) return;
     const p = params(), prog = p.get('prog') === 'none' ? null : p.get('prog'), devs = list(p, 'devs'), plans = list(p, 'plans');
-    const dname = Object.fromEntries(U.devices.map(([k, l]) => [k, l])), dimg = Object.fromEntries(U.devices.map(([k, , i]) => [k, i]));
+    // the BP monitor is offered on its own in Devices only (not in every combination, which would double the list)
+    const dname = { ...Object.fromEntries(U.devices.map(([k, l]) => [k, l])), bpm: 'BP monitor' }, dimg = { ...Object.fromEntries(U.devices.map(([k, , i]) => [k, i])), bpm: '../home-new/a/dev-bpm.png' };
     const all = combos(U.devices.map(([k]) => k)), same = c => c.length === devs.length && c.every(d => devs.includes(d));
     const join = ds => ds.map(d => dname[d]).join(' + ');
     let n = 0;
@@ -255,7 +256,7 @@
         <p class="mlabel">Plans assigned by the coach</p>
         <div class="chips">${U.plans.map(([k, l]) => `<label class="chip"><input type="checkbox" name="plans" value="${k}" ${plans.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
       </div>
-        <p class="tgrp">Devices only <small>7</small></p>${all.filter(c => c.length).map(c => type(false, c)).join('')}
+        <p class="tgrp">Devices only <small>8</small></p>${all.filter(c => c.length).map(c => type(false, c)).join('')}${type(false, ['bpm'])}
         <p class="tgrp">Free <small>1</small></p>${type(false, [])}
       </div>
 `;
