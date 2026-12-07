@@ -309,5 +309,7 @@
       if (VIEW === "pick") show("list");
     });
     show(VIEW);
+    /* ?tpl=N opens the builder on step 1 with template N (0 = the first in the list) already picked, for sharing a direct link */
+    var TQ = Q.get("tpl"); if (TQ !== null && TPL[+TQ]) useTpl(+TQ);
   });
 })();
