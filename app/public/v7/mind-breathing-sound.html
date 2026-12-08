@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breathing Sound Handoff</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101828;--sub:#475467;--mute:#98A2B3;--line:#E4E7EC;--soft:#F9FAFB;--ind:#444CE7;--indbg:#EEF4FF;--gold:#C9A227;--goldbg:#FFF8E0;--green:#299D6B}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 Roboto,system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:36px 16px 96px}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:21px;margin:56px 0 6px;scroll-margin-top:70px}
+h3{font-size:15px;margin:22px 0 8px}
+p{max-width:820px}
+.lead{color:var(--sub);font-size:16px}
+.src{font-size:12.5px;color:var(--mute)}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:20px -16px 0;padding:10px 16px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav a{font-size:12.5px;text-decoration:none;color:var(--sub);padding:5px 11px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.layer{border:1px solid var(--line);border-radius:14px;padding:16px}
+.layer>b{display:block;font-size:15px;margin-bottom:4px}
+.layer span{color:var(--sub);font-size:14px}
+.layer i{font-style:normal;display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;margin-bottom:8px}
+.l1 i{background:var(--goldbg);color:#8a6d12}.l2 i{background:var(--indbg);color:#3538CD}.l3 i{background:#ECFDF3;color:#027A48}
+.rules{border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin:16px 0}
+.rules li{margin:10px 0;color:var(--sub)}
+.rules li b{color:var(--ink)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600;background:var(--soft)}
+.ex{border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.ex h3{margin:0;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ex h3 small{font-size:13px;font-weight:500;color:var(--sub)}
+.ex .tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--goldbg);color:#8a6d12}
+.ex .tag.no{background:#FEF3F2;color:#B42318}
+.tl{display:flex;height:46px;border-radius:10px;overflow:hidden;margin:14px 0 6px;border:1px solid var(--line)}
+.tl div{display:flex;flex-direction:column;justify-content:center;padding:0 10px;font-size:12px;border-right:1px solid #fff;min-width:0;position:relative}
+.tl div b{font-size:12.5px}
+.tl div span{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .in{background:#EEF4FF}.tl .out{background:#E0EAFF}.tl .hold{background:repeating-linear-gradient(45deg,#F9FAFB 0 6px,#F2F4F7 6px 12px)}
+.tl div:before{content:"🔔";position:absolute;top:-1px;left:-1px;font-size:10px;opacity:0}
+.cues{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;font-size:13px;margin-top:10px}
+.cues div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.cues code{background:#fff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+button.play{font:600 13px Roboto;border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:99px;padding:7px 14px;cursor:pointer}
+button.play.on{background:var(--green);color:#fff}
+a.lnk{font-size:13px;color:var(--ind)}
+.note{border:1px solid #FEDF89;background:#FFFAEB;border-radius:10px;padding:10px 14px;color:#7A2E0E;font-size:13.5px;margin:12px 0;max-width:900px}
+audio{width:100%;max-width:340px;height:36px}
+.files td:first-child{white-space:nowrap}
+.state td:first-child{font-weight:600;white-space:nowrap}
+.hz{font-size:12px;color:var(--mute)}
+.dlbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+a.dl{display:inline-flex;align-items:center;gap:6px;font:600 13px Roboto;color:var(--green);border:1.5px solid var(--green);border-radius:99px;padding:7px 14px;text-decoration:none;align-self:flex-start}
+a.dl.all{background:var(--green);color:#fff}
+.bells{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.bell{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.bell p{margin:0;font-size:13.5px;color:var(--sub)}
+.bell .bh{display:flex;flex-direction:column;gap:4px}
+.bell .bn{font-weight:700;font-size:16px}
+.bell audio{max-width:100%}
+.bell .bn:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--c)}
+.b-in{--c:#A4BCFD}.b-out{--c:#444CE7}.b-hold{--c:#D0D5DD}.b-fin{--c:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Breathing exercises: sound handoff</h1>
+<p class="lead">What the patient hears and feels during each of the seven Mind breathing exercises: the bells, the background music and the vibrations. It covers when each one plays, how loud, every player state, and the exact audio files to ship. Everything here matches the prototype player as signed off (sound decided 17 Nov 2026, Humming Bee change 23 Nov 2026).</p>
+<p class="src">Source of truth in the prototype: <code>v7/mind/breath-lab/sounds.js</code> (sound engine, <code>SOUNDS.house</code>), <code>v7/mind/variants/breath.js</code> (patient player: when sounds and vibrations fire), <code>v7/mind/breath-lab/lab.js</code> (<code>LAB.PAT</code>: names and timings), <code>v7/mind-prd.md</code> (Mind PRD). Try it: <a class="lnk" href="mind/index.html">patient Mind screen</a>, open any breathing exercise, turn sound on, press Start.</p>
+
+<nav>
+<a href="#layers">The three layers</a><a href="#rules">Rules</a><a href="#exercises">Per exercise</a><a href="#states">Player states</a><a href="#files">Audio files</a><a href="#mix">Levels &amp; fades</a><a href="#haptics">Vibrations</a><a href="#platform">Platform notes</a><a href="#open">Open questions</a>
+</nav>
+
+<h2 id="layers">The three layers</h2>
+<div class="layers">
+<div class="layer l1"><i>1 · Bell cues</i><b>A singing bowl at the start of every phase</b><span>Higher bowl for breathe in, lower bowl for breathe out (and hum), a small high chime for a hold. Two bowls when the session finishes. Each bell rings out over the phase; nothing plays in between.</span></div>
+<div class="layer l2"><i>2 · Background music</i><b>One calm track under the whole session</b><span>"Breathing Calm" at half level, looping, not tied to the breath. Plays only while the session is running. <strong>Not for Humming Bee Breath</strong>, which gets the bells only.</span></div>
+<div class="layer l3"><i>3 · Vibrations</i><b>A short buzz on every phase change</b><span>Different pattern for in, hold, out, start and finish. Always on, even when sound is off, so people can breathe with eyes closed.</span></div>
+</div>
+
+<h2 id="rules">Rules</h2>
+<ul class="rules">
+<li><b>Sound starts off.</b> One sound button (speaker icon, bottom left of the player) turns bells and music on or off together. It is on the Ready screen and stays during the session. Remember the choice for next time (proposed, see open questions).</li>
+<li><b>Bells fire at the start of each phase</b>, timed to the moment the phase word changes ("Breathe in", "Hold", "Breathe out", "Hum"). Do not stop the previous bell when the next one starts; let it ring out (the files include their own tail).</li>
+<li><b>The 3, 2, 1 countdown is silent</b> (no bells). The first bell plays with the first "Breathe in". Music starts at Start, during the countdown.</li>
+<li><b>Music runs only while breathing.</b> It fades in on Start or Resume and fades out on Pause, End, finish or closing the player.</li>
+<li><b>Humming Bee Breath: bells only.</b> No music and no drone under the hum; the hum is the patient's own voice.</li>
+<li><b>Four bell files cover every exercise.</b> The same in, out and hold bell for all seven, whatever the phase length; a bell simply rings on into the next phase. No per-exercise music.</li>
+<li><b>Finish:</b> the session always ends after a breath out. Then two bowls (low then high, 0.9 s apart), the finish vibration, and music fades out.</li>
+</ul>
+
+<h2 id="exercises">Per exercise</h2>
+<p>Each strip is one breath cycle, to scale. The file under each phase is what plays the moment that phase begins. Press <b>Listen</b> to hear 3 cycles with the real files and music as the patient would.</p>
+<div id="exList"></div>
+
+<h2 id="states">Player states</h2>
+<div class="tbl state"><table>
+<tr><th>State or event</th><th>Bells</th><th>Music</th><th>Vibration</th></tr>
+<tr><td>Ready (before Start)</td><td>None. Toggling sound on plays nothing.</td><td>None</td><td>None</td></tr>
+<tr><td>Start tapped</td><td>None during 3, 2, 1</td><td>Fades in over 1.5 s (if sound on, not Humming Bee)</td><td>Start: 10 ms</td></tr>
+<tr><td>Each phase begins</td><td>That phase's bell (if sound on)</td><td>Keeps playing</td><td>That phase's pattern</td></tr>
+<tr><td>Pause</td><td>Any ringing bell fades out over 0.25 s</td><td>Fades out over 0.6 s</td><td>None</td></tr>
+<tr><td>Resume</td><td>No bell for the phase already in progress; the next phase's bell plays normally</td><td>Fades in over 1.5 s</td><td>None until the next phase</td></tr>
+<tr><td>Sound turned on mid-session</td><td>From the next phase</td><td>Fades in over 1.5 s</td><td>Unchanged</td></tr>
+<tr><td>Sound turned off mid-session</td><td>Fades out over 0.25 s</td><td>Fades out over 0.6 s</td><td>Unchanged (keeps buzzing)</td></tr>
+<tr><td>End (after Pause)</td><td>None</td><td>Stays off</td><td>None</td></tr>
+<tr><td>Time up, finishes</td><td>Finish: two bowls</td><td>Fades out over 0.6 s</td><td>Finish pattern</td></tr>
+<tr><td>Player closed (X)</td><td>Stop</td><td>Fades out over 0.6 s; session is kept as paused</td><td>None</td></tr>
+<tr><td>No time limit</td><td colspan="3">Same as above; it runs until Pause, then End. Music loops for as long as needed.</td></tr>
+</table></div>
+
+<h2 id="files">Audio files</h2>
+<p>Four bell files and one music track are all the app needs. The bells are made in code in the prototype; these files are rendered from that exact recipe (with its soft room reverb), so the app just plays a file when each phase begins.</p>
+<div class="dlbar"><a class="dl all" href="audio/mind/breath-cues/breathing-bells.zip" download>⬇ Download all 4 bells (.zip, 0.5 MB)</a><a class="dl" href="mind/breath-lab/audio/breathing-calm.mp4" download>⬇ Download music (.mp4, 7.8 MB)</a></div>
+<div class="bells" id="fileRows"></div>
+<p class="src">Bell recipe, if you would rather make them in code: partials at 1×, 2.76×, 5.4× and 1.004× the base note, levels 1, 0.35, 0.12, 0.5, each with a 15 ms exponential attack and an exponential decay over the ring length × 1, 0.6, 0.35, 1. In: D4 293.7 Hz, peak 0.14, ring 7 s. Out: G3 196 Hz, peak 0.15, ring 9 s. Hold: D5 587.3 Hz, peak 0.05, ring 3 s. Finish: D4 peak 0.12 ring 7 s, then G4 392 Hz peak 0.10 ring 7 s, 0.9 s later. Reverb: 3 s noise-burst room, 35% wet. Master 0.9. (The prototype shortens the ring for short phases; with these files that is not needed, the tail is already very quiet by the next bell.)</p>
+<h3>Music</h3>
+<div class="tbl"><table>
+<tr><th>Track</th><th>Source and licence</th><th>Length</th><th>Listen</th></tr>
+<tr><td><b>Breathing Calm</b> by The_Mountain<br><code>v7/mind/breath-lab/audio/breathing-calm.mp4</code> (7.8 MB, AAC 128 kbps in an .mp4, ship this)<br><span class="hz">Original: <code>breathing-calm.mp3</code>, 15 MB, MP3 256 kbps</span></td><td><a class="lnk" href="https://pixabay.com/music/meditationspiritual-breathing-calm-139520/">Pixabay</a>, Pixabay Content License: free for commercial use in an app, no attribution required. Do not resell the track as a standalone file.</td><td>7:50, loops</td><td><audio controls preload="none" src="mind/breath-lab/audio/breathing-calm.mp4"></audio></td></tr>
+</table></div>
+<p class="src">The .mp4 is the original re-encoded with Apple's AAC encoder at 128 kbps: 48% smaller, same length and loudness. The only measurable change is a faint dip above 16 kHz (2.5 dB, in content already 77 dB down), which is not audible in this soft ambient track. It plays natively on iOS and Android. Ship it with the app or cache on first play, so the session never waits on the network. Sessions run up to 15 minutes or with no time limit, so it must loop; add a 1 to 2 s crossfade at the loop point.</p>
+
+<h2 id="mix">Levels and fades</h2>
+<div class="tbl"><table>
+<tr><th>What</th><th>Value</th></tr>
+<tr><td>Bells</td><td>Play files at full volume (they are already mixed: peak about −15 dBFS).</td></tr>
+<tr><td>Music</td><td>50% of full (about −6 dB), giving an average around −24 dBFS so the bells sit clearly on top.</td></tr>
+<tr><td>Music fade in</td><td>1.5 s, linear</td></tr>
+<tr><td>Music fade out</td><td>0.6 s, linear</td></tr>
+<tr><td>Bell stop on Pause or sound off</td><td>0.25 s fade, never a hard cut</td></tr>
+<tr><td>Overlap</td><td>A bell keeps ringing when the next one starts (in Pursed Lip, a new bell every 2 to 4 s). Let them overlap; never cut a bell when the next plays.</td></tr>
+</table></div>
+
+<h2 id="haptics">Vibrations</h2>
+<div class="tbl"><table>
+<tr><th>Moment</th><th>Pattern (ms: buzz, gap, buzz…)</th><th>Feels like</th></tr>
+<tr><td>Start</td><td>10</td><td>A tick</td></tr>
+<tr><td>Breathe in begins</td><td>18</td><td>A light tap</td></tr>
+<tr><td>Hold begins</td><td>10, 60, 10</td><td>A soft double tap</td></tr>
+<tr><td>Breathe out or hum begins</td><td>40</td><td>A longer, firmer tap</td></tr>
+<tr><td>Finish</td><td>15, 80, 15, 80, 15</td><td>Three taps</td></tr>
+</table></div>
+<p class="src">These are Android <code>vibrate()</code> patterns in the prototype. On iOS map them to light (in), soft double (hold), medium (out) and success (finish) impacts.</p>
+
+<h2 id="platform">Platform notes</h2>
+<ul class="rules">
+<li><b>Preload</b> all bell files when the player opens, so the first bell is on time. Trigger them from the same clock that changes the phase word; drift between picture and bell should stay under 50 ms.</li>
+<li><b>Bells and music are two separate players</b> (or channels), so music can fade without touching a ringing bell.</li>
+<li><b>Interruptions</b> (a call, another app taking audio): pause the session, same as tapping Pause.</li>
+<li><b>Keep the screen awake</b> while a session runs.</li>
+</ul>
+
+<h2 id="open">Open questions for product</h2>
+<div class="tbl"><table>
+<tr><th>#</th><th>Question</th><th>Prototype today</th></tr>
+<tr><td>1</td><td>Sound on or off when the player first opens? (PRD open question J)</td><td>Off. <code>FINAL.md</code> says on.</td></tr>
+<tr><td>2</td><td>Remember the sound choice between sessions?</td><td>Not remembered</td></tr>
+<tr><td>3</td><td>iPhone silent switch: stay silent, or play anyway like meditation apps?</td><td>Not defined</td></tr>
+<tr><td>4</td><td>Other audio already playing (Spotify, a podcast): mix with it, lower it, or stop it?</td><td>Not defined</td></tr>
+<tr><td>5</td><td>Phone locked or app in background mid-session: keep going with sound, or pause?</td><td>Not defined</td></tr>
+<tr><td>6</td><td>A separate volume for music, or a music on/off apart from the bells?</td><td>One switch for both</td></tr>
+</table></div>
+</div>
+
+<script>
+/* timings from lab.js LAB.PAT; bells from sounds.js SOUNDS.house (bowl set) */
+const EX=[
+ {k:"coherent",n:"Simple Breathing",bx:"simple",seq:[["in",5,"Breathe in"],["out",5,"Breathe out"]]},
+ {k:"sleep",n:"4-7-8 Breathing",bx:"478",seq:[["in",4,"Breathe in"],["hold",7,"Hold"],["out",8,"Breathe out"]]},
+ {k:"box",n:"Box Breathing (4-4-4-4)",bx:"box",seq:[["in",4,"Breathe in"],["hold",4,"Hold"],["out",4,"Breathe out"],["hold",4,"Hold"]]},
+ {k:"exhale",n:"Extended Exhale (2:1)",bx:"exhale",seq:[["in",4,"Breathe in"],["out",8,"Breathe out"]]},
+ {k:"belly",n:"Belly Breathing",bx:"belly",seq:[["in",4,"Breathe in"],["out",6,"Breathe out"]]},
+ {k:"hum",n:"Humming Bee Breath",bx:"hum",seq:[["in",4,"Breathe in"],["out",7,"Hum"]],bellOnly:true},
+ {k:"pursed",n:"Pursed Lip Breathing",bx:"pursed",seq:[["in",2,"Breathe in"],["out",4,"Breathe out"]]}
+];
+const DIR="audio/mind/breath-cues/";
+const fileFor=k=>k==="in"?"bell-in.mp3":k==="out"?"bell-out.mp3":"bell-hold.mp3";
+const VIB={in:"18 ms",hold:"10, 60, 10",out:"40 ms"};
+
+exList.innerHTML=EX.map((e,i)=>{
+ const tot=e.seq.reduce((a,p)=>a+p[1],0);
+ const pat=e.seq.map(p=>(p[0]==="out"&&e.bellOnly?"hum ":p[0]+" ")+p[1]).join(", ");
+ return `<div class="ex"><h3>${i+1}. ${e.n} <small>${pat} · ${tot} s per breath</small>${e.bellOnly?'<span class="tag no">Bells only, no music</span>':'<span class="tag">Bells + Breathing Calm</span>'}</h3>
+ <div class="tl">${e.seq.map(p=>`<div class="${p[0]}" style="flex:${p[1]}"><b>${p[2]} · ${p[1]} s</b><span>${fileFor(p[0]).replace(".mp3","")}</span></div>`).join("")}</div>
+ <div class="cues">${e.seq.map(p=>`<div>At <b>${p[2]}</b>: play <code>${fileFor(p[0])}</code><br><span class="hz">Vibrate ${VIB[p[0]]}</span></div>`).join("")}<div>At <b>finish</b> (after a breath out): <code>bell-finish.mp3</code><br><span class="hz">Vibrate 15, 80, 15, 80, 15</span></div></div>
+ <div class="row"><button class="play" data-i="${i}">▶ Listen, 3 breaths</button><a class="lnk" href="mind/index.html?bx=${e.bx}">Open in the prototype</a></div></div>`;
+}).join("");
+
+const FILES=[
+ ["bell-in.mp3","Breathe in","Every exercise, the moment \"Breathe in\" shows","Singing bowl, D4. 10 s with its tail","in"],
+ ["bell-out.mp3","Breathe out and Hum","Every exercise, the moment \"Breathe out\" or \"Hum\" shows","Lower singing bowl, G3. 12 s with its tail","out"],
+ ["bell-hold.mp3","Hold","4-7-8 and Box only, the moment \"Hold\" shows","Small high chime, D5, quiet. 6 s","hold"],
+ ["bell-finish.mp3","Finish","Once, when the session ends after the last breath out","Two bowls, D4 then G4, 0.9 s apart. 11 s","fin"]];
+const USES=k=>EX.filter(e=>k==="fin"||e.seq.some(p=>p[0]===k)).map(e=>e.n.replace(/ \(.*\)/,"")).join(", ");
+fileRows.innerHTML=FILES.map(f=>`<div class="bell b-${f[4]}"><div class="bh"><span class="bn">${f[1]}</span><code>${f[0]}</code></div><p>${f[2]}.</p><p class="hz">${f[3]}<br>Used in: ${USES(f[4])}</p><audio controls preload="none" src="${DIR}${f[0]}"></audio><a class="dl" href="${DIR}${f[0]}" download>⬇ Download</a></div>`).join("");
+
+/* listen: schedule 3 cycles of real files with Web Audio, music at half level with the same fades */
+let ac,bufs={},music,run=null;
+async function buf(u){if(!bufs[u])bufs[u]=fetch(u).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b));return bufs[u];}
+function stop(){if(!run)return;run.nodes.forEach(n=>{try{n.stop()}catch(e){}});const g=run.mg,t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);setTimeout(()=>{try{run&&run.ms&&run.ms.stop()}catch(e){}},700);document.querySelectorAll(".play").forEach(b=>{b.classList.remove("on");b.textContent="▶ Listen, 3 breaths"});clearTimeout(run.tid);run=null;}
+document.addEventListener("click",async ev=>{
+ const b=ev.target.closest(".play"); if(!b)return;
+ const was=run&&run.i===+b.dataset.i; stop(); if(was)return;
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); await ac.resume();
+ const e=EX[+b.dataset.i]; b.classList.add("on"); b.textContent="■ Stop";
+ const R={i:+b.dataset.i,nodes:[],mg:ac.createGain()}; run=R; R.mg.connect(ac.destination); R.mg.gain.value=0;
+ let t=ac.currentTime+.3; const t0=t;
+ if(!e.bellOnly){const mb=await buf("mind/breath-lab/audio/breathing-calm.mp4"); if(run!==R)return; const s=ac.createBufferSource(); s.buffer=mb; s.loop=true; s.connect(R.mg); s.start(t0); R.ms=s; R.mg.gain.setValueAtTime(0,t0); R.mg.gain.linearRampToValueAtTime(.5,t0+1.5);}
+ t=ac.currentTime+.3+3; /* the silent 3, 2, 1 */
+ for(let c=0;c<3;c++) for(const p of e.seq){const bb=await buf(DIR+fileFor(p[0])); if(run!==R)return; const s=ac.createBufferSource(); s.buffer=bb; s.connect(ac.destination); s.start(t); R.nodes.push(s); t+=p[1];}
+ const db=await buf(DIR+"bell-finish.mp3"); if(run!==R)return; const s=ac.createBufferSource(); s.buffer=db; s.connect(ac.destination); s.start(t); R.nodes.push(s);
+ R.mg.gain.setValueAtTime(.5,t); R.mg.gain.linearRampToValueAtTime(0,t+.6);
+ R.tid=setTimeout(()=>{if(run===R)stop()},(t-ac.currentTime+8)*1000);
+});
+</script>
+</body>
+</html>
