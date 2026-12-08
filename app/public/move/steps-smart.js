@@ -38,7 +38,7 @@
       var row = function (left, lab, right) { return '<div class="mv-sync mx"><button class="mx-l" data-mx="track" aria-label="' + lab + '. Track your steps automatically">' + left + '</button>' + (right || "") + '</div>'; };
       if (!health && !lastLog) return '<button class="mv-sync mx mx-none" data-mx="track"><span class="mx-two">' + tile("ah") + tile("ring") + '</span><span class="mx-t">Track steps automatically</span>' + CHEV + '</button>';
       if (!health) return row('<i class="mx-ti mx-me">' + PENF + '</i><span>Added by you, ' + clk(lastLog) + '</span>', "Added by you", cta("Connect"));
-      if (SYNC) return row(tile(src()) + '<span class="mx-syn"><i class="mx-spin" aria-hidden="true"></i>Syncing with ' + (src() === "ring" ? "your Arc ring" : "Apple Health") + '</span>', "Syncing");
+      if (SYNC) return row(tile(src()) + '<span class="mx-syn"><span class="mx-shim">Syncing with ' + (src() === "ring" ? "your Arc ring" : "Apple Health") + '</span></span>', "Syncing", '<i class="mx-spin mx-end" aria-hidden="true"></i>');
       return any ? row(tile(src()) + '<span>Last synced 3:38 PM</span>', "Last synced 3:38 PM", cta("Manage"))
         : row(tile(src()) + '<span>No steps data found · 3:38 PM</span>', "No steps data found", cta("Manage"));
     }
@@ -100,7 +100,13 @@
       ".mx-ti{flex:none;width:20px;height:20px;border-radius:6px;background:#fff;box-shadow:0 0 0 1px #EAECF0;display:grid;place-items:center;font-style:normal}.mx-ti img{max-width:13px;max-height:15px}",
       ".mx-me{color:#299D6B}.mx-me svg{width:12px;height:12px}",
       "button.mv-sync.mx-none{gap:8px;padding:26px 16px 10px;color:#1D2939}.mx-none .mx-t{flex:1;font:600 14px/20px Roboto,sans-serif}.mx-none>svg{width:16px;height:16px;color:#98A2B3}.mx-two{display:flex}.mx-two .mx-ti+.mx-ti{margin-left:-4px}",
-      ".mx-syn{display:inline-flex;align-items:center;gap:6px}.mx-spin{width:14px;height:14px;border-radius:50%;border:2px solid #D1FADF;border-top-color:#12B76A;animation:mxSp 1.5s linear infinite}@keyframes mxSp{to{transform:rotate(360deg)}}",
+      /* syncing: an arc with a fading tail turning on a pale ring, and a soft green light passing along the words, so it reads as working */
+      ".mx-syn{display:inline-flex;align-items:center;gap:8px;min-width:0}",
+      ".mx-spin{flex:none;position:relative;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2.5px #D1FADF}",
+      ".mx-spin::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(18,183,106,0) 0deg,rgba(18,183,106,.35) 120deg,#12B76A 300deg,#079455 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2.5px));animation:mxSp .9s linear infinite}",
+      "@keyframes mxSp{to{transform:rotate(360deg)}}.mx-end{margin:0 10px 0 8px}",
+      ".mx-shim{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(90deg,#344054 0 38%,#12B76A 50%,#344054 62% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mxTx 1.8s cubic-bezier(.4,0,.2,1) infinite}",
+      "@keyframes mxTx{from{background-position:100% 0}to{background-position:0 0}}",
       ".mx-grp{padding:2px 16px;border:1px solid #E0EAFF;border-radius:20px;background:linear-gradient(180deg,#F5F8FF 0%,#FFFFFF 100%);box-shadow:0 1px 2px rgba(16,24,40,.04);margin-top:4px}",
       ".mx-r{position:relative;display:flex;align-items:center;gap:10px;padding:18px 0}.mx-r+.mx-r::before{content:'';position:absolute;top:0;left:46px;right:0;border-top:1px solid #E0EAFF}",
       ".mx-r .mx-ti{width:36px;height:36px;border-radius:10px;align-self:flex-start;margin-top:2px}.mx-r .mx-ti img{max-width:20px;max-height:22px}",
@@ -124,7 +130,7 @@
       ".mx-sk{display:block;flex:none;border-radius:8px;background:linear-gradient(90deg,#F2F4F7 0%,#F2F4F7 35%,#E4E7EC 50%,#F2F4F7 65%,#F2F4F7 100%) 0 0/300% 100%;animation:mxSh 1.5s linear infinite}",
       "@keyframes mxSh{from{background-position:100% 0}to{background-position:-200% 0}}",
       ".mx-skch{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:4px}.mx-skb{flex:1;border-radius:3px 3px 1px 1px;min-height:4px}.mx-fut{flex:1;height:4px;border-radius:2px;background:#F2F4F7}",
-      "@media (prefers-reduced-motion:reduce){.mx-spin,.mx-sk{animation:none}}"
+      "@media (prefers-reduced-motion:reduce){.mx-spin::after,.mx-sk{animation:none}.mx-shim{animation:none;color:#344054;background:none}}"
     ].join("\n");
     document.head.appendChild(st);
   }

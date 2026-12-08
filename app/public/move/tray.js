@@ -37,6 +37,7 @@
   }
   /* now if this part of the day is open, otherwise its middle, as Eat does for a meal */
   function defTime(r) { var w = span(RT[r]); return NOWM >= w[0] && NOWM <= w[1] ? Math.floor(NOWM / 5) * 5 : Math.round((w[0] + w[1]) / 2 / 5) * 5; }
+  function partNow() { for (var i = 0; i < RT.length; i++) { var w = span(RT[i]); if (NOWM >= w[0] && NOWM < w[1]) return i; } return RT.length - 1; }
   var later = function (x) { return x.tip == null && x.time > NOWM; };   /* small moves have no time, so never a future one */
   /* the bar holds workouts { r, id, time } and small moves { r, tip: i, time } side by side */
   var isTip = function (x) { return x.tip != null; };
@@ -134,7 +135,7 @@
     var L = list(), F = L.filter(later), late = F.length;
     var one = late === 1, it = one ? "it" : "them";
     var ask = late ? '<div class="fbn" role="status"><div class="rib">' + WARN + 'Future time</div><div class="in"><b>You\u2019re logging ' + late + " future " + noun(F, late) + '!</b>' +
-      '<p>' + (one ? "This " + noun(F, 1) + " is" : "These " + noun(F, late) + " are") + ' planned to be done later. Already done ' + it + '? Log ' + it + ' now, or come back when you have done ' + it + '.</p>' +
+      '<p>' + (one ? "This " + noun(F, 1) + " is" : "These " + noun(F, late) + " are") + ' planned to be done later. Already done ' + it + '? Log ' + it + ' now and ' + (one ? "it moves" : "they move") + ' to your ' + RT[partNow()].name.toLowerCase() + ', or come back when you have done ' + it + '.</p>' +
       '<div class="fbb"><button class="pri" data-mt="setnow">Log ' + it + ' now (' + fmt(Math.floor(NOWM / 5) * 5) + ')</button>' +
       '<button data-mt="rmlate">Remove ' + it + '</button></div></div></div>' : "";
     /* the workouts still to come go first, right under the note about them */
@@ -202,6 +203,16 @@
       if (window.GFBurst) setTimeout(function () { mk.appendChild(window.GFBurst()); }, j * 90);
     });
   }
+  /* a coach workout logged now from a later part of the day moves to the part happening now (plan.js movedIn):
+     bring it into view there and light it, so it is plain where it went */
+  function goTo(items) {
+    var x = items.filter(function (x) { return !isTip(x); }).map(function (x) { return document.querySelector('.mv-item[data-from="' + x.r + "|" + x.id + '"]'); }).filter(Boolean);
+    if (!x.length) return;
+    setTimeout(function () {
+      x[0].scrollIntoView({ block: "center", behavior: REDUCED ? "auto" : "smooth" });
+      x.forEach(function (el) { el.classList.add("fresh"); setTimeout(function () { el.classList.remove("fresh"); }, 2600); });
+    }, 900);
+  }
   function log() {
     var items = T.slice(), go = bar.querySelector(".go"), rect = go.getBoundingClientRect(), plan = (window.MOVEPART && window.MOVEPART[0].T) || kcal();
     /* the gain the win moment shows is the real change to Momentum (momentum.js), worked out before it is made */
@@ -218,7 +229,7 @@
         if (isTip(x)) { S.tips[x.r][x.tip] = true; return; }   /* ponytail: a small move's time is asked but not kept yet, S.tips is a yes/no */
         S.done[x.r][x.id] = "Done"; (S.at[x.r] = S.at[x.r] || {})[x.id] = hhmm(x.time);
       });
-      T = []; render(); settle(items);
+      T = []; render(); settle(items); goTo(items);
     };
     win(rect, items.map(nm), gain, land, false, items);
   }
@@ -347,7 +358,8 @@
       var after = ED.after; close(sheet2); reset(); P.render(); if (after) after(); return;
     }
     if (a === "setwheel") { list()[WI].time = read(); render(); review(); var u = sheet.querySelector(".sh"); if (u) { u.style.transition = "none"; u.classList.add("back"); void u.offsetWidth; u.style.transition = ""; } close(sheet2); return flash(WI); }
-    if (a === "setnow") { list().forEach(function (x) { if (later(x)) x.time = Math.floor(NOWM / 5) * 5; }); review(); return flash(-1); }
+    /* "Log it now" logs: the later ones take this minute and the whole bar is logged, landing in the part of the day happening now */
+    if (a === "setnow") { list().forEach(function (x) { if (later(x)) x.time = Math.floor(NOWM / 5) * 5; }); close(sheet); return setTimeout(log, 220); }
     if (a === "rmlate") {
       if (ED) { close(sheet); return reset(); }
       for (var k = T.length - 1; k >= 0; k--) if (later(T[k])) T.splice(k, 1);

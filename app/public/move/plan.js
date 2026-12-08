@@ -129,8 +129,31 @@
   root.className = "gut sect";
   meals.parentNode.insertBefore(root, meals.nextSibling);
 
+  /* a coach workout done at a time in another part of the day shows where it was done (its part by its time):
+     the planned part keeps a quiet line saying where it went, the part it was done in lists it under "From your … plan".
+     Derived from S.at alone, so editing the time moves it back. ponytail: before 6 AM counts as Night, as log.js */
+  var WINM = RT.map(function (rt) { return rt.win.match(/(\d+)\s*(AM|PM)/g).map(function (x) { var q = /(\d+)\s*(AM|PM)/.exec(x); return (+q[1] % 12 + (q[2] === "PM" ? 12 : 0)) * 60; }); });
+  function partAt(hm) { var q = /^(\d+):(\d+)/.exec(hm || ""); if (!q) return -1; var m = +q[1] * 60 + +q[2];
+    for (var i = 0; i < WINM.length; i++) if (m >= WINM[i][0] && m < WINM[i][1]) return i; return WINM.length - 1; }
+  function doneIn(r, id) { var at = S.done[r][id] && S.at[r] && S.at[r][id]; var w = at ? partAt(at) : -1; return w < 0 ? r : w; }
+  function hm12(hm) { var q = /^(\d+):(\d+)/.exec(hm); var h = +q[1]; return (h % 12 || 12) + ":" + q[2] + (h < 12 ? " AM" : " PM"); }
+  function coachRow(r, id, from) {
+    var e = EX[id], f = S.done[r][id];
+    return '<div class="mv-item' + (f ? " done" : "") + '"' + (from != null ? ' data-from="' + r + '|' + id + '"' : "") + '>' +
+      '<button class="mv-tb' + (f ? " on" : "") + '" data-tick="' + r + '|' + id + '" aria-pressed="' + !!f + '" aria-label="' + (f ? "Done, " + f + ": " : "Mark as done: ") + e.name + '"><span class="mv-tk">' + IC.check + '</span></button>' +
+      '<button class="mv-th" data-vid="' + r + '|' + id + '" aria-label="Play ' + e.name + '">' + img(id) + '<span>' + IC.play + '</span></button>' +
+      '<button class="mv-nm" data-vid="' + r + '|' + id + '|d">' + e.name + '<span>' + (from != null ? "Done at " + hm12(S.at[r][id]) + " · " + e.kcal + " kcal" : e.sets + ' sets · ' + e.reps + ' reps · ' + e.kcal + ' kcal') + '</span></button>' +
+      '<button class="mv-chev" data-vid="' + r + '|' + id + '|d" tabindex="-1" aria-hidden="true">' + IC.chev + '</button></div>';
+  }
+  function movedIn(r) {   /* coach workouts from other parts of the day, done in this one, grouped by the part they were planned for */
+    return RT.map(function (rt2, r2) {
+      if (r2 === r) return "";
+      var ids = rt2.ex.filter(function (id) { return doneIn(r2, id) === r; }); if (!ids.length) return "";
+      return '<div class="lab">From your ' + rt2.name.toLowerCase() + ' plan</div><div class="mv-items">' + ids.map(function (id) { return coachRow(r2, id, r); }).join("") + '</div>';
+    }).join("");
+  }
   function card(rt, r) {
-    var d = S.done[r], bare = !rt.ex.length && !rt.tips.length && !S.extra[r].length;
+    var d = S.done[r], mv = movedIn(r), bare = !rt.ex.length && !rt.tips.length && !S.extra[r].length && !mv;
     /* nothing planned and nothing logged (Night): a plain card, logging from the plus in the corner. Once a workout is
        logged the card has something in it, so it wears its scene and logs from "Search and log exercise" like the rest */
     if (bare) return '<section class="mv-card"><div class="mv-mh"><div class="t"><div class="n">' + rt.name + '</div><div class="s">' + rt.win + '</div></div>' +
@@ -143,15 +166,11 @@
           (rt.ex.length || rt.tips.length ? '<button class="minfo" data-burn="' + r + '" aria-label="' + rt.name + ', movement breakdown">' + IC.info + 'Movement breakdown</button>' : '') + '</div>' +
 '</div>' +
       '<div class="mv-mbi">' + (rt.ex.length ? '<div class="lab">Your coach\'s plan</div><div class="mv-items">' + rt.ex.map(function (id) {
-        var e = EX[id], f = d[id];
-        return '<div class="mv-item' + (f ? " done" : "") + '">' +
-          '<button class="mv-tb' + (f ? " on" : "") + '" data-tick="' + r + '|' + id + '" aria-pressed="' + !!f + '" aria-label="' + (f ? "Done, " + f + ": " : "Mark as done: ") + e.name + '"><span class="mv-tk">' + IC.check + '</span></button>' +
-          '<button class="mv-th" data-vid="' + r + '|' + id + '" aria-label="Play ' + e.name + '">' + img(id) + '<span>' + IC.play + '</span></button>' +
-          /* the thumbnail plays it full screen, turned; the name, its line and the chevron open the detail, upright */
-          '<button class="mv-nm" data-vid="' + r + '|' + id + '|d">' + e.name + '<span>' + e.sets + ' sets · ' + e.reps + ' reps · ' + e.kcal + ' kcal</span></button>' +
-          '<button class="mv-chev" data-vid="' + r + '|' + id + '|d" tabindex="-1" aria-hidden="true">' + IC.chev + '</button>' +
-          '</div>';   /* ponytail: how it felt is kept in S.done; how to show it on the row comes later */
-      }).join("") + '</div>' : "") + extras(r) +
+        var w = doneIn(r, id);
+        /* done in another part of the day: one quiet line here, the workout itself lives where it was done */
+        if (w !== r) return '<div class="mv-went"><span class="wk">' + IC.check + '</span><span><b>' + EX[id].name + '</b> done at ' + hm12(S.at[r][id]) + ', in your ' + RT[w].name.toLowerCase() + '</span></div>';
+        return coachRow(r, id);   /* ponytail: how it felt is kept in S.done; how to show it on the row comes later */
+      }).join("") + '</div>' : "") + mv + extras(r) +
       /* with or without a coach workout, logging one is the same row: "another" only when the coach set one */
       '<div class="mv-else"><div class="lab">' + (rt.ex.length ? "Did another workout?" : "Did any workout?") + '</div><div class="mv-acts"><button>' + IC.plusSq + 'Search and log exercise</button></div></div>' +
       (rt.tips.length ? '<div class="mv-tips"><div class="lab">Small moves</div><div class="mv-tiplist">' + rt.tips.map(function (t, i) {

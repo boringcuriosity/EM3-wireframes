@@ -37,7 +37,7 @@ if (!window.MVABLE.walk) document.write("<style>#railSect .mgrid{grid-template-c
 <link rel="stylesheet" href="../icons/glyph-masks.css">
 <link rel="stylesheet" href="goodflip-ui.css">
 <link rel="stylesheet" href="/move/plan.css?v=69">
-<link rel="stylesheet" href="/move/log.css?v=27">
+<link rel="stylesheet" href="/move/log.css?v=33">
 <link rel="stylesheet" href="/move/player.css?v=18">
 <style>
   * { box-sizing: border-box; }
@@ -869,8 +869,8 @@ if (!window.MVABLE.walk) document.write("<style>#railSect .mgrid{grid-template-c
   .dsm .mo { min-width: 152px; text-align: center; font-size: 16px; font-weight: 700; }
   .dsw { display: grid; grid-template-columns: repeat(7, 1fr); }
   .dsw span { text-align: center; font-size: 12px; font-weight: 600; color: var(--g-400); padding: 6px 0 12px; }
-  .dsg { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 12px; padding: 12px 0 8px; }
-  .dsd { min-height: 62px; padding: 8px 0; border: 0; background: none; border-radius: var(--r-md);
+  .dsg { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; padding: 8px 0 4px; }
+  .dsd { min-height: 56px; padding: 6px 0; border: 0; background: none; border-radius: var(--r-md);
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; cursor: pointer; }
   .dsd:hover:not([disabled]) { background: var(--g-50); }
   .dsd[disabled] { cursor: default; }
@@ -879,8 +879,15 @@ if (!window.MVABLE.walk) document.write("<style>#railSect .mgrid{grid-template-c
   .dsd.today .dsn { color: var(--g-900); font-weight: 700; }
   .dsd.sel { background: var(--brand-50); box-shadow: inset 0 0 0 1.5px var(--brand-600); }
   .dsd.sel:hover { background: var(--brand-50); }
-  .dsblank { min-height: 62px; }
+  .dsblank { min-height: 56px; }
   .dsl { margin: 0; padding: 24px 0 16px; font-size: 12px; line-height: 18px; color: var(--g-400); text-align: center; }
+  /* the key: small copies of the grid's own marks beside plain words */
+  .dslg { padding: 12px 0 12px; font-size: 12px; line-height: 16px; color: var(--g-600); }
+  .dslg svg, .dslg .dsmed { width: 20px; height: 20px; flex: none; }
+  /* four keys: two columns of two, left aligned so the marks line up */
+  .dslg.grid2 { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px 24px; }
+  .dslg.grid2 span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--g-700); }
+  .dslg .dsdot { width: 8px; height: 8px; margin: 6px; flex: none; }
   .dsmsg { text-align: center; padding: 24px 8px 8px; }
   .dsmsg p { margin: 0; font-size: 14px; line-height: 21px; color: var(--g-600); }
   /* an error is not a brand moment: Retry is a plain secondary */
@@ -1869,8 +1876,17 @@ document.getElementById("dayLabel").textContent = S.day;
       document.getElementById("dsRetry").onclick = function () { mode = "grid"; draw(); };
       return;
     }
-    bodyEl.innerHTML = grid() +
-      '<p class="dsl">The ring is your Momentum out of 100. A medal is a day at 80% or more.</p>';
+    bodyEl.innerHTML = grid() + legend();
+  }
+
+  /* the key under the month: small copies of the grid's own marks beside plain words, in reading order
+     (chosen 8 Dec 2026, v7/move-calendar-legend-options.html A). Before any plan there is no Momentum, so only the dot and dashed keys */
+  function legend() {
+    var med = '<img class="dsmed" src="' + window.MV_MEDAL.src + '" alt="">';
+    var none = ring(0, { open: true }), dot = '<span class="dsdot"></span>';
+    var k = function (mark, words) { return "<span>" + mark + words + "</span>"; };
+    if (window.MVPLAN && window.MVPLAN.noplan) return '<div class="dslg grid2">' + k(dot, "Movement logged") + k(none, "Nothing logged") + "</div>";
+    return '<div class="dslg grid2">' + k(ring(.6), "Momentum so far") + k(med, "Medal at 80% or more") + k(none, "Nothing logged") + k(dot, "Logged before your plan") + "</div>";
   }
 
   function go(y, m, d) {
@@ -3926,15 +3942,15 @@ function mealsIn() {
 <script>window.SAY_CTA = "Learn more";   /* the line's link in the house link green, as Eat; it opens KAIRA analysis (move/kaira-sheet.js) */</script>
 <script src="assets/score-say.js?v=31"></script>
 <script src="chrome.js"></script>
-<script src="/move/plan.js?v=73"></script>
+<script src="/move/plan.js?v=75"></script>
 <script>/* before a plan the burn card has no "What shaped your score?" above it, so it sits 20px from the line and from Kaira's card, as the first landing does */
 (function () { var t = document.getElementById("railTitle"); if (window.MVPLAN && MVPLAN.noplan && t && !t.textContent.trim()) document.getElementById("railSect").classList.add("notitle"); })();</script>
 <script src="/move/player.js?v=22"></script>
-<script src="/move/tray.js?v=35"></script>
+<script src="/move/tray.js?v=37"></script>
 <script src="/move/say-kaira.js?v=8"></script>
 <script src="/move/kaira-sheet.js?v=7"></script>
 <script src="/move/all-exercises.js?v=6"></script>
-<script src="/move/log.js?v=36"></script>
+<script src="/move/log.js?v=41"></script>
 <script src="/move/health.js?v=16"></script>
 <script>if (/[?&]sx=1/.test(location.search)) document.write('<script src="/v7/ring-ready.js?t=' + Date.now() + '"><\/script><script src="/move/steps-smart.js?t=' + Date.now() + '"><\/script>');</script>
 <script src="/move/cases.js?v=15"></script>

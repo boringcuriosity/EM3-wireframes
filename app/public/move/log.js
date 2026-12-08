@@ -131,7 +131,29 @@
     lab.hidden = !lab.textContent;   /* nothing found: the message below says so, no label above it */
     if (!V1 && !q) { list.innerHTML = ""; lab.hidden = true; return panes(); }
     list.innerHTML = hits.length ? hits.map(function (w, i) { return wrow(w, i, q); }).join("")
-      : '<div class="mvl-none"><b>We could not find "' + esc(Qi.value.trim()) + '" in our list</b>Check the spelling and try again, or search with a different word.</div>';
+      : none(Qi.value.trim());
+  }
+  /* nothing found. A free user has no coach, so only the spelling hint. Anyone with a coach can ask for the exercise:
+     a prefilled message they can edit, sent from here, then a quiet "sent" that stays for that name this session.
+     ponytail: the request lives in sessionStorage; the real app sends it to the coach chat */
+  var ASKED = {};
+  try { ASKED = JSON.parse(sessionStorage.getItem("mvAsked") || "{}"); } catch (e) {}
+  var CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.7A8 8 0 1 1 21 12Z"/></svg>';
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  function msg(n) { return "Hi, could you add " + n + " to my exercise list? I would like to log it."; }
+  function none(n, step) {
+    var head = '<div class="mvl-none"><b>We could not find "' + esc(n) + '"</b>';
+    var free = window.MVPLAN && window.MVPLAN.free;
+    if (free) return head + 'Check the spelling and try again, or search with a different word.</div>';
+    var key = n.toLowerCase();
+    if (ASKED[key]) return head + 'Check the spelling, or search with a different word.</div>' +
+      '<div class="mvl-ask sent"><span class="ai">' + TICK + '</span><div><b>Sent to your coach</b><p>You asked them to add "' + esc(n) + '". Once it is in your list, you can log it here.</p></div></div>';
+    if (step === "write") return head + 'Check the spelling, or ask your coach to add it.</div>' +
+      '<div class="mvl-ask write"><label for="mvlAskT">Message to your coach</label><textarea id="mvlAskT" rows="3">' + esc(msg(n)) + '</textarea>' +
+      '<div class="ab"><button class="mvl-sec2" data-ask="cancel">Cancel</button><button class="mvl-pri" data-ask="send" data-n="' + esc(n) + '">Send</button></div></div>';
+    return head + 'Check the spelling, or ask your coach to add it.</div>' +
+      '<div class="mvl-ask"><span class="ai">' + CHAT + '</span><div><b>Not in the list?</b><p>Ask your coach to add "' + esc(n) + '" so you can log it.</p>' +
+      '<button class="mvl-pri" data-ask="write" data-n="' + esc(n) + '">Message your coach</button></div></div>';
   }
   /* the two tabs' contents: Recent, or its blank state; every workout under its letter */
   function panes() {
@@ -192,6 +214,16 @@
   el.querySelector("#mvlBack").onclick = close;
   sc.addEventListener("click", function (e) {
     if (e.target.closest('[data-go="find"]')) return Qi.focus();   /* as Eat's Find your food: straight to the search */
+    var ak = e.target.closest("[data-ask]"); if (ak) {
+      var nm = Qi.value.trim();
+      if (ak.dataset.ask === "write") { list.innerHTML = none(nm, "write"); var ta = el.querySelector("#mvlAskT"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); return; }
+      if (ak.dataset.ask === "cancel") { list.innerHTML = none(nm); return; }
+      if (ak.dataset.ask === "send") {
+        if (!el.querySelector("#mvlAskT").value.trim()) return el.querySelector("#mvlAskT").focus();
+        ASKED[nm.toLowerCase()] = 1; try { sessionStorage.setItem("mvAsked", JSON.stringify(ASKED)); } catch (e2) {}
+        list.innerHTML = none(nm); return;
+      }
+    }
     var t = e.target.closest(".mvl-tab, [data-go]"); if (t) return tab(t.dataset.t || t.dataset.go);
     var h = e.target.closest(".mvl-heart"); if (h) {
       var n = h.dataset.fav, on = FAV.indexOf(n) === -1; setFav(n, on);
@@ -330,10 +362,26 @@
           row("time", "time", "Time", fmtT(D.at), late() ? "late" : "") +
           '<i class="hr"></i>' + row("date", "date", "Date", fmtD(D.date), "") +
         '</div>' +
-        (late() ? '<p class="mvd-note">That time has not come yet today. Pick a time that has passed.</p>' : "") +
+        (late() ? ribbon() : "") +
       '</div>' +
       '<div class="mvd-foot"><button class="mvd-go" data-d="log"' + (late() ? " disabled" : "") + '>' + (D.edit ? "Save changes" : "Log exercise") + '</button></div>';   /* intensity is optional: unpicked counts at the workout's general effort */
     settle(dv.querySelector('[data-col="d"]'), function (k) { D.min = DUR[k]; });
+    /* the notice can sit under the fold on a small phone: bring it up so the way forward is in view */
+    var rb = dv.querySelector(".mvd-rib"), scr = dv.querySelector(".mvd-scroll");
+    if (rb) setTimeout(function () { scr.scrollTo({ top: scr.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 60);
+  }
+  /* a time still to come: Eat's Ribbon (v7/future-time-options.html B), a gold notice, not an error. Log waits; "Log it now"
+     logs at this minute, so it lands in the part of the day happening now and lights up there. When the same time this
+     morning has passed, the likely slip is AM for PM, so that fix comes first. */
+  var PARTS = ["Morning", "Afternoon", "Evening", "Night"];
+  var WARN = '<svg viewBox="0 0 24 24" fill="none"><path d="M10.03 3.66c.86-1.55 3.08-1.55 3.94 0l7.74 14c.83 1.5-.25 3.34-1.97 3.34H4.25c-1.71 0-2.8-1.84-1.97-3.34l7.75-14ZM13 17a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm-.26-7.85a.75.75 0 0 0-1.5.1l.01 4.5.01.1a.75.75 0 0 0 1.49-.1l-.01-4.5Z" fill="currentColor"/></svg>';
+  function ribbon() {
+    var am = D.at >= 720 && D.at - 720 <= NOWM ? D.at - 720 : -1;
+    return '<div class="mvd-rib"><div class="rib">' + WARN + 'Future time</div><div class="in">' +
+      '<p class="ttl">' + fmtT(D.at) + ' hasn\u2019t come yet</p>' +
+      '<p class="bd">Log it now and it shows at ' + fmtT(NOWM) + ', in your ' + PARTS[partOf(NOWM)] + '.</p>' +
+      '<div class="rbacts">' + (am > -1 ? '<button class="cta2" data-d="am">Did you mean ' + fmtT(am) + '?</button>' : "") +
+      '<button class="cta2" data-d="lognow">Log it now</button></div></div></div>';
   }
   var ICO = { "row-fire": A + "row-fire.svg", time: "/v7/img/coach/icons/time-outline.svg", date: "/v7/img/coach/icons/calendar-clear-outline.svg" };
   function row(key, ic, label, val, cls) {
@@ -384,8 +432,7 @@
     /* a time still to come today is greyed, and Done waits with a line why */
     var guard = function () {
       var bad = dayDiff(D.date) === 0 && at() > NOWM;
-      sh.querySelector(".whint").textContent = bad ? "You can only log a time that has passed" : "";
-      sh.querySelector('[data-s="settime"]').disabled = bad;
+      sh.querySelector(".whint").textContent = bad ? "That time hasn\u2019t come yet today" : "";
     };
     requestAnimationFrame(function () {
       settle(sh.querySelector('[data-col="th"]'), function (k) { T.h = k; guard(); });
@@ -434,12 +481,23 @@
     if (a === "time") return timeSheet();
     if (a === "date") return dateSheet();
     if (a === "log") return log(t);
+    if (a === "am") { D.at -= 720; return drawD(); }
+    if (a === "lognow") { D.at = NOWM; FLASH = true; return log(t); }
   });
   /* close without the slide: transitions off for one frame */
   function instant(fn) {
     [el, dv].forEach(function (n) { n.style.transition = "none"; });
     fn(); void el.offsetHeight;
     requestAnimationFrame(function () { [el, dv].forEach(function (n) { n.style.transition = ""; }); });
+  }
+  /* after "Log it now": bring the part of the day into view and light the new row, so it is plain where it went */
+  var FLASH = false;
+  function flash(r, i) {
+    setTimeout(function () {
+      var row = document.querySelector('.mv-xr[data-xrm="' + r + "|" + i + '"]'); if (!row) return;
+      row.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      row.classList.add("fresh"); setTimeout(function () { row.classList.remove("fresh"); }, 2600);
+    }, 900);
   }
   function log(btn) {
     var P = window.MVPLAN, rect = btn.getBoundingClientRect(), x = { name: D.w[0], ic: D.w[1], min: D.min, kcal: kcal(), at: D.at, eff: D.eff };
@@ -455,7 +513,7 @@
     var r = partOf(D.at);
     /* the logger holds still under the ribbons and leaves at once, unseen, when the day is rebuilt behind the white:
        sliding both screens away while the ribbons swept in made two motions fight, and that was the stutter */
-    var land = function () { instant(function () { back(); close(); }); if (window.MVMOM) window.MVMOM.logged(); P.S.extra[r].push(x); P.render(); };
+    var land = function () { instant(function () { back(); close(); }); if (window.MVMOM) window.MVMOM.logged(); P.S.extra[r].push(x); P.render(); if (FLASH) flash(r, P.S.extra[r].length - 1); FLASH = false; };
     var gain = window.MVMOM ? window.MVMOM.gain(function () { P.S.extra[r].push(x); }, function () { P.S.extra[r].pop(); }) : 0;
     if (window.MVTRAY) window.MVTRAY.win(rect, [x.name], gain, land); else land();
   }
