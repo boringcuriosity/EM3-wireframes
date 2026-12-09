@@ -6,7 +6,7 @@
 <title>Home lab screen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Manrope:wght@400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Manrope:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 <!--
   Replica of today's GoodFlip Home for a paid program member (Diabetes Management), as the live app draws it.
   Values come from MyTatva-RN: src/components/organisms/Home.tsx and src/components/molecules/Home/*.
@@ -22,7 +22,8 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; background: #fff; }
+  html, body { margin: 0; background: #fff; overscroll-behavior-y: none; }   /* no rubber-band past the end: the footer stays sat on the bottom nav, no white gap opening under it */
+  body[data-tab="dev"] #kfab { display: none; }   /* no KAIRA button on the Devices tab */
   body { font-family: Roboto, system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; letter-spacing: .25px; }
   button { font: inherit; letter-spacing: inherit; border: 0; background: none; padding: 0; color: inherit; cursor: pointer; }
   img { display: block; }
@@ -308,6 +309,10 @@
   .hbl[data-l="today"] { background: radial-gradient(70% 60% at 0% 100%, rgba(171,230,204,.55), transparent 70%), radial-gradient(70% 60% at 100% 100%, rgba(171,230,204,.4), transparent 70%), linear-gradient(180deg, var(--b100) 0%, var(--b100) 12%, var(--b200) 100%); }
   .hbl[data-l="prog"] { background: radial-gradient(70% 60% at 0% 100%, rgba(254,223,137,.45), transparent 70%), radial-gradient(70% 60% at 100% 100%, rgba(254,223,137,.3), transparent 70%), linear-gradient(180deg, var(--gd50) 0%, var(--gd50) 12%, var(--gd100) 50%, var(--gd200) 100%); }
   .hbl[data-l="dev"] { background: radial-gradient(70% 60% at 0% 100%, rgba(199,215,254,.5), transparent 70%), radial-gradient(70% 60% at 100% 100%, rgba(199,215,254,.35), transparent 70%), linear-gradient(180deg, var(--in50) 0%, var(--in50) 12%, var(--in100) 60%, var(--in200) 100%); }
+  /* deeper band (default; ?hbg=a is the lighter one above): same solid top for the status bar, then one more step down the scale, low side glows a step deeper again */
+  body:not([data-hbg="a"]) .hbl[data-l="today"] { background: radial-gradient(75% 55% at 0% 100%, rgba(121,204,168,.5), transparent 70%), radial-gradient(75% 55% at 100% 100%, rgba(121,204,168,.36), transparent 70%), linear-gradient(180deg, var(--b100) 0%, var(--b100) 10%, var(--b200) 40%, #ABE6CC 100%); }
+  body:not([data-hbg="a"]) .hbl[data-l="prog"] { background: radial-gradient(75% 55% at 0% 100%, rgba(231,193,68,.36), transparent 70%), radial-gradient(75% 55% at 100% 100%, rgba(231,193,68,.26), transparent 70%), linear-gradient(180deg, var(--gd50) 0%, var(--gd50) 10%, var(--gd100) 25%, var(--gd200) 50%, #FDE8A4 100%); }
+  body:not([data-hbg="a"]) .hbl[data-l="dev"] { background: radial-gradient(75% 55% at 0% 100%, rgba(128,152,249,.42), transparent 70%), radial-gradient(75% 55% at 100% 100%, rgba(128,152,249,.3), transparent 70%), linear-gradient(180deg, var(--in50) 0%, var(--in50) 10%, var(--in100) 30%, var(--in200) 60%, #A4BCFD 100%); }
   body[data-tab="today"] .hbl[data-l="today"], body[data-tab="prog"] .hbl[data-l="prog"], body[data-tab="dev"] .hbl[data-l="dev"] { opacity: 1; }
   .hb .hello { margin: 8px 16px 0; font-weight: 500; font-size: 18px; line-height: 24px; color: #475467; letter-spacing: 0; }
   .hb .hello .wave { display: inline-block; transform-origin: 70% 70%; }
@@ -360,6 +365,24 @@
   .fold[data-go="today"][aria-selected="true"] .st { color: var(--b800); }
   .fold[data-go="prog"][aria-selected="true"] .st { color: var(--gd800); }
   .fold[data-go="dev"][aria-selected="true"] .st { color: var(--in700); }
+  /* unselected folders: less white veil, full-colour pictogram, darker words, so they read on the deeper band (mostly the gold Program one) */
+  body[data-ver="new"] .fold:not([aria-selected="true"]) { background: rgba(255,255,255,.3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+  body[data-ver="new"] .fold:not([aria-selected="true"]) .pic { background: #fff; }
+  body[data-ver="new"] .fold:not([aria-selected="true"]) .pic img { filter: none; }
+  body[data-ver="new"] .fold:not([aria-selected="true"]) b { color: #344054; }
+  body[data-ver="new"] .fold:not([aria-selected="true"]) .st { color: #475467; }
+  /* ?uns= more looks for unselected folders (A above is the default) */
+  body[data-ver="new"][data-uns="b"] .fold:not([aria-selected="true"]) { background: rgba(16,24,40,.05); box-shadow: none; }
+  body[data-ver="new"][data-uns="c"] .fold[data-go="today"]:not([aria-selected="true"]) { background: var(--b50); box-shadow: inset 0 0 0 1px var(--b200); }
+  body[data-ver="new"][data-uns="c"] .fold[data-go="prog"]:not([aria-selected="true"]) { background: var(--gd50); box-shadow: inset 0 0 0 1px var(--gd200); }
+  body[data-ver="new"][data-uns="c"] .fold[data-go="dev"]:not([aria-selected="true"]) { background: var(--in50); box-shadow: inset 0 0 0 1px var(--in200); }
+  body[data-ver="new"][data-uns="c"] .fold[data-go="today"]:not([aria-selected="true"]) .pic { background: var(--b100); }
+  body[data-ver="new"][data-uns="c"] .fold[data-go="prog"]:not([aria-selected="true"]) .pic { background: var(--gd100); }
+  body[data-ver="new"][data-uns="c"] .fold[data-go="dev"]:not([aria-selected="true"]) .pic { background: var(--in100); }
+  body[data-ver="new"][data-uns="d"] .fold:not([aria-selected="true"]) { background: rgba(255,255,255,.38); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  body[data-ver="new"][data-uns="e"] .fold:not([aria-selected="true"]) { background: transparent; box-shadow: none; }
+  body[data-ver="new"][data-uns="e"] .fold:not([aria-selected="true"]) .pic { box-shadow: 0 1px 2px rgba(16,24,40,.08); }
+  body[data-ver="new"][data-uns="e"] .fold:not([aria-selected="true"]) b { color: #1D2939; }
 
   /* b. One green: the band stays brand green on every tab, only the lens moves */
   body[data-navs="b"] .hbl[data-l] { background: radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.75), transparent 55%), linear-gradient(180deg, var(--b100), var(--b200)); }
@@ -459,6 +482,71 @@
   .nxk-coach { --t25: var(--b25); --t50: var(--b50); --t100: var(--b100); --t200: var(--b200); --t700: var(--b700); }
   .nxw .r { position: relative; flex: 0 0 74%; scroll-snap-align: start; overflow: hidden; text-align: left; transition: transform .15s var(--glide); }
   .nxw .r:active { transform: scale(.98); }
+  .nxw .r:only-child { flex-basis: 100%; }   /* a lone card fills the row instead of peeking */
+  /* ?nxu=a: divider inside the rail */
+  .nxdv { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 -2px; }
+  .nxdv::before, .nxdv::after { content: ""; flex: 1; width: 1px; background: #D0D5DD; }
+  .nxdv i { writing-mode: vertical-rl; transform: rotate(180deg); font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: #667085; }
+  /* ?nxu=b: header switch */
+  .nxseg { margin-left: auto; display: inline-flex; padding: 2px; border-radius: 10px; background: #F2F4F7; }
+  .nxseg button { height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; font: 500 12px/26px Roboto, sans-serif; color: #475467; }
+  .nxseg button[aria-selected="true"] { background: #fff; color: var(--ink2); box-shadow: 0 1px 2px rgba(16,24,40,.1); }
+  .nxseg em { font-style: normal; margin-left: 4px; }
+  /* ?nxsg= looks for the B switch: a grey pill right of the title (default) | b underline tabs | c chips | d the title is the switch | e full-width pill */
+  body[data-nxsg="b"] .nxh2, body[data-nxsg="c"] .nxh2, body[data-nxsg="e"] .nxh2 { flex-wrap: wrap; row-gap: 10px; }
+  body[data-nxsg="b"] .nxseg, body[data-nxsg="c"] .nxseg, body[data-nxsg="e"] .nxseg { flex-basis: 100%; margin-left: 0; }
+  body[data-nxsg="b"] .nxseg { gap: 20px; padding: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 #EAECF0; }
+  body[data-nxsg="b"] .nxseg button { height: 32px; padding: 0 2px; border-radius: 0; font-size: 13px; line-height: 32px; color: #667085; }
+  body[data-nxsg="b"] .nxseg button[aria-selected="true"] { background: none; color: var(--ink2); font-weight: 600; box-shadow: inset 0 -2px 0 var(--b600); }
+  body[data-nxsg="c"] .nxseg { gap: 8px; padding: 0; background: none; }
+  body[data-nxsg="c"] .nxseg button { display: inline-flex; align-items: center; height: 30px; padding: 0 6px 0 12px; border-radius: 15px; background: #fff; box-shadow: inset 0 0 0 1px #D0D5DD; font-size: 13px; }
+  body[data-nxsg="c"] .nxseg button[aria-selected="true"] { background: var(--b100); box-shadow: inset 0 0 0 1px var(--b300); color: var(--b800); font-weight: 600; }
+  body[data-nxsg="c"] .nxseg em, body[data-nxsg="d"] .nxseg em, body[data-nxsg="e"] .nxseg em { min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; margin-left: 6px; background: #EAECF0; color: #475467; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+  body[data-nxsg="c"] [data-nxseg="p"] em, body[data-nxsg="d"] [data-nxseg="p"] em, body[data-nxsg="e"] [data-nxseg="p"] em { background: #D92D20; color: #fff; }
+  body[data-nxsg="c"] .nxh2 .cnt, body[data-nxsg="d"] .nxh2 .cnt, body[data-nxsg="e"] .nxh2 .cnt { display: none; }
+  body[data-nxsg="d"] .sec-t.nxh2.nxh2 { font-size: 0; gap: 0; }   /* doubled class beats the per-tab .sec-t size */
+  body[data-nxsg="d"] .nxseg { margin-left: 0; gap: 18px; padding: 0; background: none; }
+  body[data-nxsg="d"] .nxseg button { display: inline-flex; align-items: center; height: 28px; padding: 0; font: 600 15px/28px Roboto, sans-serif; color: #98A2B3; }
+  body[data-nxsg="d"] .nxseg button[aria-selected="true"] { background: none; box-shadow: none; color: var(--ink2); }
+  body[data-nxsg="e"] .nxseg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 32px; font-size: 13px; }
+  body[data-nxsg="e"] .nxseg button[aria-selected="true"] { font-weight: 600; }
+  /* ?nxu=d tabs, from the design system Tabs: a underline (3px brand bar on a hairline track, icon on the active tab only) | b pill (gray track, white pill slides) */
+  .nxtabs { position: relative; display: flex; margin: 0 16px; }
+  .nxtabs .ind { position: absolute; left: 0; transform: translateX(var(--x, 0)); width: var(--w, 0); transition: transform .35s var(--glide), width .35s var(--glide); pointer-events: none; }
+  .nxtabs button { position: relative; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; font: 400 14px/20px Roboto, sans-serif; color: #667085; white-space: nowrap; transition: color .3s var(--glide); }
+  .nxtabs button[aria-selected="true"] { color: var(--ink2); font-weight: 600; }
+  .nxone h2 { margin: 0; display: inline-flex; align-items: center; gap: 6px; height: 40px; font: 600 14px/20px Roboto, sans-serif; color: var(--ink2); white-space: nowrap; }
+  body[data-nxdl] .nxtabs.nxone { box-shadow: none; padding: 0; background: none; margin-bottom: 0; }   /* one heading: no track, no underline, no pill */
+  .nxone .ind { display: none; }
+  .nxone h2 { height: auto; }
+  .nxtabs .lb { display: inline-grid; }   /* a hidden bold copy holds the bold width, so going bold never widens the tab */
+  .nxtabs .lb::after { content: attr(data-t); grid-area: 1 / 1; font-weight: 600; visibility: hidden; height: 0; overflow: hidden; }
+  .nxtabs svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--b600); }
+  .nxtabs .cnt { min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #D92D20; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+  body[data-nxdl="a"] .nxtabs { gap: 20px; box-shadow: inset 0 -1px 0 #EAECF0; margin-bottom: 4px; }
+  body[data-nxdl="a"] .nxtabs button { height: 40px; }
+  .nxtabs button[aria-selected="false"] svg { color: #98A2B3; }   /* icons stay on both tabs and only change colour, so nothing shifts on switch */
+  body[data-nxdl="a"] .nxtabs .ind { bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--b600); }
+  body[data-nxdl="b"] .nxtabs { padding: 3px; border-radius: 12px; background: #F2F4F7; margin-bottom: 4px; }
+  body[data-nxdl="b"] .nxtabs button { flex: 1; justify-content: center; height: 34px; font-size: 13px; }
+  body[data-nxdl="b"] .nxtabs svg { display: none; }
+  body[data-nxdl="b"] .nxtabs .ind { top: 3px; bottom: 3px; border-radius: 9px; background: #fff; box-shadow: 0 1px 3px rgba(16,24,40,.1); }
+  /* ?nxu=d, b: each title sits above its own cards and scrolls with them */
+  .nxw .grp { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .nxw .grp h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 14px/20px Roboto, sans-serif; color: #475467; }
+  .nxw .grp .cnt { min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #D92D20; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+  .nxw .grp .row { display: flex; gap: 12px; }
+  .nxw .grp .r { flex: 0 0 calc(74vw - 24px); }
+  /* ?nxu=c: slim upcoming rows under the rail */
+  .upl { display: grid; gap: 8px; padding: 4px 16px 0; }
+  .upl .u { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 12px; border-radius: 12px; background: #fff; border: 1px solid #EAECF0; text-align: left; }
+  .upl .pk { flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; background: var(--b100); display: grid; place-items: center; }
+  .upl .pk img { width: 24px; height: 24px; }
+  .upl .tx { flex: 1; min-width: 0; }
+  .upl b { display: block; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink2); }
+  .upl small { display: block; font-size: 12px; line-height: 16px; color: #667085; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .upl .gf-verdict { flex-shrink: 0; display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; font-size: 11px; color: #039855; border: 1px solid transparent;
+    background: linear-gradient(90deg, #D1FADF, #ECFDF3 30%, #ECFDF3 70%, #D1FADF) padding-box, conic-gradient(from 180deg, #039855, #32D583 25%, #32D583 50%, #039855 75%, #32D583) border-box; }
   .nxw .pk img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
   .nxw .ey { display: block; font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--t700); }
   .nxw b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -577,14 +665,27 @@
   .nxw.v-h .go2 { flex-shrink: 0; font-size: 13px; font-weight: 600; color: var(--b700); }
   /* Live Sessions lives in the program band's rail now, not as its own Home section */
   [data-sec="live"] { display: none !important; }
+  body:not([data-ver="new"]) [data-sec="quick"] { display: none !important; }
+  body[data-ver="new"] [data-sec="refer"] { display: none !important; }   /* Quick actions carry Referral, so the Refer & Earn card steps aside on new Home */   /* Quick actions are back on new Home only: Order history, Appointments, Live sessions, Referral */
+  /* Program tab sign-off */
+  .pft { position: relative; padding: 40px 16px 0; text-align: center; overflow: hidden; }
+  .pft .ey { margin: 0; font: 700 11px/16px Manrope, sans-serif; letter-spacing: 3.5px; text-transform: uppercase; color: #667085; }
+  .pft h2 { margin: 0 auto; font: 600 28px/34px "Playfair Display", serif; color: var(--ink2); letter-spacing: -.2px; }
+  .pft h2 em { display: block; font-style: italic; color: var(--b600); }
+  /* like the ring landing page on desktop: only the bloom band down to the orbs, Milind fades out at the waist so the orbs read through */
+  .pft .art { position: relative; height: 250px; margin: 14px -16px 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }   /* soft bottom edge, not a hard cut through the orbs */
+  .pft .lf { position: absolute; left: 50%; bottom: -377px; width: 640px; max-width: none; transform: translateX(-50%); }   /* 640 wide = 594 tall; the orbs sit 217px down, the water below is cut */
+  .pft .ml { position: absolute; left: 50%; bottom: 0; height: 250px; transform: translateX(-50%); pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 62%, transparent 96%); mask-image: linear-gradient(#000 62%, transparent 96%); }
+  body[data-ver="new"][data-tab="prog"] main.scroll { padding-bottom: 8px; }   /* the footer is the last thing; less blank under it */
   /* Quick actions: three square action cards, pictogram inside, name below */
   .qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 16px; align-items: start; }
   .qt { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .qt .sq { display: grid; place-items: center; width: 68px; aspect-ratio: 1; background: #fff; border: 1px solid #C7D7FE; border-radius: 12px; box-shadow: 2px 2px 0 #C7D7FE; transition: transform .15s var(--glide), box-shadow .15s var(--glide); }
+  .qt .sq { display: grid; place-items: center; width: 64px; aspect-ratio: 1; background: #fff; border: 1px solid #C7D7FE; border-radius: 12px; box-shadow: 2px 2px 0 #C7D7FE; transition: transform .15s var(--glide), box-shadow .15s var(--glide); }
   .qt:active .sq { transform: translate(2px, 2px); box-shadow: 0 0 0 #C7D7FE; }
-  .qt .sq img { width: 72%; height: 72%; object-fit: contain; }
+  .qt .sq img { width: 72%; height: 72%; object-fit: contain; } .qt .sq img.big { width: 88%; height: 88%; } .qt .sq img.sm { width: 62%; height: 62%; }   /* the gift has more air around it in its file */
   .qt .sq { overflow: hidden; } .qt .sq img { mix-blend-mode: multiply; }   /* the generated pictograms carry an off-white ground */
-  .qt .cap { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: .1px; color: var(--ink2); text-align: center; }
+  .qt .cap { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .1px; color: var(--ink2); text-align: center; }
   .lvc .ph { position: relative; flex-shrink: 0; width: 56px; height: 56px; }
   .lvc .ph img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #CBF0E0; }
   .lvc .live { position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%; background: #299D6B; box-shadow: 0 0 0 2px #fff;
@@ -665,6 +766,7 @@
   .mth .m-crit { left: 7px; top: 64px; min-width: 22px; padding: 4px; border-radius: 24px; background: #D92D20; font: 700 12px/1.2 Roboto, sans-serif; letter-spacing: .25px; color: #fff; text-align: center; }
   /* More: Track your symptoms. First time: the logger invitation; after first use: this week at a glance */
   .mth .m-sy { left: -2px; top: -10px; width: 108px; height: 108px; object-fit: contain; mix-blend-mode: multiply; }   /* the picture has a white ground; let the card show through */
+  .mth .m-ff { left: 50%; top: 50%; width: 76px; height: auto; transform: translate(-50%, -50%) rotate(-6deg); }   /* the FlipFeed wordmark (v7/icons/feed-flipfeed-logo.png) */
   .mth .m-bub { right: 6px; bottom: -1px; box-sizing: border-box; width: 80px; padding: 6px 6px 8px 8px; border-radius: 8px 8px 0 0;   /* sits on the card's bottom right edge, like the Scan picture's bubble */
     border: .5px solid #D0D5DD; background: linear-gradient(#fff, #F4F7FF);
     font: 700 14px/1.2 Roboto, sans-serif; letter-spacing: .25px; color: #2D3282; }
@@ -1107,7 +1209,7 @@
   .vStrip .s.m-lock .lrow + .sub { margin-top: 0; font-size: 11.5px; line-height: 14px; }
 
   /* ===== free user (no program, no device) ===== */
-  body[data-user="free"] [data-sec="program"], body[data-user="free"] [data-sec="refer"], body[data-user="free"] [data-sec="live"], body[data-user="free"] [data-sec="quick"], body[data-user="free"] [data-sec="next"] { display: none !important; }
+  body[data-user="free"] [data-sec="program"], body[data-user="free"] [data-sec="refer"], body[data-user="free"] [data-sec="live"], body[data-user="free"] [data-sec="quick"], body[data-user="free"] [data-sec="next"], body[data-user="free"] [data-sec="upcoming"] { display: none !important; }
   body[data-user="free"][data-tab="prog"] main.scroll { padding-top: 14px; }
   body[data-user="free"] .td { padding-top: 14px; }
   /* free: Explore GoodFlip leads the Program tab, above the locked Metabolic Score */
@@ -1173,6 +1275,102 @@
   .dw-ref .ar { width:28px; height:28px; border-radius:50%; background:#299D6B; display:grid; place-items:center; } .dw-ref .ar svg { width:14px; height:14px; }
   .dw-ref b { flex:1; text-align:left; font:500 13px/18px Roboto, sans-serif; color:#1B6B4A; }
   .dw-ref em { font:700 11px/1 Roboto, sans-serif; font-style:normal; color:#fff; background:#299D6B; padding:5px 9px; border-radius:999px; }
+  /* new drawer: Bookmarks and Account Settings gone (account lives in My Profile); one row style for every item, Refer & Earn included;
+     linear 24px icons at 1.5 stroke in #475467, the same family as My Profile */
+  body[data-ver="new"] .dwo, body:not([data-ver="new"]) .dwn { display:none; }
+  body[data-ver="new"] [data-more="abha"] { display:none !important; }
+  .nxw .ey .wd { display: inline; font: inherit; color: var(--b700); } .nxw.v-f .bnd .chv { margin-left: auto; }   /* booked: the day sits after who */
+  .nxw .gf-verdict { white-space: nowrap; flex-shrink: 0; }
+  .nxw .gf-verdict .vd { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }   /* Sample collected keeps the app's dot */
+  .nxw .gf-verdict.live .vd { background: #12B76A; box-shadow: 0 0 0 0 rgba(18,183,106,.5); animation: vdBlink 1.4s ease-in-out infinite; }   /* live: a soft green blink */
+  @keyframes vdBlink { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(18,183,106,.45); } 50% { opacity: .45; box-shadow: 0 0 0 4px rgba(18,183,106,0); } }
+  @media (prefers-reduced-motion: reduce) { .nxw .gf-verdict.live .vd { animation: none; } }
+  .nxw .gf-verdict.bad { color: #B42318; background: linear-gradient(90deg, #FEE4E2, #FEF3F2 30%, #FEF3F2 70%, #FEE4E2) padding-box, conic-gradient(from 180deg, #D92D20, #F97066 25%, #F97066 50%, #D92D20 75%, #F97066) border-box; }
+  body[data-ver="new"] .vStrip .nm img { display:none !important; }   /* Eat, Move, Mind tiles: name only, no pictogram */   /* ABHA hidden from More for now; it lives in My Profile, Health ID */
+  body[data-ver="new"] .dw-p { width:68%; }   /* a little wider than the old 63% */
+  .dwn .dw-c { padding:12px 12px 4px; }
+  .dwn-i { display:flex; align-items:center; gap:12px; width:100%; min-height:44px; padding:0; border:0; background:none; text-align:left; color:#475467; }
+  .dwn-i svg { width:22px; height:22px; flex-shrink:0; }
+  .dwn-i span { flex:1; font:400 14px/20px Roboto, sans-serif; color:#101828; }
+  .dwn-i + .dwn-i { border-top:1px solid #F2F4F7; }
+  .dwn-i em { font:500 11px/1 Roboto, sans-serif; font-style:normal; color:#039855; padding:4px 7px; border-radius:6px; border:1px solid transparent; background:linear-gradient(90deg,#D1FADF,#ECFDF3 30%,#ECFDF3 70%,#D1FADF) padding-box, conic-gradient(from 180deg,#039855,#32D583 25%,#32D583 50%,#039855 75%,#32D583) border-box; }
+  /* ?dwv= new side menu looks. a (default): grey panel, white section cards | b: My Profile style, white page, titled cards with the indigo
+     edge and chevrons, you at the top | c: calm plain list (Tolan, Insight Timer), big rows, More pinned to the bottom | d: green bloom band with you,
+     Refer & Earn as a warm gold card */
+  .dwh, .dwn .dch { display:none; }
+  .dwh { align-items:center; gap:12px; width:100%; padding:4px 4px 20px; border:0; background:none; text-align:left; color:#98A2B3; }
+  .dwa { width:48px; height:48px; flex-shrink:0; border-radius:50%; overflow:hidden; background:#EEF4FF; box-shadow:0 0 0 2px #fff, 0 0 0 3px #E4E7EC; } .dwa img { width:100%; height:100%; object-fit:cover; display:block; }
+  .dwt { flex:1; min-width:0; } .dwt b { display:block; font:600 16px/22px Roboto, sans-serif; color:#101828; } .dwt small { font:400 13px/18px Roboto, sans-serif; color:#299D6B; }
+  .dwh > svg { width:20px; height:20px; }
+  body[data-dwv] .dwh { display:flex; }
+  /* b */
+  body[data-dwv="b"] .dwn { background:#fff; padding-left:16px; padding-right:16px; }
+  body[data-dwv="b"] .dwn .dw-c { padding:0; margin-bottom:20px; background:none; border-radius:0; }
+  body[data-dwv="b"] .dwn .dw-c h3 { margin:0 0 8px 2px; font:600 14px/20px Roboto, sans-serif; color:#101828; }
+  body[data-dwv="b"] .dwr { padding:0 12px; border-radius:12px; border:1px solid #E0EAFF; box-shadow:2px 2px 0 #C7D7FE; background:#fff; }
+  body[data-dwv="b"] .dwn-i { min-height:52px; } body[data-dwv="b"] .dwn-i + .dwn-i { border-top-color:#E4E7EC; }
+  body[data-dwv="b"] .dwn .dch { display:block; width:18px; height:18px; flex-shrink:0; } body[data-dwv="b"] .dwn-i em + .dch { margin-left:-4px; }
+  body[data-dwv="b"] .dwh { margin-bottom:8px; padding:12px; border-radius:12px; border:1px solid #E0EAFF; box-shadow:2px 2px 0 #C7D7FE; }
+  /* c */
+  body[data-dwv="c"] .dwn { display:flex; flex-direction:column; background:#fff; border-radius:0 24px 24px 0; padding-left:20px; padding-right:16px; }
+  body[data-dwv="c"] .dwn .dw-c { padding:0; margin:0; background:none; border-radius:0; }
+  body[data-dwv="c"] .dwn .dw-c + .dw-c { margin-top:8px; padding-top:8px; border-top:1px solid #F2F4F7; }
+  body[data-dwv="c"] .dwn .dw-c h3 { display:none; }
+  body[data-dwv="c"] .dwn-i { min-height:52px; gap:16px; } body[data-dwv="c"] .dwn-i + .dwn-i { border-top:0; }
+  body[data-dwv="c"] .dwn-i span { font-size:16px; line-height:22px; } body[data-dwv="c"] .dwn-i svg { width:24px; height:24px; }
+  body[data-dwv="c"] .dwn .dw-c.mo { margin-top:auto; border-top:0; padding-top:24px; } body[data-dwv="c"] .dwn .dw-c.mo .dwn-i { min-height:44px; } body[data-dwv="c"] .dwn .dw-c.mo span { font-size:14px; color:#475467; }
+  body[data-dwv="c"] .dwn .dw-v { margin-top:12px; text-align:left; font-size:12px; color:#98A2B3; }
+  body[data-dwv="c"] .dwh { padding-bottom:16px; margin-bottom:8px; border-bottom:1px solid #F2F4F7; }
+  /* d */
+  body[data-dwv="d"] .dwn { background:#fff; padding-top:0; padding-left:12px; padding-right:12px; }
+  body[data-dwv="d"] .dwh { flex-direction:column; align-items:flex-start; gap:10px; margin:0 -12px 16px; width:calc(100% + 24px); padding:calc(var(--gf-status-h, 54px) + 16px) 20px 20px; color:#fff; position:relative; overflow:hidden; isolation:isolate;
+    background:linear-gradient(150deg, #299D6B, #1D6E4A); }
+  body[data-dwv="d"] .dwh::after { content:""; position:absolute; right:-36px; top:18px; z-index:-1; width:190px; height:150px; background:url(a/pft-bloom-plain.webp) top center / 100% auto no-repeat; mix-blend-mode:multiply; opacity:1; }   /* the leaf bloom tinted into the green; its white drops out */
+  body[data-dwv="d"] .dwh > svg { display:none; } body[data-dwv="d"] .dwa { width:56px; height:56px; box-shadow:0 0 0 2px rgba(255,255,255,.9); }
+  body[data-dwv="d"] .dwt b { color:#fff; font-size:18px; line-height:24px; } body[data-dwv="d"] .dwt small { color:rgba(255,255,255,.85); }
+  body[data-dwv="d"] .dwn .dw-c { padding:4px 8px 0; margin-bottom:8px; background:none; } body[data-dwv="d"] .dwn .dw-c h3 { margin:0 0 4px; font:500 12px/16px Roboto, sans-serif; letter-spacing:.4px; text-transform:uppercase; color:#98A2B3; }
+  body[data-dwv="d"] .dwn-i + .dwn-i { border-top:0; }
+  body[data-dwv="d"] .dwn-i.rf { margin:4px -8px; width:calc(100% + 16px); padding:0 12px; min-height:52px; border-radius:12px; background:linear-gradient(110deg, #FEF6DC, #FFFBEE); box-shadow:inset 0 0 0 1px #F7DE95; color:#B07A12; }
+  body[data-dwv="d"] .dwn-i.rf span { font-weight:500; color:#7A5410; }
+  /* the disclaimer in every new look: a compact note card, left aligned, small type; never dropped */
+  .dwn .dw-d { margin:12px 0 0; padding:12px; border:0; border-radius:12px; background:#fff; box-shadow:inset 0 0 0 1px #EAECF0; }
+  .dwn .dw-d h4 { justify-content:flex-start; gap:6px; margin:0 0 4px; font:600 12px/16px Roboto, sans-serif; color:#475467; } .dwn .dw-d h4 svg { width:12px; height:12px; }
+  .dwn .dw-d p { font:400 12px/18px Roboto, sans-serif; color:#667085; }
+  body[data-dwv] .dwn .dw-d { background:#F9FAFB; box-shadow:none; }
+  /* e: you at the top, then the four main items as tiles in two columns (icon in a soft disc, name under it), More as a list */
+  body[data-dwv="e"] .dwn { display:grid; grid-template-columns:1fr 1fr; gap:8px; align-content:start; background:#fff; padding-left:12px; padding-right:12px; }
+  body[data-dwv="e"] .dwn > * { grid-column:1 / -1; } body[data-dwv="e"] .dwn > .dw-c:not(.mo) { grid-column:auto; }
+  body[data-dwv="e"] .dwn .dw-c { margin:0; padding:0; background:none; } body[data-dwv="e"] .dwn .dw-c:not(.mo) h3 { display:none; }
+  body[data-dwv="e"] .dwn .dw-c:not(.mo) .dwn-i { position:relative; flex-direction:column; align-items:flex-start; gap:10px; height:100%; min-height:100px; padding:14px 12px; border-radius:16px; background:#F9FAFB; }
+  body[data-dwv="e"] .dwn .dw-c:not(.mo) .dwn-i svg { width:40px; height:40px; padding:9px; border-radius:50%; background:#fff; color:#299D6B; box-shadow:0 1px 2px rgba(16,24,40,.06); }
+  body[data-dwv="e"] .dwn .dw-c:not(.mo) .dwn-i span { flex:none; font-weight:500; line-height:18px; }
+  body[data-dwv="e"] .dwn .dw-c:not(.mo) .dwn-i em { position:absolute; top:12px; right:10px; }
+  body[data-dwv="e"] .dwn .dw-c.mo { margin-top:12px; } body[data-dwv="e"] .dwn .dw-c.mo h3 { margin:0 0 2px 4px; font:500 12px/16px Roboto, sans-serif; letter-spacing:.4px; text-transform:uppercase; color:#98A2B3; }
+  body[data-dwv="e"] .dwn .dw-c.mo .dwn-i { padding:0 4px; } body[data-dwv="e"] .dwn .dw-c.mo .dwn-i + .dwn-i { border-top:0; }
+  body[data-dwv="e"] .dwh { padding:4px 4px 12px; }
+  /* new ways to open the menu (same items): i bottom sheet | j full-screen page | k floating card under the menu button */
+  .dwtop { display:none; align-items:center; justify-content:space-between; margin:0 0 12px; } .dwtop b { font:700 18px/24px Roboto, sans-serif; color:#101828; }
+  .dwx { width:32px; height:32px; border:0; border-radius:50%; background:#98A2B3; display:grid; place-items:center; } .dwx svg { width:14px; height:14px; }
+  body[data-dwv="i"] .dwtop, body[data-dwv="j"] .dwtop { display:flex; }
+  body[data-dwv="i"] .dwn, body[data-dwv="j"] .dwn, body[data-dwv="k"] .dwn { background:#fff; }
+  body[data-dwv="i"] .dwn .dw-c, body[data-dwv="j"] .dwn .dw-c, body[data-dwv="k"] .dwn .dw-c { padding:0; margin:0 0 4px; background:none; }
+  body[data-dwv="i"] .dwn .dw-c h3, body[data-dwv="j"] .dwn .dw-c h3, body[data-dwv="k"] .dwn .dw-c h3 { margin:12px 0 2px; font:500 12px/16px Roboto, sans-serif; letter-spacing:.4px; text-transform:uppercase; color:#98A2B3; }
+  /* i: rises from the bottom like every other sheet in the app, max 90% tall, header row with Menu and the round X */
+  body[data-dwv="i"] .dwn { top:auto; bottom:0; left:0; right:0; width:100% !important; max-height:90%; padding:20px 16px 34px; border-radius:24px 24px 0 0; transform:translateY(100%); }
+  body[data-dwv="i"] .dw.on .dwn { transform:none; }
+  body[data-dwv="i"] .dwn-i + .dwn-i { border-top:0; }
+  body[data-dwv="i"] .dwh { padding:0 0 12px; border-bottom:1px solid #F2F4F7; }
+  /* j: a full page that slides in, Menu title and X, roomy rows with chevrons, you at the top in a card */
+  body[data-dwv="j"] .dwn { width:100% !important; padding-left:16px; padding-right:16px; }
+  body[data-dwv="j"] .dwn-i { min-height:52px; } body[data-dwv="j"] .dwn-i span { font-size:16px; } body[data-dwv="j"] .dwn .dch { display:block; width:18px; height:18px; }
+  body[data-dwv="j"] .dwh { margin-bottom:4px; padding:14px; border-radius:16px; background:#F9FAFB; }
+  /* k: a floating card that grows from the menu button, compact, no titles, groups split by hairlines; the screen stays visible around it */
+  body[data-dwv="k"] .dwn { top:calc(var(--gf-status-h, 54px) + 52px); left:12px; bottom:auto; width:264px !important; max-height:calc(100% - var(--gf-status-h, 54px) - 80px); padding:8px 14px 14px; border-radius:20px;
+    box-shadow:0 20px 40px -12px rgba(16,24,40,.35); transform:scale(.6); transform-origin:16px -20px; opacity:0; transition:transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+  body[data-dwv="k"] .dw.on .dwn { transform:none; opacity:1; } body[data-dwv="k"] .dw-scrim { background:rgba(16,24,40,.2); }
+  body[data-dwv="k"] .dwn .dw-c h3 { display:none; } body[data-dwv="k"] .dwn .dw-c + .dw-c { border-top:1px solid #F2F4F7; padding-top:4px; } body[data-dwv="k"] .dwn-i + .dwn-i { border-top:0; }
+  body[data-dwv="k"] .dwh { padding:8px 0 10px; border-bottom:1px solid #F2F4F7; } body[data-dwv="k"] .dwa { width:40px; height:40px; }
+  body[data-dwv="k"] .dwn .dw-d p { font-size:11px; line-height:16px; }
   .dw-v { margin:18px 0 0; text-align:center; font:400 13px Roboto, sans-serif; color:#667085; }
   .dw-d { margin:18px 4px 0; padding-top:18px; border-top:1px solid #E4E7EC; }
   .dw-d h4 { display:flex; justify-content:center; align-items:center; gap:4px; margin:0 0 10px; font:400 17px Roboto, sans-serif; color:#98A2B3; } .dw-d h4 svg { width:14px; height:14px; }
@@ -1854,6 +2052,7 @@
   html body[data-ver="new"] #chips .chip[aria-selected="true"] { background: #fff; border: 1px solid #5DBB8F; color: #299D6B; font-weight: 500; }
   html body[data-ver="new"] #chips .nb1 { right: -4px; top: -4px; }
 </style>
+<script src="slide.js"></script>
 </head>
 <body>
 <div class="col">
@@ -1877,7 +2076,7 @@
     <div class="folders" role="tablist" id="folders" data-i="0">
       <span class="lens"></span>
       <!-- ponytail: Today uses the Movement pictogram until the set has a "today" one -->
-      <button class="fold" role="tab" data-go="today" aria-selected="true"><span class="pic"><img id="todayPic" src="a/pic-today-2.png" alt=""></span><span class="tx"><b>Today</b><span class="st">&nbsp;</span></span></button>
+      <button class="fold" role="tab" data-go="today" aria-selected="true"><span class="pic"><img id="todayPic" src="a/pic-today-new.png" alt=""></span><span class="tx"><b>Today</b><span class="st">&nbsp;</span></span></button>
       <button class="fold" role="tab" data-go="prog" aria-selected="false"><span class="pic"><img src="a/pic-care-programs.png" alt=""></span><span class="tx"><b>Program</b><span class="st">Week 6</span></span></button>
       <button class="fold" role="tab" data-go="dev" aria-selected="false"><span class="pic"><img src="a/pic-devices.png" alt=""></span><span class="tx"><b>Devices</b><span class="st"><i class="dot"></i>Synced</span></span></button>
     </div>
@@ -1941,6 +2140,12 @@
       <div class="nxw v-a" id="nxBox"></div>
     </section>
 
+    <!-- ?nxu=1: Your next steps keeps only what is left to book; booked ones move here -->
+    <section class="block" data-in="today prog" data-sec="upcoming" data-label="Your upcoming" hidden>
+      <h2 class="sec-t">Your upcoming</h2>
+      <div class="nxw v-a" id="upBox"></div>
+    </section>
+
     <section class="block" data-in="today prog" data-sec="live" data-label="Live Sessions">
       <h2 class="sec-t">Live Sessions</h2>
       <!-- the next live session (as on live.html), in the design system's action card: coach on the left, when and what on the right -->
@@ -1965,14 +2170,14 @@
       </button>
     </section>
 
-    <section class="block" data-in="today prog" data-sec="quick" data-label="Quick actions">
-      <h2 class="sec-t">Quick actions</h2>
+    <section class="block" data-in="today prog" data-sec="quick" data-label="Manage">
+      <h2 class="sec-t">Manage</h2>
       <!-- three square action cards in a row (design-system action card: white, indigo-200 edge, 2px offset shadow), pictogram inside, name under -->
       <div class="qa">
-        <button class="qt" data-say="Book a coach consultation opens"><span class="sq"><img id="coachPic" src="a/qa-coach-video.png" alt=""></span><span class="cap">Coach</span></button>
-        <button class="qt" data-say="Lab tests opens"><span class="sq"><img src="../home-new/a/Lab-tests.png" alt=""></span><span class="cap">Lab tests</span></button>
-        <button class="qt" data-say="Book a consultation opens"><span class="sq"><img src="a/qa-consult.png" alt=""></span><span class="cap">Doctor</span></button>
-        <button class="qt" data-href="referral.html"><span class="sq"><img src="a/qa-refer.png" alt=""></span><span class="cap">Refer &amp; Earn</span></button>
+        <button class="qt" data-qk="oh"><span class="sq"><img src="a/qa-orders.png" alt=""></span><span class="cap">Orders</span></button>
+        <button class="qt" data-qk="ap"><span class="sq"><img class="sm" src="a/qa-appointments.png" alt=""></span><span class="cap">Appointments</span></button>
+        <button class="qt" data-say="Records opens"><span class="sq"><img class="sm" src="a/qa-records.png" alt=""></span><span class="cap">Records</span></button>
+        <button class="qt" data-href="referral.html"><span class="sq"><img class="big" src="a/qa-refer.png" alt=""></span><span class="cap">Referral</span></button>
       </div>
     </section>
 
@@ -2066,6 +2271,15 @@
       <div class="dots" id="dots"></div>
     </section>
 
+    <!-- Program tab sign-off: eyebrow, Playfair line with a green italic answer, Milind pointing up at it over the leaf bloom. ?pft= copy -->
+    <section class="pft" data-in="prog" data-sec="pfoot" data-label="Program footer">
+      <h2><span class="l1"></span><em class="l2"></em></h2>
+      <div class="art" aria-hidden="true">   <!-- both images from the GoodFlip ring landing page footer (GF-ring-lp) -->
+        <img class="lf" src="a/pft-bloom.webp" alt="">
+        <img class="ml" src="a/milind-pft.webp" alt="">
+      </div>
+    </section>
+
     <div class="disc" data-sec="disclaimer" data-label="Disclaimer"><hr><p>GoodFlip does not provide medical advice or treatment. It supports healthier lifestyle habits, device-based tracking, and helps you connect with healthcare professionals when needed.</p></div>
   </main>
 
@@ -2076,6 +2290,8 @@
     <div class="mrows">
       <button class="mrow" data-more="records"><span class="mt"><span class="mh"><b>Records</b></span><span class="md">Keep all your reports and prescriptions safe in one place</span></span>
         <span class="mth" style="background:#EEF4FF"><img class="m-sh" src="a/more/shield.svg" alt=""><i class="m-pc" style="left:92px;top:49px;width:79px;height:53px;background:#E4E7EC"></i><i class="m-pc" style="left:78px;top:37px;width:78px;height:67px;background:#D0D5DD"></i><i class="m-bm"><img src="a/more/arrow-right.svg" alt=""></i><span class="m-cw" style="left:68px;top:32px;width:71.308px;height:87.823px"><span class="m-cd" style="width:70.425px;height:87.111px;--bar:#98A2B3;--sh:rgba(0,0,0,.04)"><i class="m-top"></i><i class="m-g" style="inset:29.69% 34.75% 47.6% 3.95%"><i style="width:40.661px"></i><i style="width:41.224px;height:10px"></i></i><i class="m-g" style="inset:70.31% 74.01% 6.99% 3.95%"><i style="width:18.412px"></i><i style="width:29.92px"></i></i></span></span><span class="m-lb" id="recL" style="left:7px;top:7px;width:131px"><b id="recN">04</b> <span id="recT">records stored</span></span><span class="m-bub" id="recB" style="display:none;width:90px">Save your reports</span></span></button>
+      <button class="mrow" data-more="feed" data-say="FlipFeed opens"><span class="mt"><span class="mh"><b>FlipFeed</b></span><span class="md">Quick reads, recipes and videos picked for your health</span></span>
+        <span class="mth" style="background:#fff"><i class="m-dots"></i><img class="m-ff" src="a/more/flipfeed-logo.png" alt=""><i class="m-bm"><img src="a/more/arrow-right.svg" alt=""></i></span></button>
       <button class="mrow" data-more="symptoms" data-say="Symptom logger opens"><span class="mt"><span class="mh"><b>Track your symptoms</b></span>
           <span class="md ftue">Log any symptoms you feel, so your doctor and care team can support you better</span><span class="md used">Your doctor and care team review these to support you better</span>
           <span class="cta used"><img src="a/more/add.svg" alt="">Log Symptoms</span></span>
@@ -2108,12 +2324,23 @@
   <!-- Side drawer, recreated from the live app (MyTatva-RN CustomDrawer, v6.0.5) -->
   <div class="dw" id="dw" aria-hidden="true">
     <div class="dw-scrim" data-dwclose></div>
-    <nav class="dw-p" aria-label="Menu">
+    <nav class="dw-p dwo" aria-label="Menu">
       <section class="dw-c"><h3>My Health Diary</h3><button class="dw-i"><img src="a/drawer/drawerHealthRecords.svg" alt=""><span>History</span></button><button class="dw-i"><img src="a/drawer/drawerBookmarks.svg" alt=""><span>Bookmarks</span></button></section>
       <section class="dw-c"><h3>Bookings</h3><button class="dw-i"><img src="a/drawer/drawerConsultations.svg" alt=""><span>Appointments</span></button></section>
       <section class="dw-c"><h3>Remote Care</h3><button class="dw-i"><img src="a/drawer/heart.svg" alt=""><span>Health Connect</span></button></section>
       <section class="dw-c"><h3>Rewards</h3><button class="dw-ref"><span class="ar"><svg viewBox="0 0 16 16" fill="none"><path d="M5 11 11 5M6 5h5v5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Refer &amp; Earn</b><em>NEW</em></button></section>
-      <section class="dw-c"><h3>More</h3><button class="dw-i"><img src="a/drawer/drawerAccountSettings.svg" alt=""><span>Account Settings</span></button><button class="dw-i"><img src="a/drawer/drawerHelpSupport.svg" alt=""><span>Help &amp; Support</span></button><button class="dw-i"><img src="a/drawer/drawerAboutUs.svg" alt=""><span>About Us</span></button><button class="dw-i"><img src="a/drawer/drawerRateApp.svg" alt=""><span>Rate App</span></button></section>
+      <section class="dw-c"><h3>More</h3><button class="dw-i" data-href="account.html"><img src="a/drawer/drawerAccountSettings.svg" alt=""><span>Account Settings</span></button><button class="dw-i"><img src="a/drawer/drawerHelpSupport.svg" alt=""><span>Help &amp; Support</span></button><button class="dw-i"><img src="a/drawer/drawerAboutUs.svg" alt=""><span>About Us</span></button><button class="dw-i"><img src="a/drawer/drawerRateApp.svg" alt=""><span>Rate App</span></button></section>
+      <p class="dw-v">Version 6.0.5</p>
+      <div class="dw-d"><h4><svg viewBox="0 0 16 16"><path d="M8 1.5 15 14H1z" fill="#98A2B3"/><path d="M8 6v3.5M8 11.3v.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>Disclaimer</h4><p>GoodFlip does not provide medical advice or treatment. It supports healthier lifestyle habits, device-based tracking, and helps you connect with healthcare professionals when needed.</p></div>
+    </nav>
+    <nav class="dw-p dwn" aria-label="Menu">
+      <div class="dwtop"><b>Menu</b><button class="dwx" data-dwclose aria-label="Close menu"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button></div>
+      <button class="dwh" id="dwh"><span class="dwa"><img src="a/avatar.webp" alt=""></span><span class="dwt"><b>Md Shaheer</b><small>View profile</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 4 4-4 4"/></svg></button>
+      <section class="dw-c"><h3>My Health Diary</h3><div class="dwr"><button class="dwn-i"><svg viewBox="0 0 25 24" fill="currentColor"><path d="M13.551 22.6902C13.261 22.6902 12.971 22.6802 12.681 22.6502C10.271 22.4402 8.01101 21.3902 6.30101 19.6802L5.77101 19.1502L6.83101 18.0902L7.36101 18.6202C8.82101 20.0802 10.751 20.9802 12.811 21.1602C14.861 21.3302 16.921 20.7802 18.611 19.5802C20.291 18.3902 21.511 16.6302 22.021 14.6402C22.541 12.6402 22.331 10.5202 21.441 8.66022C20.551 6.80022 19.021 5.31022 17.141 4.46022C15.261 3.61022 13.131 3.46022 11.151 4.03022C9.17101 4.60022 7.44101 5.85022 6.29101 7.56022C5.14101 9.27022 4.63101 11.3502 4.86101 13.4002L3.37101 13.5602C3.11101 11.1602 3.70101 8.73022 5.05101 6.72022C6.40101 4.71022 8.42101 3.24022 10.741 2.58022C13.061 1.92022 15.561 2.10022 17.761 3.09022C19.961 4.08022 21.751 5.83022 22.801 8.01022C23.841 10.1902 24.091 12.6802 23.481 15.0202C22.871 17.3602 21.451 19.4202 19.481 20.8102C17.741 22.0402 15.671 22.6902 13.561 22.6902H13.551Z"/><path d="M16.291 16.4304L12.311 13.9104V8.65039H13.811V13.0904L17.091 15.1704L16.291 16.4304Z"/><path d="M4.23049 15.1701L1.00049 11.2901L2.15049 10.3301L4.23049 12.8301L6.31049 10.3301L7.46049 11.2901L4.23049 15.1701Z"/></svg><span>Order History</span><svg class="dch" viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 4 4-4 4"/></svg></button></div></section>
+      <section class="dw-c"><h3>Bookings</h3><div class="dwr"><button class="dwn-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-miterlimit="10" stroke-width="1.5" d="M8 2v3m8-3v3M3.5 9.09h17m.5-.59V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5"/><path stroke-width="2" d="M11.996 13.7h.008m-3.71 0h.01m-.01 3h.01"/></svg><span>Appointments</span><svg class="dch" viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 4 4-4 4"/></svg></button></div></section>
+      <section class="dw-c"><h3>Remote Care</h3><div class="dwr"><button class="dwn-i"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12.82 5.58-.82.822-.824-.823A5.375 5.375 0 0 0 2.249 11h1.605a3.877 3.877 0 0 1 6.261-4.36l1.358 1.357a.75.75 0 0 0 1.073-.013L13.88 6.64A3.88 3.88 0 0 1 20.149 11h1.605a5.38 5.38 0 0 0-8.934-5.42m-1.35 15.496L4.894 14.5h1.963q.077 0 .152-.007L12 19.485l4.988-4.985h2.122l-6.58 6.576a.75.75 0 0 1-1.06 0M9.42 8.415a.75.75 0 0 0-1.348.014L6.382 12H2.75a.75.75 0 0 0 0 1.5h4.107a.75.75 0 0 0 .678-.43l1.234-2.606 2.56 5.121a.75.75 0 0 0 1.279.104l2.698-3.736 1.13 1.29A.75.75 0 0 0 17 13.5h4.25a.75.75 0 0 0 0-1.5h-3.91l-1.526-1.744a.75.75 0 0 0-1.172.055l-2.525 3.496z"/></svg><span>Health Connect</span><svg class="dch" viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 4 4-4 4"/></svg></button></div></section>
+      <section class="dw-c"><h3>Rewards</h3><div class="dwr"><button class="dwn-i rf"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 2a3.25 3.25 0 0 1 2.739 5h2.511c.69 0 1.25.56 1.25 1.25v3.5a1.25 1.25 0 0 1-1 1.225v5.775a3.25 3.25 0 0 1-3.066 3.245L16.75 22h-9.5a3.25 3.25 0 0 1-3.245-3.066L4 18.75v-5.775c-.57-.116-1-.62-1-1.225v-3.5C3 7.560 3.56 7 4.25 7h2.511a3.25 3.25 0 0 1 5.24-3.827A3.24 3.24 0 0 1 14.5 2m-3.25 10.999H5.5v5.751a1.75 1.75 0 0 0 1.606 1.744l.144.006h4zm7.250 0h-5.750V20.5h4a1.75 1.75 0 0 0 1.744-1.607l.006-.143zM11.25 8.5H4.5v3l6.75-.001zm8.25 3v-3h-6.750v2.999zm-5-8a1.750 1.750 0 0 0-1.750 1.750v1.749h1.774l.12-.005A1.750 1.750 0 0 0 14.5 3.5m-5 0a1.750 1.750 0 0 0-.144 3.494l.12.005h1.774V5.25l-.006-.144A1.750 1.750 0 0 0 9.5 3.5"/></svg><span>Refer &amp; Earn</span><em>New</em><svg class="dch" viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 4 4-4 4"/></svg></button></div></section>
+      <section class="dw-c mo"><h3>More</h3><div class="dwr"><button class="dwn-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3.5" y="13" width="4" height="6" rx="1.5"/><rect x="16.5" y="13" width="4" height="6" rx="1.5"/><path d="M20 19c0 1.4-1.6 2.5-4.5 2.5H13"/></svg><span>Help &amp; Support</span><svg class="dch" viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 4 4-4 4"/></svg></button><button class="dwn-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></svg><span>About Us</span><svg class="dch" viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 4 4-4 4"/></svg></button><button class="dwn-i"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.788 3.103c.495-1.004 1.926-1.004 2.421 0l2.358 4.777 5.273.766c1.107.161 1.549 1.522.748 2.303l-3.816 3.72.901 5.25c.19 1.103-.968 1.944-1.959 1.424l-4.716-2.48-4.715 2.48c-.99.52-2.148-.32-1.960-1.424l.901-5.250-3.815-3.720c-.801-.78-.359-2.142.748-2.302L8.43 7.88zm1.21.936L9.74 8.615a1.35 1.35 0 0 1-1.016.738l-5.050.734 3.654 3.562c.318.31.463.757.388 1.195l-.862 5.030 4.516-2.375a1.35 1.35 0 0 1 1.257 0l4.516 2.374-.862-5.029a1.35 1.35 0 0 1 .388-1.195l3.654-3.562-5.050-.734a1.35 1.35 0 0 1-1.016-.738z"/></svg><span>Rate App</span><svg class="dch" viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 4 4-4 4"/></svg></button></div></section>
       <p class="dw-v">Version 6.0.5</p>
       <div class="dw-d"><h4><svg viewBox="0 0 16 16"><path d="M8 1.5 15 14H1z" fill="#98A2B3"/><path d="M8 6v3.5M8 11.3v.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>Disclaimer</h4><p>GoodFlip does not provide medical advice or treatment. It supports healthier lifestyle habits, device-based tracking, and helps you connect with healthcare professionals when needed.</p></div>
     </nav>
@@ -2141,18 +2368,34 @@ window.LAB = {
     plans: [['eat', 'Eat'], ['move', 'Move'], ['mind', 'Mind']],
   },
   variations: [
-    { key: 'mil', label: 'Small Milind, top right', choices: [['', 'Off (default)'], ['mil=b', 'On']] },   // ponytail: ?mil=a and ?mil=c still work by URL
-    { key: 'milp', label: 'Milind pose (when on)', choices: [['', 'Namaste (default)'], ['milp=point', 'Pointing at the greeting'], ['milp=thumbs', 'Thumbs up with phone'], ['milp=crossed', 'Arms crossed'], ['milp=phone', 'Holding phone'], ['milp=phone2', 'Phone, other hand'], ['milp=move', 'Moving']] },
+    { key: 'mil', label: 'Small Milind, top right', choices: [['', 'On (default)'], ['mil=0', 'Off']] },   // ponytail: ?mil=a and ?mil=c still work by URL
+    { key: 'milp', label: 'Milind pose (when on)', choices: [['', 'Arms crossed (default)'], ['milp=namaste', 'Namaste'], ['milp=point', 'Pointing at the greeting'], ['milp=thumbs', 'Thumbs up with phone'], ['milp=phone', 'Holding phone'], ['milp=phone2', 'Phone, other hand'], ['milp=move', 'Moving']] },
     { key: 'hsl', label: 'Hero when Milind is on top', choices: [['', 'C. Big pictogram off the corner (default)'], ['hsl=a', 'A. Slim, pictogram on the right'], ['hsl=b', 'B. One line, round go']] },
+    { key: 'pft', label: 'Program footer words', choices: [['', 'A. Your body is listening, keep showing up (default)'], ['pft=b', 'B. Every small step counts, they add up to you'], ['pft=c', 'C. Healthier is a habit, and you are building it'], ['pft=off', 'Off']] },
+    { key: 'nxu', label: 'Booked steps', choices: [['', 'D. One rail, title follows the swipe (default)'], ['nxu=0', 'Inside Your next steps'], ['nxu=1', 'Own section: Your upcoming'], ['nxu=a', 'A. Same rail, Upcoming divider'], ['nxu=b', 'B. Switch in header: To book / Upcoming'], ['nxu=c', 'C. Slim rows under the cards']] },
+    { key: 'nxdl', label: 'Titles (Booked steps D)', choices: [['', 'A. Tabs, green underline (default)'], ['nxdl=b', 'B. Tabs, white pill'], ['nxdl=c', 'C. Each title above its own cards']] },
+    { key: 'dwv', label: 'Side menu look (new)', choices: [['', 'A. Grey panel, white cards (default)'], ['dwv=b', 'B. My Profile style, you at the top'], ['dwv=c', 'C. Calm plain list, More at the bottom'], ['dwv=d', 'D. Green band, gold Refer & Earn'], ['dwv=e', 'E. Main items as tiles'], ['dwv=i', 'I. Menu as a bottom sheet'], ['dwv=j', 'J. Full-screen menu page'], ['dwv=k', 'K. Floating card under the menu button']] },
+    { key: 'hid', label: 'Where ABHA sits (Profile)', choices: [['', 'Own Health ID section above Integrations (default)'], ['hid=c', 'Own section under Contact'], ['hid=t', 'Own section under About you'], ['hid=i', 'Merged into Integrations']] },
+    { key: 'abha', label: 'ABHA (Profile)', choices: [['', 'Not linked (default)'], ['abha=l', 'Linked']] },
+    { key: 'pv', label: 'Profile look (new)', choices: [['', 'A. Grouped list (default)'], ['pv=b', 'B. Green band'], ['pv=c', 'C. Member card']] },
+    { key: 'pd', label: 'Profile details (new)', choices: [['', 'C. Ring settings style (default)'], ['pd=a', 'A. One line per field'], ['pd=b', 'B. Two lines with icons']] },
+    { key: 'pav', label: 'Avatar backdrop (Profile)', choices: [['', 'Light indigo (default)'], ['pav=gold', 'Soft gold']] },
+    { key: 'dc', label: 'Your doctor card (Profile)', choices: [['', 'G. Plain row, like Integrations (default)'], ['dc=d', 'D. Indigo wash, green arrow'], ['dc=e', 'E. She steps out above the card'], ['dc=f', 'F. Solid indigo banner'], ['dc=a', 'A. Slim, photo left'], ['dc=b', 'B. Head in a circle'], ['dc=c', 'C. Tall card with the button']] },
+    { key: 'drs', label: 'Your doctor state (Profile)', choices: [['', 'Not connected (default)'], ['drs=c', 'Connected, initials'], ['drs=p', 'Connected, no photo']] },
+    { key: 'ph', label: 'Profile hero (Profile A)', choices: [['', 'A. Leaf bloom (default)'], ['ph=b', 'B. Green band, photo on its edge'], ['ph=c', 'C. Peacock fan']] },
+    { key: 'pk', label: 'Peacock fan (Profile hero C)', choices: [['', 'A. Full fan, centred (default)'], ['pk=b', 'B. Lower half, a cradle under the photo'], ['pk=c', 'C. Full fan, green to gold wash']] },
+    { key: 'nxsg', label: 'Switch look (Booked steps B)', choices: [['', 'A. Grey pill right of the title (default)'], ['nxsg=b', 'B. Underline tabs under the title'], ['nxsg=c', 'C. Chips under the title'], ['nxsg=d', 'D. The title is the switch'], ['nxsg=e', 'E. Full-width pill under the title']] },
+    { key: 'hbg', label: 'Band behind the top tabs', choices: [['', 'Deeper gradient (default)'], ['hbg=a', 'Lighter, as before']] },
+    { key: 'uns', label: 'Unselected top tabs', choices: [['', 'D. Frosted glass (default)'], ['uns=a', 'A. Light veil, white tile'], ['uns=b', 'B. Recessed, a shade darker than the band'], ['uns=c', 'C. Each in its own colour'], ['uns=e', 'E. No box, white tile only']] },
     { key: 'npv', label: 'Program, no plans yet (Today)', choices: [
       ['', 'Unlocks after consultation, Book consultation (default)'], ['npv=soon', 'Coming soon, not built yet'] ] },
     { key: 'lockv', label: 'Locked pillar card', choices: [
       ['lockv=a', 'A. Locked, after consultation'], ['lockv=b', 'B. Unlocks, after consultation'], ['lockv=c', 'C. Faded --% with padlock'],
       ['lockv=d', 'D. Locked chip'], ['', 'E. Padlock, then the line (default)'] ] },
     { key: 'em3v', label: 'EM3 tile, as its pillar ring', choices: [
-      ['', 'H. Rising dial with a glow (default)'], ['em3v=sq', 'Square tile with %'], ['em3v=a', 'A. Mini Cloud Drop'], ['em3v=b', 'B. Beads round the picture'],
+      ['', 'F. Rising dial (default)'], ['em3v=h', 'H. Rising dial with a glow'], ['em3v=sq', 'Square tile with %'], ['em3v=a', 'A. Mini Cloud Drop'], ['em3v=b', 'B. Beads round the picture'],
       ['em3v=c', 'C. Side ring'], ['em3v=d', 'D. Thin arc'], ['em3v=e', 'E. Mini Cloud Drop, no score name'],
-      ['em3v=f', 'F. Rising dial'], ['em3v=i', 'I. Rising dial, score name on top'] ] },
+      ['em3v=i', 'I. Rising dial, score name on top'] ] },
     { key: 'nxv', label: 'Your next steps look', choices: [['nxv=a', 'A. Pastel service card'], ['nxv=b', 'B. Check-in, tinted glow and pill'], ['nxv=c', 'C. Agenda, day and time first'], ['nxv=d', 'D. Dashed slot, filled once booked'], ['nxv=e', 'E. Tagged, what it covers'], ['', 'F. Header band, indigo (default)'], ['nxv=g', 'G. Folder with a tab'], ['nxv=h', 'H. Tag and date on top']] },
     { key: 'nxd', label: 'Your next steps, to book vs booked', choices: [['', 'Same indigo card, the tag tells (default)'], ['nxd=c', 'C. Booked strip turns green'], ['nxd=a', 'A. Booked goes quiet, grey'], ['nxd=b', 'B. To book is a dashed empty slot']] },
     { key: 'nxt', label: 'Your next steps, Pending and Scheduled tag', choices: [['nxt=b', 'B. Compact, word only'], ['nxt=a', 'A. Full, icon and word'], ['nxt=c', 'C. Icon only'], ['nxt=d', 'D. Dot and word, no box'], ['nxt=e', 'E. Under the name, out of the strip'], ['', 'F. Beside the label (default)'], ['nxt=g', 'G. Leads the line under the title'], ['nxt=h', 'H. On the seam, strip to body']] },
@@ -2164,8 +2407,8 @@ window.LAB = {
     { key: 'rec', label: 'Records stored (More)', choices: [['', 'None yet, or 4 after first use (default)'], ['rec=1', '1 record'], ['rec=4', '4 records'], ['rec=12', '12 records']] },
     { key: 'tg', label: 'Today tabs by', choices: [['', 'Parts of the day (default)'], ['tg=pillar', 'Eat, Move, Mind']] },
     { key: 'pts', label: 'Day tab look (Today)', choices: [
-      ['', 'D. Golden fade folders (default)'], ['pts=f', 'F. Underline row'], ['pts=l', 'L. Gold arches, joined to the list'],
-      ['pts=m', 'M. Gold folder that flows into the list'], ['pts=n', 'N. Gold arch that flows into the list'], ['pts=r', 'R. Indigo arch that flows into the list'], ['pts=q', 'Q. Gold spotlight from the chosen tab'], ['pts=o', 'O. Each part pours its own sky, from the chosen tab'], ['pts=p', 'P. Underline with a gold glow'] ] },
+      ['', 'R. Indigo arch that flows into the list (default)'], ['pts=d', 'D. Golden fade folders'], ['pts=f', 'F. Underline row'], ['pts=l', 'L. Gold arches, joined to the list'],
+      ['pts=m', 'M. Gold folder that flows into the list'], ['pts=n', 'N. Gold arch that flows into the list'], ['pts=q', 'Q. Gold spotlight from the chosen tab'], ['pts=o', 'O. Each part pours its own sky, from the chosen tab'], ['pts=p', 'P. Underline with a gold glow'] ] },
     { key: 'ptv', label: 'Parts of the day tabs (Today)', choices: [
       ['', 'D. Folder tabs with a sky (default)'], ['ptv=a', 'A. Glass pill'], ['ptv=b', 'B. Time-of-day tint'], ['ptv=c', 'C. Editorial underline'] ] },
     { key: 'blk', label: 'Block style (Today)', choices: [
@@ -2196,10 +2439,15 @@ window.LAB = {
     const S = { lab: ['Lab tests', '../home-new/a/Lab-tests.png', 'Book lab tests', 'Your coach needs fresh results', 'Lab tests booked', 'Sat, 7 Dec, 7–9 AM', 'DEC', '07', ['HbA1c', 'Lipids']],
       doc: ['Doctor', 'a/qa-consult.png', 'Book a doctor consult', 'Go over your reports together', 'Doctor consult booked', 'Tue, 10 Dec, 5:30 PM', 'DEC', '10', ['Reports']],
       coach: ['Coach', 'a/qa-coach-video.png', 'Book a coach consult', 'Plan your next few weeks', 'Coach consult booked', 'Mon, 9 Dec, 11:00 AM', 'DEC', '09', ['Diet', 'Activity']] };
-    if (['a', 'b', 'c'].includes(q.get('mil'))) document.body.dataset.mil = q.get('mil');
+    { const m = q.get('mil') || (q.get('ver') === 'old' ? '' : 'b'); if (['a', 'b', 'c'].includes(m)) document.body.dataset.mil = m; }   // new Home: small Milind on by default; ?mil=0 turns it off
     document.body.dataset.hsl = ['a', 'b', 'c'].includes(q.get('hsl')) ? q.get('hsl') : 'c';   // C, big pictogram off the corner, is the pick
     if (document.body.dataset.hsl === 'b') document.body.dataset.hl = '1';   // one-line row
-    { const mp = q.get('milp'); if (['thumbs', 'point', 'crossed', 'phone', 'phone2', 'move'].includes(mp)) { document.querySelector('.hb .mil img').src = 'a/milind-free-' + mp + '.webp'; document.body.dataset.milp = mp; } }
+    { const mp = q.get('milp') || 'crossed'; if (['thumbs', 'point', 'crossed', 'phone', 'phone2', 'move'].includes(mp)) { document.querySelector('.hb .mil img').src = 'a/milind-free-' + mp + '.webp'; document.body.dataset.milp = mp; } }
+    if (q.get('hbg') === 'a') document.body.dataset.hbg = 'a';
+    document.body.dataset.uns = ['a', 'b', 'c', 'd', 'e'].includes(q.get('uns')) ? q.get('uns') : 'd';   // D, frosted glass, is the pick
+    { const P = { a: ['Your program', 'Your body is listening', 'Keep showing up'], b: ['One day at a time', 'Every small step counts', 'They add up to you'], c: ['Week by week', 'Healthier is a habit', 'and you are building it'] };
+      const k = q.get('pft'), f = document.querySelector('[data-sec="pfoot"]');
+      if (k === 'off') f.remove(); else { const [e, a, b] = P[k] || P.a; f.querySelector('.l1').textContent = a; f.querySelector('.l2').textContent = b; } }
     document.body.dataset.nxp = ['red', 'amber', 'gold'].includes(q.get('nxp')) ? q.get('nxp') : 'amber';   // amber is the pick
     document.body.dataset.nxt = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].includes(q.get('nxt')) ? q.get('nxt') : 'f';   // F, beside the label, is the pick
     if (['a', 'b', 'c'].includes(q.get('nxd'))) document.body.dataset.nxd = q.get('nxd');
@@ -2207,24 +2455,34 @@ window.LAB = {
     ['nut', 'phy', 'psy'].forEach(k => S[k] = S.coach);   // the three coaches; looks other than F show them as Coach
     // F, header band: one indigo tint; the band names who, the title is the action (to book) or the person (booked), chevron top right.
     // Booked reads like the app's Appointments card: role, day, name, date and time, how. Names are samples.
-    const F = { lab: ['Lab tests', 'Book your tests', 'Your coach needs fresh results', 'Home sample pickup', 'Tue', '8 Dec', '7–9 AM', 'At home'],
-      doc: ['Doctor', 'Book a consult', 'Go over your reports together', 'Dr. Nabil Khan', 'Thu', '10 Dec', '5:30 PM', 'Video consult'],
-      nut: ['Nutritionist', 'Book a consult', 'Set up your eating plan', 'Bhumika', 'Mon', '7 Dec', '8:40 AM', 'Video consult'],
-      phy: ['Physiotherapist', 'Book a consult', 'Set up your activity plan', 'Siddharth', 'Wed', '9 Dec', '6:00 PM', 'Video consult'],
-      psy: ['Psychologist', 'Book a consult', 'Talk through stress and sleep', 'Ananya', 'Fri', '11 Dec', '11:00 AM', 'Video consult'] };
+    // copy, 9 Dec: the title names what gets booked; no Pending / Scheduled tags (the tab says it); the day leads the band once booked
+    const F = { lab: ['Lab tests', 'Book your lab tests', 'Your coach needs new results', 'Blood sample pickup', 'Tue', '8 Dec', '7–9 AM', 'at home'],
+      doc: ['Doctor', 'Book a doctor consultation', 'Go over your reports together', 'Dr. Nabil Khan', 'Thu', '10 Dec', '5:30 PM', 'Video call'],
+      nut: ['Diet coach', 'Book your first session', 'Set up your eating plan', 'Bhumika', 'Mon', '7 Dec', '8:40 AM', 'Video call'],
+      phy: ['Exercise coach', 'Book your first session', 'Set up your activity plan', 'Siddharth', 'Wed', '9 Dec', '6:00 PM', 'Video call'],
+      psy: ['Success coach', 'Book your first session', 'Talk through stress and sleep', 'Ananya', 'Fri', '11 Dec', '11:00 AM', 'Video call'] };
+    // status tags use the app's own labels (MyTatva RN Appointments, see v7/sidebar-screen-variations.html#ap). Booked, Confirmed and coach
+    // Scheduled are the normal case and get no tag. live: the app shows Join from 60 min before; here a blinking green dot. ?nxs=doc:req etc.
+    const ST = { req: ['Requested', 'warn'], resch: ['Rescheduled', 'warn'], phleb: ['Phlebotomist assigned', ''], coll: ['Sample collected', 'sdot'], rip: ['Report in progress', ''],
+      live: ['Live now', 'live'], done: [null, ''], missed: ['Missed', 'bad'], cancel: ['Cancelled', 'bad'], noshow: ['No show', 'bad'] };
+    const DONE = { lab: 'Report ready', doc: 'Consultation completed' };   // completed: coach "Complete", doctor "Consultation completed", diagnostic "Report ready"
     F.coach = F.nut;
-    const FP = { lab: '../home-new/a/Lab-tests.png', doc: 'a/qa-consult.png' };
-    const steps = (q.get('nxs') || 'lab:book,doc:book,coach:booked').split(',').map(x => x.split(':')).filter(([k]) => S[k]).sort((x, y) => (x[1] === 'booked') - (y[1] === 'booked'));
+    const FP = { lab: '../home-new/a/Lab-tests.png', doc: 'a/qa-consult.png', nut: 'a/pic-nutrition.png', phy: 'a/pic-movement.png', psy: 'a/pic-mind.png' }; FP.coach = FP.nut;   // the three coaches wear the EM3 pillar pictograms: Eat, Move, Mind
+    const steps = (q.get('nxs') || 'lab:book,doc:book,coach:booked').split(',').map(x => x.split(':')).filter(([k]) => S[k]).map(([k, st]) => [k, st === 'book' ? 'book' : 'booked', st]).sort((x, y) => (x[1] === 'booked') - (y[1] === 'booked'));
     const tick = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8.2l2.6 2.6L12 5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const arrow = c => `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h10.5m-4-4 4 4-4 4" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const plus = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
     const chev = '<img class="chv" src="../home-new/a/nav-arrow.svg" alt="">';   // the program card's green circle chevron
     const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';   // from v7/r3/trend-soon.html
     const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
-    const rowF = ([k, st]) => { const [who, act, why, name, wd, dm, tm, how] = F[k], done = st === 'booked', rel = { '7 Dec': 'Tomorrow' }[dm];
-      return `<button class="r${done ? ' is-booked' : ''}" ${!done && !FP[k] ? 'data-book' : `data-say="${done ? who + ' appointment opens' : who + ' booking opens'}"`} aria-label="${done ? `${who}, ${name}, ${wd} ${dm} at ${tm}` : `${who}: ${act}`}">
-        <span class="bnd"><span class="pk"><img src="${FP[k] || 'a/qa-coach-video.png'}" alt=""></span><span class="ey">${who}</span>${done ? `<span class="gf-verdict">${CAL}Scheduled</span>` : `<span class="gf-verdict warn">${CLOCK}Pending</span>`}${chev}</span>
-        <span class="bd"><span class="tx"><b>${done ? name : act}</b><small>${done ? `<span class="gf-verdict gin">${CAL}Scheduled</span>` : `<span class="gf-verdict warn gin">${CLOCK}Pending</span>`}${done ? `${rel || wd + ', ' + dm}, ${tm} · ${how}` : why}</small></span>${done ? `<span class="gf-verdict">${CAL}Scheduled</span>` : `<span class="gf-verdict warn">${CLOCK}Pending</span>`}</span></button>`; };
+    const rowF = ([k, st, ss]) => { const [who, act, why, name, wd, dm, tm, how] = F[k], done = st === 'booked', rel = ss === 'live' ? 'Today' : { '7 Dec': 'Tomorrow' }[dm];
+      const tg = ST[ss], tl = tg && (tg[0] || DONE[k] || 'Complete'), dot = tg && /sdot|live/.test(tg[1]) ? '<i class="vd"></i>' : '';
+      const tag = tg ? `<span class="gf-verdict ${tg[1]}">${dot}${tl}</span>` : '', gin = tg ? `<span class="gf-verdict gin ${tg[1]}">${dot}${tl}</span>` : '';
+      const pend = !done ? `<span class="gf-verdict warn">${CLOCK}Pending</span>` : !tg ? `<span class="gf-verdict">${CAL}Scheduled</span>` : '';   // to book: Pending; booked with no other status: Scheduled
+      const when = (rel || wd + ', ' + dm) + ', ' + tm + (k === 'lab' ? ' ' : ' · ') + how;   // the day lives here only, not in the band
+      return `<button class="r${done ? ' is-booked' : ''}" ${!done && !['lab', 'doc'].includes(k) ? 'data-book' : `data-say="${done ? who + ' appointment opens' : who + ' booking opens'}"`} aria-label="${done ? `${who}, ${name}, ${wd} ${dm} at ${tm}` : `${who}: ${act}`}">
+        <span class="bnd"><span class="pk"><img src="${FP[k] || 'a/qa-coach-video.png'}" alt=""></span><span class="ey">${who}</span>${tag}${pend}${chev}</span>
+        <span class="bd"><span class="tx"><b>${done ? name : act}</b><small>${gin}${done ? when : why}</small></span>${tag}</span></button>`; };
     const row = ([k, st]) => { const [short, pic, bt, bs, dt, ds, , , tags] = S[k], done = st === 'booked';
       const [day, dm, tm] = ds.split(', '), long = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' }[day];
       const pk = `<span class="pk"><img src="${pic}" alt=""></span>`, tk = `<span class="tk">${tick}Booked</span>`;
@@ -2240,19 +2498,76 @@ window.LAB = {
       return `<button class="r nxk-${k}${done ? ' is-booked' : ''}" ${!done && k === 'coach' ? 'data-book' : `data-say="${done ? dt + ', details open' : bt + ' opens'}"`}>${inner}</button>`; };
     const box = document.getElementById('nxBox'), left = steps.filter(x => x[1] !== 'booked').length, done = steps.length - left;
     box.className = 'nxw v-' + v;
-    box.innerHTML = steps.map(v === 'f' ? rowF : row).join('');
+    const NXU = q.get('ver') === 'old' ? null : q.get('nxu') === '0' ? null : (q.get('nxu') || 'd');   // D is the default; ?nxu=0 keeps everything inside Your next steps   // booked-steps treatments are new only; old Home stays as it was
+    const split = NXU === '1', R = v === 'f' ? rowF : row;
+    box.innerHTML = steps.filter(x => !split || x[1] !== 'booked').map(R).join('');
+    if (split) { const up = document.getElementById('upBox'), bk = steps.filter(x => x[1] === 'booked');
+      up.className = box.className; up.innerHTML = bk.map(R).join(''); up.closest('section').hidden = !bk.length;
+      if (!left) document.querySelector('[data-sec="next"]').hidden = true; }
+    // ponytail: compact ways to show booked steps without a second section (?nxu=a|b|c)
+    const nxu = NXU, pend = steps.filter(x => x[1] !== 'booked'), bk = steps.filter(x => x[1] === 'booked'), sec = document.querySelector('[data-sec="next"]');
+    if (nxu) document.body.dataset.nxu = nxu;
+    if (['b', 'c', 'd', 'e'].includes(q.get('nxsg'))) document.body.dataset.nxsg = q.get('nxsg');
+    if (nxu === 'a' && pend.length && bk.length)   // A: one rail, a thin "Upcoming" divider between to-book and booked
+      box.innerHTML = pend.map(R).join('') + '<span class="nxdv" aria-hidden="true"><i>Upcoming</i></span>' + bk.map(R).join('');
+    if (nxu === 'b' && pend.length && bk.length) {   // B: two-way switch in the header, one rail
+      sec.querySelector('.nxh2').insertAdjacentHTML('beforeend', `<span class="nxseg" role="tablist"><button role="tab" aria-selected="true" data-nxseg="p">Your next steps<em>${pend.length}</em></button><button role="tab" aria-selected="false" data-nxseg="u">Upcoming<em>${bk.length}</em></button></span>`);
+      sec.addEventListener('click', e => { const b = e.target.closest('[data-nxseg]'); if (!b) return;
+        sec.querySelectorAll('[data-nxseg]').forEach(x => x.setAttribute('aria-selected', x === b)); box.innerHTML = (b.dataset.nxseg === 'u' ? bk : pend).map(R).join(''); });
+      box.innerHTML = pend.map(R).join(''); }
+    if (nxu === 'd' && (!pend.length !== !bk.length) && q.get('nxdl') !== 'c') {   // only one kind: the same tab look with one tab, icon kept (all booked shows Upcoming appointments)
+      const up = !pend.length, ic = up ? '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="13" height="12" rx="2.5"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg>'
+        : '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="12" height="14" rx="2.5"/><path d="M7.5 8.5l1.5 1.5 3-3M7.5 13.5h5"/></svg>';
+      document.body.dataset.nxdl = q.get('nxdl') === 'b' ? 'b' : 'a'; delete document.body.dataset.nxsg; sec.querySelector('.nxh2').hidden = true;
+      box.insertAdjacentHTML('beforebegin', `<div class="nxtabs nxone"><i class="ind" aria-hidden="true"></i><h2 aria-selected="true">${ic}<span class="lb">${up ? 'Upcoming appointments' : 'Your next steps'}</span>${up ? '' : `<span class="cnt">${pend.length}</span>`}</h2></div>`);
+      requestAnimationFrame(() => { const t = sec.querySelector('.nxone'), h = t.querySelector('h2'); t.style.setProperty('--x', h.offsetLeft + 'px'); t.style.setProperty('--w', h.offsetWidth + 'px'); }); }
+    if (nxu === 'd' && pend.length && bk.length) {   // D: one rail, to-book then booked. ?nxdl=a design-system underline tabs (default) | b design-system pill | c each title above its own cards
+      const nxdl = ['b', 'c'].includes(q.get('nxdl')) ? q.get('nxdl') : 'a'; document.body.dataset.nxdl = nxdl; delete document.body.dataset.nxsg;
+      sec.querySelector('.nxh2').hidden = true;
+      if (nxdl === 'c') box.innerHTML = `<div class="grp"><h3>Your next steps<span class="cnt">${pend.length}</span></h3><div class="row">${pend.map(R).join('')}</div></div><div class="grp"><h3>Upcoming appointments</h3><div class="row">${bk.map(R).join('')}</div></div>`;
+      else { box.innerHTML = pend.map(R).join('') + bk.map(R).join('');
+        const ICS = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="12" height="14" rx="2.5"/><path d="M7.5 8.5l1.5 1.5 3-3M7.5 13.5h5"/></svg>';
+        const ICA = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="13" height="12" rx="2.5"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/></svg>';
+        box.insertAdjacentHTML('beforebegin', `<div class="nxtabs" role="tablist"><i class="ind" aria-hidden="true"></i><button role="tab" aria-selected="true" data-nxseg="p">${ICS}<span class="lb" data-t="Your next steps">Your next steps</span><span class="cnt">${pend.length}</span></button><button role="tab" aria-selected="false" data-nxseg="u">${ICA}<span class="lb" data-t="Upcoming appointments">Upcoming appointments</span></button></div>`);
+        const tabs = sec.querySelector('.nxtabs');
+        const pick = k => { tabs.querySelectorAll('[data-nxseg]').forEach(x => x.setAttribute('aria-selected', x.dataset.nxseg === k)); const on = tabs.querySelector('[aria-selected="true"]');
+          tabs.style.setProperty('--x', on.offsetLeft + 'px'); tabs.style.setProperty('--w', on.offsetWidth + 'px'); };
+        requestAnimationFrame(() => pick('p'));
+        new ResizeObserver(() => pick(tabs.querySelector('[aria-selected="true"]').dataset.nxseg)).observe(tabs);   // measured while hidden (another top tab) it is 0 wide; re-measure once it shows
+        let lock = 0;   // while a tap is sliding the cards, the swipe tracker stays quiet, so the bar does not flick back mid-slide
+        tabs.addEventListener('click', e => { const b = e.target.closest('[data-nxseg]'); if (!b) return; pick(b.dataset.nxseg); clearTimeout(lock); lock = setTimeout(() => lock = 0, 700);
+          const c = box.querySelector(b.dataset.nxseg === 'u' ? '.r.is-booked' : '.r'); box.scrollTo({ left: c.offsetLeft - box.offsetLeft - 16, behavior: 'smooth' }); });
+        box.addEventListener('scroll', () => { if (lock) return; const end = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4;
+          const cards = [...box.querySelectorAll('.r')], first = end ? cards.at(-1) : cards.find(c => c.offsetLeft - box.offsetLeft + c.offsetWidth / 2 > box.scrollLeft + 16);
+          const k = first?.classList.contains('is-booked') ? 'u' : 'p'; if (tabs.querySelector('[aria-selected="true"]').dataset.nxseg !== k) pick(k); }, { passive: true }); } }
+    if (nxu === 'c' && bk.length) {   // C: rail keeps to-book; booked ones are slim rows under it
+      box.innerHTML = pend.map(R).join(''); if (!pend.length) box.hidden = true;
+      box.insertAdjacentHTML('afterend', '<div class="upl">' + bk.map(([k]) => { const [who, , , name, wd, dm, tm, how] = F[k], rel = { '7 Dec': 'Tomorrow' }[dm];
+        return `<button class="u" data-say="${who} appointment opens"><span class="pk"><img src="${FP[k] || 'a/qa-coach-video.png'}" alt=""></span><span class="tx"><b>${rel || wd + ', ' + dm}, ${tm}</b><small>${name}, ${who} · ${how}</small></span><span class="gf-verdict">Upcoming</span></button>`; }).join('') + '</div>'); }
     const cnt = document.getElementById('nxCnt'); cnt.textContent = left || ''; cnt.setAttribute('aria-label', left ? left + ' to book' : '');   document.body.toggleAttribute('data-nxdue', !!left);   // red dot on the Program folder   // red count of steps still to book; none when all booked
     if (!steps.length) document.querySelector('[data-sec="next"]').hidden = true; }
   document.body.dataset.ptv = ['a', 'b', 'c', 'd'].includes(q.get('ptv')) ? q.get('ptv') : 'd';
-  if ('flmnopqr'.includes(q.get('pts') || '-')) document.body.dataset.pts = q.get('pts');   // day tab looks   // D, folder tabs, is the pick
+  { const p = q.get('pts') || 'r'; if ('flmnopqr'.includes(p)) document.body.dataset.pts = p; }   // day tab looks: R, the indigo arch, is the default; ?pts=d gives the golden folders
   if (['a', 'b', 'c', 'd'].includes(q.get('pch'))) document.body.dataset.pch = q.get('pch');
   document.body.dataset.bstyle = ['a', 'b', 'c', 'd', 'e'].includes(q.get('blk')) ? q.get('blk') : 'b';
   const FREE = q.get('prog') === 'none' && !(q.get('devs') || '');
   document.body.dataset.user = FREE ? 'free' : 'member';
   document.body.dataset.ver = q.get('ver') === 'old' ? 'old' : 'new';
+  if (['b', 'c', 'd', 'e', 'i', 'j', 'k'].includes(q.get('dwv'))) document.body.dataset.dwv = q.get('dwv');
+  { const KEY = { 'History': 'oh', 'Order History': 'oh', 'Bookmarks': 'bm', 'Appointments': 'ap', 'Health Connect': 'hc', 'Refer & Earn': 'ref', 'Help & Support': 'help', 'About Us': 'about' };
+    const sep = location.search ? '&' : '?';
+    document.querySelectorAll('.dw-p button').forEach(b => { const t = (b.querySelector('span:not(.ar):not(.dwa):not(.dwt), b') || b).textContent.trim();
+      if (t === 'Help & Support' && b.closest('.dwn')) b.dataset.href = 'help.html' + location.search;   // new Home: the GoodFlip Help & Support
+      else if (KEY[t]) b.dataset.href = 'menu.html' + location.search + sep + 's=' + KEY[t];
+      else if (t === 'Rate App') b.dataset.say = 'Opens GoodFlip on the Play Store or App Store'; }); }
+  document.querySelectorAll('[data-qk]').forEach(b => b.dataset.href = 'menu.html' + location.search + (location.search ? '&' : '?') + 's=' + b.dataset.qk);   // quick actions open the same screens as the side menu
+  document.getElementById('dwh').dataset.href = 'profile.html' + location.search;
+  document.querySelector('.ib[aria-label=Profile]').dataset.href = (document.body.dataset.ver === 'new' ? 'profile.html' : 'profile-old.html') + location.search;   // old Home opens the live app's My Profile as it is
   document.body.dataset.navs = ['a', 'b', 'c', 'd', 'e'].includes(q.get('navs')) ? q.get('navs') : 'a';
   // a device-only user lands on Devices; everyone else on Today, unless ?tab= says otherwise
   document.body.dataset.tab = ['today', 'prog', 'dev'].includes(q.get('tab')) ? q.get('tab') : q.get('prog') === 'none' && (q.get('devs') || '') ? 'dev' : 'today';
+  // coming back from a screen opened here (Back), reopen the tab you left, not the one in the link
+  try { const t = sessionStorage.getItem('gfTab'); if (t && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') document.body.dataset.tab = t; } catch (e) {}
   (q.get('off') || '').split(',').filter(Boolean).forEach(id => document.querySelectorAll(`[data-sec="${id}"],[data-sub="${id}"]`).forEach(el => el.hidden = true));
 })();
 </script>
@@ -2647,7 +2962,7 @@ window.LAB = {
   // with each pillar's HERO_ORB map: a/e3v-orb-eat|move|mind.svg), empty ones in grey glass (a/e3v-orb-empty.svg). A thin line inside
   // them, the pillar colour up to the score and grey after. The glass bubble (a/e3v-bubble.png, cut from the real render) holds the
   // number, or the padlock when the pillar is locked, as the pillar page shows it. A free user has no score, so no beads at all.
-  const E3V = q.get('em3v') === 'sq' ? '' : ['a', 'b', 'c', 'd', 'e', 'f', 'h', 'i'].includes(q.get('em3v')) ? q.get('em3v') : 'h';   // H is the default; em3v=sq keeps the old square tile
+  const E3V = q.get('em3v') === 'sq' ? '' : ['a', 'b', 'c', 'd', 'e', 'f', 'h', 'i'].includes(q.get('em3v')) ? q.get('em3v') : 'f';   // F, the rising dial, is the default; em3v=h adds the glow; em3v=sq keeps the old square tile
   const E3LINE = { eat: '#299D6B', move: '#444CE7', mind: '#CDA935' };   // each Cloud Drop's gauge line (brand 600, indigo 600, gold 700)
   // per variant, in a 100 box: beads (n), inner and outer bead rows (ri, ro), big and small bead radii (rb, rs), the line (ln, lw)
   const E3G = {
@@ -3124,7 +3439,7 @@ window.LAB = {
   sel(document.body.dataset.tab);
   f.addEventListener('click', e => {
     const b = e.target.closest('[data-go]'), from = K.indexOf(document.body.dataset.tab); if (!b || b.dataset.go === document.body.dataset.tab) return;
-    document.body.dataset.tab = b.dataset.go; sel(b.dataset.go);
+    document.body.dataset.tab = b.dataset.go; sel(b.dataset.go); try { sessionStorage.setItem('gfTab', b.dataset.go); } catch (e) {}
     main.classList.remove('swap-r', 'swap-l'); void main.offsetWidth; main.classList.add(K.indexOf(b.dataset.go) > from ? 'swap-r' : 'swap-l');
     const u = new URL(location); u.searchParams.set('tab', b.dataset.go); history.replaceState(null, '', u);
   });
@@ -3254,7 +3569,7 @@ if (new URLSearchParams(location.search).get('page') === 'more' && document.body
 <script>
 // side drawer: the header menu opens it, the scrim or Escape closes it
 (() => { const dw = document.getElementById('dw'), set = on => { dw.classList.toggle('on', on); dw.setAttribute('aria-hidden', !on); };
-  document.addEventListener('click', e => { if (e.target.closest('[aria-label="Menu"]')) set(true); else if (e.target.closest('[data-dwclose]')) set(false); });
+  document.addEventListener('click', e => { if (e.target.closest('[data-dwclose]')) set(false); else if (e.target.closest('[aria-label="Menu"]')) set(true); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); })();
 </script>
 
@@ -3331,5 +3646,6 @@ if (new URLSearchParams(location.search).get('page') === 'more' && document.body
 // cards that open the live app's detail pages (program, live sessions, refer); each page's Back returns here
 document.addEventListener('click', e => { const c = e.target.closest('[data-href]'); if (!c) return; e.preventDefault(); location.href = c.dataset.href; });
 </script>
+<script src="onb.js"></script>
 </body>
 </html>

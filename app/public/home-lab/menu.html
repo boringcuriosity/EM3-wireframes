@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Side menu screens</title>
+<!-- Every side menu item's screens as the live app has them, run as a tappable flow for old and new Home (new gets refined later).
+     The screens are drawn by the same replica as v7/sidebar-screen-variations.html; ?s= picks the item. ponytail: on a list, a tap anywhere
+     below the header opens that item's next screen; the header's back arrow steps back, then leaves. -->
+<style>
+
+:root{--ink:#101828;--sub:#475467;--mute:#98A2B3;--line:#E4E7EC;--soft:#F9FAFB}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.5 Roboto,system-ui,sans-serif}
+code{font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:21px;margin:60px 0 4px;letter-spacing:-.01em;scroll-margin-top:70px}
+h2 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:8px}
+h3{font-size:15px;margin:26px 0 8px;scroll-margin-top:70px}
+.lead,.why{color:var(--sub);max-width:880px;margin:0 0 14px}
+.src{font-size:12px;color:var(--mute);max-width:900px}
+nav.toc{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:20px -16px 0;padding:10px 16px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav.toc a{font-size:12.5px;text-decoration:none;color:var(--sub);padding:5px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.key{border:1px solid var(--line);background:var(--soft);padding:12px 16px;border-radius:12px;color:var(--sub);font-size:13.5px;margin:16px 0;max-width:900px}
+.key b{color:var(--ink)}
+.key ul{margin:6px 0 0;padding-left:18px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+.tag{font-style:normal;display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;margin:2px 4px 0 0;background:#EEF4FF;color:#3538CD;white-space:nowrap}
+.tag.w{background:#FFFAEB;color:#B54708}.tag.r{background:#FEF3F2;color:#B42318}.tag.g{background:#ECFDF3;color:#027A48}.tag.n{background:#F2F4F7;color:#475467}
+.phones{display:flex;gap:24px;overflow-x:auto;padding:8px 2px 16px;align-items:flex-start}
+.pcol{flex:none;width:391px}
+.pcol .cap{font-size:12.5px;color:var(--sub);margin-top:10px}
+.pcol .cap strong{display:block;color:var(--ink);font-size:13px}
+
+/* ===== replica at 375x812: s ×1.0714, vs ×1.1941, mvs ×1.0971, ms ×1.0357 ===== */
+.phone{flex:none;width:391px;border:8px solid #101828;border-radius:44px;overflow:hidden;background:#fff;position:relative}
+.scr{height:780px;overflow:hidden;position:relative;background:#fff;display:flex;flex-direction:column;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;color:#313131}
+.scr.tall{height:auto;min-height:780px}
+.sbr{height:47px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 15px -apple-system,system-ui;color:#000;background:#fff;position:relative;z-index:3}
+.sbr i{font-style:normal;font-size:12px;letter-spacing:2px}
+.body{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.rb{font-family:Roboto,sans-serif}
+.mn{font-family:Manrope,sans-serif}
+/* OncoHeader */
+.oh{display:flex;align-items:center;padding:14.33px 17.14px;background:#fff;border-bottom:.5px solid #BAC6D2;flex:none;position:relative;z-index:2}
+.oh img{width:24px;height:24px;margin-right:6.43px}
+.oh b{font:400 17.55px/20px -apple-system,system-ui;color:#1D1B20}
+.oh .r{margin-left:auto;font:600 15.36px -apple-system,system-ui;color:#299D6B}
+/* simple Header (atoms/Header) */
+.ah{display:flex;align-items:center;padding:16.07px 17.14px 21.43px;background:#fff;flex:none}
+.ah svg{width:24px;height:24px}
+.ah b{font:700 17.55px/20px -apple-system,system-ui;color:#313131;margin-left:12.86px}
+/* CommonHeader */
+.ch{display:flex;align-items:center;padding:23.88px 17.14px 15.52px;background:#fff;flex:none}
+.ch svg{width:24px;height:24px}
+.ch b{font:600 17.55px/19px -apple-system,system-ui;color:#1B053C;margin-left:10.71px}
+.ch .rt{margin-left:auto;width:23.57px}
+.back{display:inline-block;width:24px;height:24px}
+/* drawer */
+.dshell{position:absolute;inset:0;display:flex}
+.dpanel{width:280px;flex:none;background:#F9F9FF;padding:8px 10.71px 0;overflow:hidden;position:relative;z-index:3;box-shadow:0 0 18px rgba(0,0,0,.18)}
+.dshade{flex:1;background:rgba(0,0,0,.5);position:relative}
+.dshade .home{position:absolute;inset:0;background:#fff;z-index:-1}
+.dc{background:#fff;border-radius:13.17px;padding:14.33px 0 0 12.86px;margin-bottom:14.33px;overflow:hidden}
+.dh{font:500 14.26px/18px -apple-system,system-ui;color:#313131;margin-bottom:14.33px}
+.dr{display:flex;align-items:center;margin-bottom:14.33px}
+.dr img{width:30px;height:33.44px;flex:none;margin-right:10.71px}
+.dr.nm img{margin-right:0}
+.dr span{flex:1;padding:8.78px;border-bottom:.5px solid #E0E0E0;font:400 14.26px/18px -apple-system,system-ui;color:#313131}
+.dr.ref{background:#E6FAF1;border-radius:13.17px;margin:0 8.57px 4.78px -12.86px;padding:4.78px 8.57px 4.78px 12.86px}
+.dr.ref span{border:0;padding:8.78px 0 8.78px 0;font:600 14.26px/18px -apple-system,system-ui;color:#1D4D38}
+.new{background:#299D6B;border-radius:999px;padding:0 8.57px;margin-left:8.57px;font:700 10.97px -apple-system,system-ui;letter-spacing:.5px;color:#fff;line-height:16px}
+.dr.fc{margin-top:4.78px}
+.dr.fc span{border:0;padding:8.78px 8.78px 8.78px 0}
+.ver{text-align:center;color:#919191;padding:11.94px 0;font-size:14px}
+.disc{margin:14.33px -10.71px 14.33px}
+.disc hr{border:0;height:1px;background:#EEEEEE;margin:0 34.29px 19.1px}
+.disc .dh2{display:flex;justify-content:center;align-items:center;gap:4px;margin:0 16px 4px;font:400 17.55px -apple-system,system-ui;color:#98A2B3}
+.disc .dh2 img{width:14px;height:13px}
+.disc p{margin:0 16px;font:400 15.36px/23.88px -apple-system,system-ui;color:#98A2B3}
+/* onco drawer */
+.od{background:#fff;flex:1}
+.od h4{margin:0;padding:19.1px 17.14px;font:700 26.33px/32.91px Manrope,sans-serif;color:#1F2933}
+.odr{display:flex;align-items:center;gap:17.14px;padding:9.55px 25.71px 9.55px 17.14px;border-bottom:1px solid #EEEEEE;margin-bottom:14.33px}
+.odr i{width:43.88px;height:43.88px;border-radius:50%;background:#F6EDFF;display:flex;align-items:center;justify-content:center}
+.odr i img{width:24px;height:24px}
+.odr span{flex:1;font:400 17.55px/26.33px Manrope,sans-serif;color:#1F2933}
+.odr>img{width:28.66px}
+/* toast/popups */
+.drop{position:absolute;left:0;right:0;top:0;z-index:20;background:#FF3333;color:#fff;padding:54px 16px 14px}
+.drop b{display:block;font:500 15.36px -apple-system,system-ui}
+.drop span{font:400 13.17px -apple-system,system-ui}
+.drop.ok{background:#1BBB33}
+.ink{position:absolute;left:19.29px;right:19.29px;bottom:31px;z-index:20;background:#1C211E;border-radius:14.5px;padding:15.52px 17.14px;font:700 14.81px -apple-system,system-ui;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.3);z-index:10}
+.dim.d7{background:rgba(0,0,0,.7)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:11;background:#fff;border-radius:21.94px 21.94px 0 0;padding-bottom:30px}
+.loader{position:absolute;inset:0;background:#fff;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.loader .lot{width:180px;height:180px;border-radius:50%;border:6px solid #E6FAF1;border-top-color:#299D6B}
+.loader p{margin:23.88px 42.86px 0;text-align:center;font:700 17.55px/24px Manrope,sans-serif;color:#5A6774}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid #E4E7EC;border-top-color:currentColor;margin:0 auto}
+.spin.lg{width:36px;height:36px;border-width:3.5px}
+.c{text-align:center}
+.mut{font:400 14.26px/19.75px Roboto,sans-serif;color:#667085}
+/* bookmarks */
+.bmlist{flex:1;background:rgba(233,233,233,.2);border-radius:27.43px 27.43px 0 0;padding:5.97px 0 18px}
+.bmc{background:#fff;margin:17.91px 17.14px 0;border-radius:5.49px;border:1px solid #D2D4D7;box-shadow:0 0 4px rgba(33,33,33,.1);padding:5.97px 10.71px 11.94px}
+.bmc .t{display:flex;justify-content:space-between;align-items:center}
+.bmc .t b{font:500 17.55px -apple-system,system-ui;color:#000}
+.bmc .t a{font:500 15.36px/16px -apple-system,system-ui;color:#760FB2}
+.bmi{display:flex;align-items:center;margin-top:5.97px}
+.bmi .th{width:55.71px;height:35.82px;flex:none;background:#E9EEF3;display:flex;align-items:center;justify-content:center;font:600 9px -apple-system,system-ui,sans-serif;color:#98A2B3}
+.bmi .th.blank{background:transparent;border:1px dashed #E0E0E0}
+.bmi .tx{margin-left:10.71px;flex:1}
+.bmi .tx b{display:block;font:500 15.36px/18px -apple-system,system-ui;color:#1B053C}
+.bmi .tx span{display:block;font:500 13.17px -apple-system,system-ui;color:#888;margin-top:5.97px}
+.bmi>img{width:17.91px}
+.bmsep{border:.6px solid #E0E0E0;margin:5.97px 0 11.94px}
+/* learn detail */
+.ldm{height:243px;background:linear-gradient(135deg,#d9e4dd,#b8cfc2);display:flex;align-items:center;justify-content:center;font:600 12px -apple-system,system-ui,sans-serif;color:#5b6b62;flex:none}
+.ldt{background:#FBF6FF;padding:32px 16px}
+.chip{display:inline-block;background:#E5C4FF;border-radius:24px;padding:5px 12px;font:700 12px/20px -apple-system,system-ui;color:#6A639C;margin:0 8px 8px 0}
+.ldt h5{margin:0;font:400 40px/46px Manrope,sans-serif;color:#7D6299}
+.ldb{background:#FEFBEB;padding:16px;font:400 14px/21px -apple-system,system-ui;color:#5A6774;flex:1}
+/* order history (AppointmentHeroCard) */
+.ohl{flex:1;background:#F2F4F7;padding:0 17.14px}
+.mon{margin:9.55px 0 11.94px;font:500 13.17px/17.55px Roboto,sans-serif;letter-spacing:.6px;color:#667085}
+.hc{position:relative;background:#fff;border:1px solid #E4EAE6;border-radius:10.36px;overflow:hidden;box-shadow:0 3px 12px rgba(20,40,30,.05);margin-bottom:11.94px}
+.hc .gr{position:absolute;left:0;right:0;top:0;height:30%;opacity:.3}
+.hc .fl{position:absolute;right:-10.71px;bottom:-17.14px;width:117.86px;height:135px;border-radius:45% 55% 40% 60%;opacity:.9}
+.hc .in{position:relative;padding:14.33px 12.86px;display:flex;gap:8.57px}
+.hc .ic{width:34.29px;height:34.29px;flex:none;object-fit:contain}
+.hc .bd{flex:1;display:flex;flex-direction:column;gap:9.55px;min-width:0}
+.hc .k{font:700 10.97px Roboto,sans-serif;text-transform:uppercase}
+.hc .k i{font-style:normal;color:#AAB1AC}
+.hc .ti{font:700 17.55px/21px Roboto,sans-serif;color:#1C211E;margin-top:2.39px}
+.hc .su{font:400 13.17px Roboto,sans-serif;color:#8A918C;margin:-3.58px 0}
+.hc .me{display:flex;flex-wrap:wrap;gap:4.78px 15px;margin-top:4.78px;font:600 13.17px Roboto,sans-serif;color:#33403A}
+.hc .me span{display:flex;align-items:center;gap:4.29px}
+.hc .me img{width:15px;height:15px}
+.hc .me .m{font-weight:400;color:#8A918C}
+.pill{align-self:flex-start;display:inline-flex;align-items:center;gap:4.29px;border-radius:99px;padding:3.58px 8.57px;font:700 10.97px/15.36px Roboto,sans-serif;letter-spacing:.3px;margin-top:7.16px}
+.pill.cp{border-radius:8.29px;padding:5.97px 9.64px;font-size:12.07px;letter-spacing:-.1px;gap:5px}
+.pill .dt{width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-success{background:#CBF0E0;color:#299D6B}.p-info{background:#F6EDFF;color:#7D6299}.p-warning{background:#FDF7D7;color:#938120}.p-error{background:#FADADA;color:#892B2B}.p-default{background:#F2F4F7;color:#667085}
+.hc .ar{width:22px;height:22px;border-radius:50%;border:1.6px solid #299D6B;flex:none;align-self:flex-start;position:relative}
+.hc .ar:after{content:"";position:absolute;left:6px;top:7px;width:5px;height:5px;border-top:1.6px solid #299D6B;border-right:1.6px solid #299D6B;transform:rotate(45deg)}
+.dcard{background:#fff;border-radius:17.55px;border:1px solid #F0F0F0;padding:15px;display:flex;flex-direction:column;gap:5.97px;margin-bottom:9.55px}
+.dcard .tt{font:700 15.36px/21.94px Roboto,sans-serif;color:#101828}
+.dcard .rw{display:flex;gap:12.86px;font:400 13.17px/17.55px Roboto,sans-serif;color:#667085}
+.dcard .rw b{margin-left:auto;font-weight:500;color:#101828;text-align:right}
+.note{background:#F2F4F7;border-radius:13.17px;padding:7.16px 8.57px;font:400 13.17px/17.55px Roboto,sans-serif;color:#667085;margin-top:7.16px}
+.fbtn{height:44px;border-radius:13.17px;display:flex;align-items:center;justify-content:center;font:600 15px Roboto,sans-serif;margin-top:7.16px}
+.fbtn.o{border:1.5px solid #299D6B;color:#299D6B;background:#fff}
+.fbtn.c{background:#299D6B;color:#fff}
+.btn3{height:52px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 14px/18px Roboto,sans-serif;letter-spacing:.25px;position:relative;box-shadow:0 6px 0 #2A805A;background:#299D6B;color:#fff;margin-bottom:6px}
+.btn3.o{background:#fff;border:1.5px solid #299D6B;color:#299D6B;box-shadow:0 6px 0 #CBF0E0}
+.btn3.red{background:#D92D20;box-shadow:0 6px 0 #B42318}
+.btn3.off{background:#CBF0E0;box-shadow:0 6px 0 #E6FAF1}
+.btn3.ooff{background:#F2F4F7;border:1.5px solid #E0E0E0;color:#9E9E9E;box-shadow:0 6px 0 #E4E7EC}
+/* appointments */
+.seg{display:flex;background:#F3F6F4;border-radius:20.71px;padding:2.14px}
+.seg span{flex:1;text-align:center;padding:9.55px 0;border-radius:22.79px;font:700 14.81px -apple-system,system-ui;color:#8A918C}
+.seg span i{font-style:normal;color:#AAB1AC}
+.seg span.on{background:#fff;color:#1C211E;box-shadow:0 1px 4px rgba(20,40,30,.1)}
+.seg span.on i{color:#149A5B}
+.fchips{display:flex;gap:8.57px;justify-content:center;margin:14.33px 0 7.16px}
+.fchips span{display:flex;align-items:center;padding:7.16px 12.86px;border-radius:20.71px;border:1.07px solid #E8E4DE;font:600 13.17px Roboto,sans-serif;color:#242220;background:#fff}
+.fchips span i{width:8.57px;height:8.57px;border-radius:50%;margin-right:6.43px}
+.alist{flex:1;background:#F7F9F8;border-top:1px solid #E7ECE9;padding:16.72px 19.29px 0;overflow:hidden}
+.afoot{border-top:1px solid #E7ECE9;padding:14.33px 19.29px 9.55px;background:#fff;flex:none}
+.fa{display:flex;align-items:center;gap:12.86px;border:1px solid #E7ECE9;border-radius:13.46px;padding:9.55px 12.86px;background:#fff;margin:0 12.86px 10.75px;position:relative}
+.fa i{width:38.57px;height:38.57px;border-radius:11.39px;display:flex;align-items:center;justify-content:center}
+.fa i img{width:23.57px}
+.fa b{flex:1;font:600 17.55px Roboto,sans-serif}
+.fa .ed{display:flex;gap:12.86px}
+.fa .ed img{width:21.43px}
+.rate{border-top:1px solid #E7ECE9;padding:5.97px 12.86px;display:flex;justify-content:space-between;align-items:center;position:relative;background:#fff}
+.stars{color:#D6DEDA;font-size:19.75px;letter-spacing:6px}
+.stars b{color:#F0A62A;font-weight:400}
+.ratel{font:700 14.26px -apple-system,system-ui;color:#149A5B}
+.sec{background:#fff;border:1px solid #E4EAE6;border-radius:18.64px;padding:17.91px 16.07px;box-shadow:0 3px 12px rgba(20,40,30,.05);margin-bottom:14.33px}
+.sec h6{margin:0 0 14.33px;font:700 15.91px -apple-system,system-ui;color:#1C211E}
+.tl{display:flex;gap:12.86px}
+.tl .rail{width:19.29px;display:flex;flex-direction:column;align-items:center}
+.tl .dot{width:19.29px;height:19.29px;border-radius:50%;border:2px solid #DCE4E0;background:#fff;display:flex;align-items:center;justify-content:center;font:700 10.97px -apple-system,system-ui,sans-serif;color:#fff;flex:none}
+.tl .dot.d{background:#1E9E5A;border-color:#1E9E5A}
+.tl .dot.cu{background:#1E9E5A;border-color:#1E9E5A}
+.tl .dot.cu:after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.tl .ln{width:2px;flex:1;min-height:22px;background:#E7ECE9}
+.tl .ln.d{background:#1E9E5A}
+.tl .tx{padding-bottom:16.72px;font:600 14.81px -apple-system,system-ui;color:#AAB1AC}
+.tl .tx.a{font-weight:700;color:#1C211E}
+.tl .tx small{display:block;font:400 12.62px -apple-system,system-ui;color:#8A918C}
+.tl .tx em{display:block;font:600 12.62px -apple-system,system-ui;color:#1E9E5A;font-style:normal;margin-top:2px}
+.discl{font:400 13.17px/18.65px -apple-system,system-ui;color:#8A918C;text-align:center;padding:0 4.29px;margin-top:7.16px}
+.bsopt{display:flex;align-items:center;gap:12.86px;padding:14.33px 0;border-bottom:1px solid #E7ECE9}
+.bsopt img.i{width:38px;height:38px}
+.bsopt div{flex:1}
+.bsopt b{display:block;font:600 15.36px/21.94px -apple-system,system-ui;color:#33403A}
+.bsopt span{font:400 13.17px/17.55px -apple-system,system-ui;color:#8A918C}
+.bsopt img.ch{width:19.75px}
+.shd{display:flex;justify-content:space-between;align-items:center;padding:16px 17.14px 6px}
+.shd b{font:700 17.55px/26.33px -apple-system,system-ui;color:#1C211E}
+.shd img{width:28px}
+.cfs .ind{width:48.21px;height:4.78px;background:#E0E0E0;border-radius:3px;margin:14.33px auto 0}
+.cfs h6{margin:0;padding:19.1px 17.14px;font:700 17.55px/24.14px -apple-system,system-ui;color:#1B053C}
+.cfs hr{border:0;height:.5px;background:#e0e0e0;margin:0}
+.cfs p{margin:0;padding:16.72px 17.14px 0;text-align:center;font:500 15.36px/21.94px -apple-system,system-ui;color:#313131}
+.cfs .bt{display:flex;gap:12.86px;padding:20px 17.14px 0}
+.cfs .bt>div{flex:1}
+.dates{display:flex;gap:8.57px;overflow:hidden}
+.dates span{width:64px;flex:none;border:1.5px solid #E4EAE6;border-radius:14px;padding:9px 0 10px;text-align:center;background:#fff;font:700 11px -apple-system,system-ui;color:#1C211E}
+.dates span b{display:block;font-size:16px;margin:2px 0 3px}
+.dates span i{display:block;width:5px;height:5px;border-radius:50%;background:#C5D0C9;margin:0 auto}
+.dates span.on{border:2px solid #299D6B;background:#F1F8F4;color:#299D6B}
+.dates span.on i{background:#299D6B}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8.57px}
+.slots span{min-height:37.3px;border-radius:10.36px;border:1px solid #E4EAE6;background:#fff;display:flex;align-items:center;justify-content:center;font:600 10.97px -apple-system,system-ui;color:#1C211E}
+.slots span.on{border-color:#299D6B;background:#F1F8F4;color:#299D6B}
+.plab{font:500 12.07px -apple-system,system-ui;letter-spacing:.8px;color:#8A918C;margin:16px 0 8px}
+/* referral */
+.hero{width:100%;aspect-ratio:1170/595;object-fit:cover;display:block}
+.rbody{padding:4.78px 17.14px 0;display:flex;flex-direction:column;gap:14.33px}
+.intro{text-align:center}
+.intro b{display:block;font:700 21.94px/26.33px Roboto,sans-serif;letter-spacing:.25px;color:#101828}
+.intro span{font:400 15.36px/18.43px Roboto,sans-serif;color:#313131}
+.idc{display:flex;justify-content:space-between;align-items:center;border:1.5px dashed #299D6B;border-radius:15.36px;padding:14.33px 15px;background:#fff}
+.idc.lk{background:#F2F4F7;border-color:#D0D5DD}
+.idc small{display:block;font:700 13.17px/15.8px Roboto,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#667085}
+.idc b{display:block;font:700 21.94px/26.33px Roboto,sans-serif;letter-spacing:1px;color:#1D4D38;margin-top:2.39px}
+.idc.lk small,.idc.lk b{color:#98A2B3}
+.bdg{border-radius:999px;padding:7.16px 12.86px;font:700 13.17px Roboto,sans-serif;display:flex;gap:4.29px;align-items:center}
+.bdg.pa{background:#FDEFD9;color:#826E2D}.bdg.lo{background:#E4E7EC;color:#313131}
+.copy{width:38.57px;height:38.57px;display:flex;align-items:center;justify-content:center}
+.rfc{background:#E6FAF1;border-radius:15.36px;padding:15.36px;display:flex;flex-direction:column;gap:14.33px}
+.rfc .h{display:flex;justify-content:space-between;font:700 13.17px Roboto,sans-serif;letter-spacing:.5px;color:#2A805A}
+.rfc .h img{width:21.43px}
+.ben{display:flex;gap:10.71px}
+.ben i{width:25.71px;height:25.71px;border-radius:50%;background:#299D6B;color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px Roboto;flex:none}
+.ben b{display:block;font:700 15.36px/23px Roboto,sans-serif;color:#101828}
+.ben span{font:400 13.17px/15.8px Roboto,sans-serif;color:#313131;white-space:pre-line}
+.earn h6{margin:0 0 2.39px;font:700 17.55px Roboto,sans-serif;color:#101828}
+.etabs{display:flex;gap:8.57px;margin-top:10px}
+.etabs div{flex:1;border-radius:15.36px;padding:14.33px 12.86px;background:#fff;border:1.5px solid #E4E7EC;border-bottom-width:3px}
+.etabs div b{display:block;font:700 21.94px/26.33px Roboto,sans-serif;color:#98A2B3}
+.etabs div span{font:400 12.07px/15.36px Roboto,sans-serif;color:#98A2B3}
+.etabs .cr{background:#E6FAF1;border-color:#299D6B}.etabs .cr b{color:#1D4D38}.etabs .cr span{color:#374151;font-weight:500}
+.etabs .pe{background:#FFF8E8;border-color:#E8B86D}.etabs .pe b{color:#B54708}.etabs .pe span{color:#374151;font-weight:500}
+.erow{border:1px solid #E5E7EB;border-radius:15.36px;padding:14.33px 15px;display:flex;gap:10.71px;align-items:center;margin-top:10px}
+.erow div{flex:1}
+.erow b{display:block;font:500 15.36px/19.75px Roboto,sans-serif;color:#111827}
+.erow span{font:400 13.17px Roboto,sans-serif;color:#6B7280}
+.erow em{font:600 12.07px/15.36px Roboto,sans-serif;font-style:normal;border-radius:999px;padding:4.78px 10.71px}
+.policy{text-align:center;font:400 15.36px Roboto,sans-serif;color:#667085;text-decoration:underline;margin-top:9.55px}
+.rfoot{position:absolute;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -8px 24px rgba(16,24,40,.1);z-index:5}
+.cash{display:flex;gap:8.57px;align-items:center;background:#FFF8E8;padding:11.94px 17.14px;font:400 14.26px/19.75px Roboto,sans-serif;color:#92400E}
+.cash img{width:19.75px}
+.lp{border:1.5px solid #299D6B;border-bottom-width:3px;border-radius:15.36px;padding:15.36px;background:#E6FAF1}
+.lp small{display:block;font:700 13.17px Roboto,sans-serif;letter-spacing:.5px;color:#2A805A}
+.lp b{display:block;font:700 17.55px Roboto,sans-serif;color:#101828;margin-top:2.39px}
+.lp span{font:400 13.17px Roboto,sans-serif;color:#667085}
+/* flipcoins */
+.sk{background:#ECEEF1;border-radius:13px}
+.ec{border:1px solid #299D6B;border-radius:17.55px;background:linear-gradient(90deg,#fff,#E6FAF1);padding:14px;display:flex;gap:10px;width:321px;height:131px;flex:none}
+.ec.v{width:150px;height:auto;flex-direction:column;border-color:#C7D7FE;background:linear-gradient(#EEF4FF,#fff)}
+.ec b{font:600 15px/20px -apple-system,system-ui;color:#1F2933}
+.coin{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #E4E7EC;border-radius:99px;padding:2px 8px;font:600 12px -apple-system,system-ui,sans-serif;color:#1F2933;align-self:flex-start}
+.coin img{width:14px}
+.stt{font:600 21.94px -apple-system,system-ui;color:#1F2933;margin:43.88px 17.14px 19.1px}
+.nbn{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:1px solid #E4E7EC;display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px;font:500 11px Roboto,sans-serif;color:#667085;z-index:6}
+.nbn span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.nbn i{width:24px;height:24px;border-radius:6px;border:1.6px solid #667085}
+.nbn .on{color:#299D6B}.nbn .on i{border-color:#299D6B;background:#A8D7C3}
+.unv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 11px Roboto,sans-serif;color:#98A2B3;border:1.5px dashed #D0D5DD;border-radius:inherit;text-align:center;padding:6px;background:rgba(255,255,255,.6)}
+/* account settings */
+.asr{display:flex;align-items:center;margin:11.94px 37.5px}
+.asr img{width:23.04px;height:23.04px;object-fit:contain}
+.asr span{flex:1;margin-left:21.94px;font:500 15.36px/21.48px -apple-system,system-ui;color:#9E99B1}
+.asr .chev{width:10.71px}
+.amodal{position:absolute;left:15%;right:15%;top:40%;background:#fff;z-index:12;padding:5.97px 0}
+.amodal p{margin:0;padding:11.94px 17.14px 0;font:500 15.36px -apple-system,system-ui;color:#000}
+.amodal .bt{display:flex;justify-content:flex-end;padding:14px 8px 8px;gap:0}
+.amodal .bt span{width:64.29px;text-align:center;font:500 15px -apple-system,system-ui,sans-serif;color:#0000FF;text-transform:uppercase}
+.devc{margin:14.33px 17.14px 0;padding:21.49px 16.07px;background:#fff;border-radius:5.49px;box-shadow:0 0 4px rgba(33,33,33,.1);display:flex;align-items:center}
+.devc img{width:32.14px;height:35.82px;object-fit:contain}
+.devc span{flex:1;margin-left:17.55px;font:400 16.46px/20px -apple-system,system-ui;color:#1B053C}
+.devc em{font-style:normal;background:#760FB2;border-radius:5.49px;padding:7.16px 17.14px;font:500 15.36px/16px -apple-system,system-ui;color:#fff}
+.purple{background:#760FB2;color:#fff;padding:0 12.86px;flex:1;display:flex;flex-direction:column}
+.purple h5{margin:14.33px 0 0;font:500 30.72px/36px -apple-system,system-ui}
+.purple p{margin:21.49px 0 8.57px;font:500 16.46px/21px -apple-system,system-ui}
+.purple li{font:500 14px/19px -apple-system,system-ui;margin:2px 0}
+.wbtn{background:#fff;border-radius:5.49px;padding:11.94px;display:flex;align-items:center;justify-content:center;gap:16px;margin:0 4.29px;font:500 17.55px/21px -apple-system,system-ui;color:#760FB2}
+.wbtn img{width:21.43px}
+/* help */
+.hsl{font:600 16.46px -apple-system,system-ui;color:#313131;margin:29.85px 0 11.94px}
+.hsc{padding:16.46px;background:#fff;box-shadow:0 0 4px rgba(33,33,33,.1);border-radius:5.49px;display:flex;align-items:center;margin-bottom:5.97px}
+.hsc img{width:34.29px;height:38.2px;margin-right:16.07px;object-fit:contain}
+.hsc span{font:500 15.36px/19px -apple-system,system-ui;color:#299d6b}
+.lq{height:47.76px;border:1px solid #299d6b;border-radius:5.49px;display:flex;align-items:center;justify-content:center;font:500 15.36px -apple-system,system-ui;color:#299d6b;background:#fff;margin-top:5.97px}
+.qm{position:absolute;left:10%;right:10%;top:22%;z-index:12;background:#fff;border-radius:5.49px;padding:23.88px 16.07px}
+.qm .x{position:absolute;right:-7px;top:-7px;width:19.75px}
+.qm h6{margin:5.97px 0 0;text-align:center;font:600 15.36px/16px -apple-system,system-ui;color:#313131}
+.qm hr{border:0;height:1px;background:#9999994D;margin:17.91px 0}
+.qf{border:1px solid #b6b6b8;border-radius:5.49px;height:45.37px;display:flex;align-items:center;justify-content:space-between;padding:0 16.07px;margin-bottom:17.91px;font:600 14.26px -apple-system,system-ui;color:#888}
+.qf.ta{height:95.53px;border-radius:8.78px;align-items:flex-start;padding:8px 5.36px;font-size:13.17px;color:#C7C7CD}
+.qf img{width:12.86px}
+.qf .att{width:26.79px;height:29.85px}
+.qb{display:flex;justify-content:space-evenly;align-items:center;margin-top:23.88px}
+.qb span{font:500 15.36px -apple-system,system-ui;color:#760FB2}
+.qb em{font-style:normal;background:#760FB2;border-radius:5.49px;padding:8.36px 30px;font:600 14.26px -apple-system,system-ui;color:#fff}
+/* about */
+.abt{display:flex;justify-content:space-evenly;border-bottom:1px solid #E0E0E0;flex:none}
+.abt span{padding:14.33px 0;font:600 15.36px/18px -apple-system,system-ui;color:#616161}
+.abt span.on{font-weight:700;color:#299d6b;border-bottom:3.58px solid #299d6b}
+.web{flex:1;background:repeating-linear-gradient(#fff 0 22px,#F2F4F7 22px 32px);opacity:.7}
+/* health connect web */
+.tabs2{display:flex;background:#fff;box-shadow:0 4px 6px rgba(0,0,0,.08);border-bottom:1px solid #E5E7EB;flex:none}
+.tabs2 span{flex:1;text-align:center;padding:12px 0;font:500 15px Roboto,sans-serif;color:#667085}
+.tabs2 span.on{color:#299D6B;border-bottom:2px solid #299D6B}
+.wcard{border:1px solid #299D6B;border-radius:12px;padding:16px;margin:12px 16px 0;background:#fff}
+.wcard b{display:flex;justify-content:space-between;font:600 16px Roboto,sans-serif;color:#101828}
+.wcard span{display:block;font:400 14px Roboto,sans-serif;color:#98A2B3;margin-top:4px}
+.wcard small{display:block;font:400 12px Roboto,sans-serif;color:#475467;margin-top:6px}
+.wfield{margin:14px 16px 0}
+.wfield b{display:block;font:500 14px Roboto,sans-serif;color:#344054;margin-bottom:6px}
+.wfield div{border:1px solid #D0D5DD;border-radius:8px;padding:10px 12px;font:400 15px Roboto,sans-serif;color:#98A2B3}
+.wfield small{display:block;font:400 12px Roboto,sans-serif;color:#667085;margin-top:4px}
+.dur{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 16px 0}
+.dur span{display:flex;align-items:center;gap:8px;font:400 15px Roboto,sans-serif;color:#344054}
+.dur i{width:18px;height:18px;border-radius:50%;border:2px solid #D0D5DD}
+.dur i.on{border:5px solid #299D6B}
+
+/* lab: one full-screen phone, no doc chrome */
+html, body { margin: 0; padding: 0; background: #fff; overscroll-behavior-y: none; }
+#src { display: none; }
+#app { max-width: 390px; margin: 0 auto; }
+#app .scr { height: 100vh; min-height: 0; } #app .scr.tall { height: auto; min-height: 100vh; }
+#app .sbr { height: 54px; visibility: hidden; }
+#app .scr { cursor: pointer; }
+</style>
+<script src="slide.js"></script><script src="toast.js"></script>
+</head>
+<body>
+<div id="src"><div id="p-about"></div><div id="p-ap"></div><div id="p-apb"></div><div id="p-apd"></div><div id="p-ape"></div><div id="p-as"></div><div id="p-as2"></div><div id="p-bm"></div><div id="p-bm2"></div><div id="p-drawer"></div><div id="p-fc"></div><div id="p-hc"></div><div id="p-help"></div><div id="p-oh"></div><div id="p-ohd"></div><div id="p-onco"></div><div id="p-ref"></div><div id="p-ref2"></div></div>
+<div id="app"></div>
+<script>
+
+const I="../v7/img/sidebar-ref/";
+const sb='<div class="sbr"><span>9:41</span><i>●●● ▮</i></div>';
+const backSvg='<svg class="back" viewBox="0 0 24 24" fill="none"><path d="M15 19l-7-7 7-7" stroke="#1F2933" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const phone=(inner,cap,sub,o={})=>`<div class="pcol"><div class="phone"><div class="scr${o.tall?" tall":""}">${sb}${inner}</div></div><div class="cap"><strong>${cap}</strong>${sub||""}</div></div>`;
+const oh=(t,r)=>`<div class="oh"><img src="${I}arrowLeft.svg" alt=""><b>${t}</b>${r?`<span class="r">${r}</span>`:""}</div>`;
+const ah=t=>`<div class="ah">${backSvg}<b>${t}</b></div>`;
+const ch=(t,r)=>`<div class="ch">${backSvg}<b>${t}</b>${r||""}</div>`;
+const put=(id,arr)=>document.getElementById(id).innerHTML=arr.join("");
+const loader=(n=2)=>`<div class="loader"><div class="lot"></div><p>${["Loading... Did you know laughter is the best medicine? Loading your dose now!","Loading... Like waiting for chai to reach the perfect level of 'kadak'."][n%2]}</p></div>`;
+
+/* ---------- drawer ---------- */
+const row=(ic,t,o={})=>`<div class="dr${o.nm?" nm":""}"><img src="${I}${ic}" alt=""><span>${t}</span></div>`;
+const card=(h,rows)=>`<div class="dc"><div class="dh">${h}</div>${rows}</div>`;
+const drawer=(o={})=>{const ref=o.ref!==false,fc=!!o.fc;return `<div class="body"><div class="dshell"><div class="dpanel">
+${card("My Health Diary",row("drawerBookmarks.svg","Bookmarks")+row("drawerOrderHistory.svg","Order History"))}
+${card(" Bookings",row("drawerConsultations.svg","Appointments"))}
+${card("Remote Care",row("heart.svg","Health Connect",{nm:1}))}
+${card("Rewards",(ref?`<div class="dr ref"><img src="${I}drawerReferEarn.svg" alt=""><span>Refer &amp; Earn</span><b class="new">NEW</b></div>`:"")+(fc?`<div class="dr fc"><img src="${I}drawerFlipcoins.svg" alt=""><span>Flipcoins</span></div>`:""))}
+${card("More",row("drawerAccountSettings.svg","Account Settings",{nm:1})+row("drawerHelpSupport.svg","Help &amp; Support",{nm:1})+row("drawerAboutUs.svg","About Us",{nm:1})+row("drawerRateApp.svg","Rate App",{nm:1}))}
+${o.bottom?`<div class="ver">Version 5.4.3</div><div class="disc"><hr><div class="dh2"><img src="${I}disclaimer.svg" alt="">Disclaimer</div><p>GoodFlip does not provide medical advice or treatment. It supports healthier lifestyle habits, device-based tracking, and helps you connect with healthcare professionals when needed.</p></div>`:""}
+</div><div class="dshade"></div></div></div>`};
+const scrolled=s=>s.replace('<div class="dpanel">','<div class="dpanel" style="margin-top:-330px">');
+put("p-drawer",[
+ phone(drawer({fc:1}),"Both rewards on","What the screenshot shows. Refer &amp; Earn is a green pill bleeding to the card's left edge; Flipcoins has no divider. Remote Care and More rows sit closer to their icons (no icon margin)."),
+ phone(drawer({}),"Flipcoins off (the default)","Flipcoins stays hidden until GrowthBook loads and turns it on."),
+ phone(drawer({ref:false}),"Both off","The Rewards card still renders with only its title."),
+ phone(scrolled(drawer({fc:1,bottom:1})),"Scrolled to the end","Version text in the system font, then the disclaimer, left aligned under a centred title. Version number here is a placeholder."),
+]);
+put("p-onco",[
+ phone(`<div class="body"><div class="dshell"><div class="dpanel od" style="padding:0">
+ <h4>More Options</h4>
+ ${[["osd_content_vault.svg","Educational Content"],["osd_orders.svg","Orders"],["osd_your_wallet.svg","Your Wallet"]].map(([i,t])=>`<div class="odr"><i><img src="${I}${i}" alt=""></i><span>${t}</span><img src="${I}rightArrow.svg" alt=""></div>`).join("")}
+ <div class="ver" style="margin-top:12px">Version 5.4.3</div></div><div class="dshade"></div></div></div>`,"ONCO drawer","Orders opens the same Order History as GoodFlip. An Appointments row is commented out."),
+]);
+
+/* ---------- bookmarks ---------- */
+const bmi=(t,d,th="")=>`<div class="bmi"><div class="th ${th}">${th?"":"thumb"}</div><div class="tx"><b>${t}</b><span>${d}</span></div><img src="${I}chevronRightGrey.svg" alt=""></div>`;
+const bmc=(h,items)=>`<div class="bmc"><div class="t"><b>${h}</b><a>View All</a></div>${items.join('<div class="bmsep"></div>')}</div>`;
+put("p-bm",[
+ phone(ah("Bookmarks")+`<div class="body">${loader(0)}</div>`,"Loading, on every visit","Full screen white overlay with the Lottie and one of 11 rotating jokes. The list is unmounted underneath. No skeleton."),
+ phone(ah("Bookmarks")+`<div class="body"><div class="bmlist">${bmc("Videos",[bmi("5 everyday swaps for a healthier liver","12 Mar, 2026"),bmi("Why walking after meals matters","05 Mar, 2026")])}${bmc("Articles",[bmi("Understanding your HbA1c report: what the numbers really mean","28 Feb, 2026")])}${bmc("Photos",[bmi("High protein Indian breakfast plate","10 Feb, 2026","blank")])}</div></div>`,"With bookmarks","Date is the content's last update, not when it was bookmarked. Photo and Ask An Expert thumbnails are blank: the API sends no thumbnail for them. Titles wrap freely."),
+ phone(ah("Bookmarks")+`<div class="body"><div class="bmlist" style="display:flex;align-items:center;justify-content:center"><span style="font:600 15.36px -apple-system,system-ui;color:#760FB2">Bookmark list data not available</span></div></div>`,"No bookmarks","Also what shows on an error or offline: there is no separate error state. No illustration, no button."),
+]);
+put("p-bm2",[
+ phone(ah("BlogArticle").replace("21.43px","8.57px")+`<div class="body"><div class="bmlist" style="background:#F9F9FF;margin-top:11.94px;padding-top:17.91px">${["Understanding your HbA1c report","Fatty liver: the first 30 days","How sleep changes your sugar","Reading food labels in 2 minutes"].map((t,i)=>`<div style="margin:0 23.57px;padding:11.94px 0;border-bottom:1px solid #E0E0E0">${bmi(t,`0${i+2} Feb, 2026`)}</div>`).join("")}<div style="padding:11px"><div class="spin" style="color:#760FB2;width:18px;height:18px"></div></div></div></div>`,"View All","Header shows the raw type key, e.g. \"BlogArticle\", \"ExerciseVideo\". Loads 10 more at the end (small purple spinner). Empty or failed: blank under the header."),
+ phone(oh("Back")+`<div class="body"><div class="ldm">Article image, full width, 253:390</div><div class="ldt"><span class="chip">Liver</span><span class="chip">Diet</span><h5>Fatty liver: the first 30 days</h5></div><div class="ldb">Article body as HTML. Video items show a player instead of the image; Photos show a swipeable gallery with dots; Exercise Videos and Ask An Expert show no media at all.</div></div>`,"Content detail","No bookmark or like button, so the item cannot be removed from here either."),
+ phone(oh("Back")+`<div class="body"></div>`,"Content detail, loading or failed","Blank white under the header in both cases."),
+]);
+
+/* ---------- order history ---------- */
+const meta=(d,extra="")=>`<div class="me"><span><img src="${I}appointment_calendar_icon.webp" alt="">${d}</span>${extra}</div>`;
+const hcard=(o)=>`<div class="hc"><div class="gr" style="background:linear-gradient(${o.g||"#E6FAF1"},#fff)"></div><div class="fl" style="background:${o.f||"#E6FAF1"}"></div><div class="in">${o.icon?`<img class="ic" src="${I}${o.icon}" alt="">`:""}<div class="bd"><div class="k" style="color:${o.a||"#299D6B"}">${o.k}${o.rel?` <i>· ${o.rel}</i>`:""}</div><div class="ti">${o.t}</div>${o.s?`<div class="su">${o.s}</div>`:""}${o.m||""}${o.p||""}</div>${o.arrow===false?"":'<div class="ar"></div>'}</div>${o.foot||""}</div>`;
+const pill=(v,t,ic)=>`<span class="pill p-${v}">${ic||""}${t}</span>`;
+put("p-oh",[
+ phone(oh("Order History").replace("#1D1B20","#101828")+`<div class="body ohl"><div class="mon">November 2026</div>
+ ${hcard({icon:"order_lab.webp",k:"Lab Purchase",t:"Liver Function Test, Lipid P…",s:"#RC1188204",m:meta("19 Nov 2026"),p:pill("info","PHLEBOTOMIST ASSIGNED")})}
+ ${hcard({icon:"order_medicine.webp",k:"Fulfilment Delivery",t:"Bilypsa 4mg",s:"#SR55102",m:meta("12 Nov 2026"),p:pill("info","IN TRANSIT")})}
+ <div class="mon">October 2026</div>
+ ${hcard({icon:"order_default.webp",k:"Program",t:"Fatty Liver Care, 6 months",s:"#INV-2026-0912",m:meta("02 Oct 2026"),p:pill("info","ACTIVE")})}
+ </div>`,"Timeline","Titles cut at 30 characters. Only the date shows in the meta row (amount and payment text are dropped, see Gaps). All cards green."),
+ phone(oh("Order History").replace("#1D1B20","#101828")+`<div class="body ohl"><div class="mon">September 2026</div>
+ ${hcard({icon:"order_default.webp",k:"Store Order",t:"GoodFlip Smart Scale",s:"+ 1 more · #1001",m:meta("21 Sep 2026"),p:pill("success","DELIVERED")})}
+ ${hcard({icon:"order_medicine.webp",k:"Program Delivery",t:"Saroglitazar 4mg",s:"Dose 3",m:meta("14 Sep 2026"),p:pill("info","WITH PHARMACY")})}
+ ${hcard({icon:"order_lab.webp",k:"Lab Purchase",t:"HbA1c",s:"#RC1170033",m:meta("03 Sep 2026"),p:pill("error","CANCELLED")})}
+ <div style="text-align:center;padding:16px 0"><div class="mut c">Something went wrong!</div><div style="font:500 15.36px/22px Roboto;color:#299D6B;margin-top:9px">Retry</div></div></div>`,"Next page failed","Footer error with Retry. While loading more, a small grey spinner sits here instead."),
+ phone(oh("Order History").replace("#1D1B20","#101828")+`<div class="body ohl"><div style="padding:26px 0"><div class="spin" style="color:#919191"></div></div></div>`,"First load","Small grey spinner near the top, not centred. No skeleton."),
+ phone(oh("Order History").replace("#1D1B20","#101828")+`<div class="body ohl" style="justify-content:center;align-items:center;padding:57px 25.71px"><div style="font:700 17.55px/24.14px Roboto;color:#101828">No orders yet</div><div class="mut c" style="margin-top:7px">Your purchases and deliveries will appear here.</div></div>`,"No orders","No image (the backend sends none) and no button."),
+ phone(oh("Order History").replace("#1D1B20","#101828")+`<div class="body ohl" style="justify-content:center;align-items:center;padding:57px 25.71px"><div class="mut c">Something went wrong!</div></div><div class="drop"><b>Error</b><span>Something went wrong!</span></div>`,"First load failed, and refresh failed","Text only, no retry; pull to refresh is the only way out. A failed refresh with rows on screen shows the red drop down instead and keeps the rows."),
+]);
+const dcard=(t,body)=>`<div class="dcard"><div class="tt">${t}</div>${body}</div>`;
+const rw=(a,b)=>`<div class="rw">${a}<b>${b}</b></div>`;
+put("p-ohd",[
+ phone(oh("Back")+`<div class="body ohl" style="padding-top:19px">${hcard({icon:"order_lab.webp",k:"Lab Purchase",t:"Liver Function Test, Lipid Profile",s:"#RC1188204",m:meta("19 Nov 2026"),p:pill("info","LAB REPORT GENERATED".replace("LAB REPORT GENERATED","SAMPLE COLLECTED")),arrow:false})}
+ <div class="dcard"><div style="display:flex;align-items:center"><span class="tt" style="flex:1;font-size:15.36px">Payment status</span>${pill("success","✓ Paid")}</div></div>
+ ${dcard("Tests included",rw("Liver Function Test","×1")+rw("Lipid Profile","×1"))}
+ ${dcard("Payment summary",rw("Test fee","₹1,499")+rw("Amount paid","₹1,499"))}
+ ${dcard("Invoice",'<div class="note">Your tax invoice is ready to download.</div><div class="fbtn o">Download invoice</div>')}</div>`,"Lab order","Header says \"Back\", not the order name. The progress timeline the backend sends is dropped."),
+ phone(oh("Back")+`<div class="body ohl" style="padding-top:19px">${hcard({icon:"order_default.webp",k:"Program",t:"Fatty Liver Care, 6 months",s:"#INV-2026-0912",m:meta("02 Oct 2026"),p:pill("info","ACTIVE"),arrow:false})}
+ <div class="dcard"><div style="display:flex;align-items:center"><span class="tt" style="flex:1;font-size:15.36px">Payment status</span>${pill("success","✓ Paid")}</div><div class="fbtn c">View program</div></div>
+ ${dcard("Program details",rw("Coach consultations","×Unlimited")+rw("Doctor consultations","×2"))}
+ ${dcard("Payment summary",rw("Program fee","₹14,999")+rw("Discount","−₹3,000")+rw("Amount paid","₹11,999")+'<div class="note">This invoice does not include the cost of medicines. A separate medicine invoice will be shared with you directly by our pharmacy partner on WhatsApp.</div>')}</div>`,"Program","\"View program\" only while active. The program's deliveries are not listed here (linked rows bug)."),
+ phone(oh("Back")+`<div class="body ohl" style="padding-top:19px">${hcard({icon:"order_medicine.webp",k:"Fulfilment Delivery",t:"Bilypsa 4mg",s:"#SR55102",m:meta("12 Nov 2026"),p:pill("info","IN TRANSIT"),arrow:false,foot:`<div style="margin:0 12.86px 12.86px;background:#EAF6F0;border-radius:12.43px;padding:13px 12.86px;font:700 14.26px/17.55px Roboto;color:#149A5B;display:flex;justify-content:space-between">Part of Fatty Liver Care <span>›</span></div>`})}
+ <div class="dcard" style="gap:14px"><div style="display:flex;align-items:center"><span class="tt" style="flex:1">Delivery · ShipRocket</span>${pill("info","IN TRANSIT")}</div><div style="border-top:1px solid #F0F0F0;padding-top:14px">${rw("Courier","Delhivery")}<div class="fbtn o">Track shipment</div></div><div style="border-top:1px solid #F0F0F0;padding-top:12px"><div class="tt">Items (1)</div>${rw("Bilypsa 4mg","×1")}</div></div></div>`,"Delivery","Track shipment opens the courier page in a web view. AWB number is sent but not shown."),
+ phone(oh("Back")+`<div class="body ohl"><div style="padding-top:28px"><div class="spin" style="color:#919191"></div></div></div>`,"Detail loading","Then on failure: \"Something went wrong!\" centred (also for a missing order). With no order id: \"Order not found\"."),
+]);
+
+/* ---------- appointments ---------- */
+const aphead=`<div style="border-bottom:1px solid #E7ECE9;flex:none">${oh("Appointments").replace('class="oh"','class="oh" style="border:0"')}</div>`;
+const filt=(up=3,past=12,sel)=>`<div style="padding:14.33px 19.29px 0;background:#fff;flex:none"><div class="seg"><span class="${sel!=="past"?"on":""}">Upcoming <i>${up}</i></span><span class="${sel==="past"?"on":""}">Past <i>${past}</i></span></div><div class="fchips">${[["Doctor","#929FFF"],["Health Coach","#1E9E5A"],["Diagnostic","#fac25c"]].map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("")}</div></div>`;
+const amode=(t,ic)=>`<span class="m">${ic?`<img src="${I}${ic}" alt="">`:'<i style="width:15px;height:15px;border:1px dashed #C5D0C9;border-radius:3px;display:inline-block"></i>'}${t}</span>`;
+const acard=(o)=>hcard({icon:o.icon,k:o.k,a:o.a,rel:o.rel,t:o.t,s:o.s,f:o.f,g:"#fff",m:`<div class="me" style="flex-direction:column;gap:4.78px"><div style="display:flex;gap:15px"><span><img src="${I}appointment_calendar_icon.webp" alt="">${o.d}</span><span><img src="${I}appointment_clock_icon.webp" alt="">${o.tm}</span></div><div>${o.mode}</div></div>`,p:`<span class="pill cp" style="background:${o.pb};color:${o.pc}">${o.dot?'<i class="dt"></i>':""}${o.pl}</span>`,foot:o.foot,arrow:o.arrow});
+const coachC=(x={})=>acard(Object.assign({icon:"appointment_default_coach.webp",k:"Health Coach",a:"#1E9E5A",rel:"Tomorrow",t:"Priya Sharma",s:"Health Coach · Diet Coach",f:"#e6f5ee",d:"Tue, 9 Dec",tm:"10:00 AM",mode:amode("Video consult"),pb:"#E8F6EE",pc:"#1E9E5A",pl:"Scheduled"},x));
+const diagC=(x={})=>acard(Object.assign({icon:"appointment_default_diagnostic.webp",k:"Diagnostic",a:"#fac25c",rel:"In 3 days",t:"Metabolic Assessment",s:"Redcliffe Labs · 42 tests",f:"#fff8ea",d:"Thu, 11 Dec",tm:"7:00 AM – 9:00 AM",mode:amode("Home collection","appointment_mode_home_collection_icon.webp"),pb:"#E8F6EE",pc:"#1E9E5A",pl:"Phlebotomist assigned"},x));
+const docC=(x={})=>acard(Object.assign({icon:"appointment_default_doctor.webp",k:"Doctor",a:"#929FFF",rel:"In 6 days",t:"Dr. Anil Mehta",s:"Hepatologist · 14 yrs",f:"#f1f2ff",d:"Sun, 14 Dec",tm:"6:30 PM",mode:amode("Video consult"),pb:"#E8F6EE",pc:"#1E9E5A",pl:"Confirmed"},x));
+const fa=(t,c,bg,ic)=>`<div class="fa"><i style="background:${bg}"><img src="${I}${ic}" alt=""></i><b style="color:${c}">${t}</b><span class="ed"><img src="${I}eye.svg" alt=""><img src="${I}download.svg" alt=""></span></div>`;
+const bookFoot=`<div class="afoot"><div class="btn3 o">Book a new appointment &nbsp;<img src="${I}arrowRight.svg" style="width:18px" alt=""></div></div>`;
+put("p-ap",[
+ phone(aphead+`<div class="body">${filt()}<div class="alist">${coachC()}${diagC()}${docC()}</div>${bookFoot}</div>`,"Upcoming","Card colour wash is white (backend colour unused). Relative day: Today, Tomorrow or In N days. Footer button hidden when the list is empty."),
+ phone(aphead+`<div class="body">${filt(3,12,"past")}<div class="alist">${coachC({rel:null,d:"Mon, 1 Dec",pb:"#F2F4F7",pc:"#475467",pl:"Complete",foot:`<div class="rate"><span class="stars">★★★★★</span><span class="ratel">Rate now</span></div>`})}${diagC({rel:null,d:"Sat, 22 Nov",tm:"7:00 AM – 9:00 AM",pb:"#F2F4F7",pc:"#475467",pl:"Report ready",foot:fa("View report","#0F7A6E","#E6F4F2","appointment_report_icon.webp")})}${docC({rel:null,d:"Fri, 14 Nov",pb:"#FFFAEB",pc:"#B54708",pl:"Missed"})}</div>${bookFoot}</div>`,"Past","Completed coach rows get stars and \"Rate now\"; rated rows show filled, disabled stars. Diagnostic and doctor rows get View report or Prescription with view and download."),
+ phone(aphead+`<div class="body">${filt()}<div class="alist" style="display:flex;justify-content:center;padding-top:64px"><div class="spin lg" style="color:#149A5B"></div></div>${bookFoot}</div>`,"Loading","Every visit and every tab switch (rows clear first). Footer button stays visible while loading."),
+ phone(aphead+`<div class="body">${filt()}<div class="alist">${coachC()}${diagC()}</div>${bookFoot}<div class="ink">Failed to fetch appointment list</div></div>`,"Error","Dark toast for 2.4 seconds; rows stay. Offline reads \"Something went wrong!\"."),
+ phone(aphead+`<div class="body">${filt().replace('<span><i style="background:#929FFF"></i>Doctor</span>','<span style="border-color:#929FFF;background:#929FFF14;color:#929FFF"><i style="background:#929FFF"></i>Doctor</span>')}<div class="alist"></div>${bookFoot}</div>`,"A chip hides every row","Blank, with no message."),
+]);
+const empty=(t,d,btn,sub)=>aphead+`<div class="body">${filt(0,12)}<div class="alist" style="text-align:center;padding:64px 21.43px 0">${t?`<div style="font:700 16.46px -apple-system,system-ui;color:#33403A">${t}</div>`:""}${d?`<div style="font:400 14.26px -apple-system,system-ui;color:#8A918C;margin-top:6px">${d}</div>`:""}${btn?`<div style="margin-top:23.88px">${btn}</div>`:""}${sub?`<div class="discl">${sub}</div>`:""}</div></div>`;
+put("p-ape",[
+ phone(empty("No upcoming appointments","Book a consultation to see it here.",'<div class="btn3">Book a new appointment</div>'),"Active plan",""),
+ phone(empty("No upcoming appointments","Book a consultation to see it here.",'<div class="btn3 off">Book a new appointment</div>',"Your program has expired. Renew it to book appointments."),"Expired plan",""),
+ phone(empty("","",'<div class="btn3">Resume Program</div>',"Your program is paused. Resume it to book appointments."),"Paused plan","No title or description, only the button. Goes to Program Settings."),
+ phone(empty("No upcoming appointments","Book a consultation to see it here.",""),"No plan, or any other status","No button."),
+ phone(aphead+`<div class="body">${filt(0,0,"past")}<div class="alist" style="text-align:center;padding:64px 21.43px 0"><div style="font:700 16.46px -apple-system,system-ui;color:#33403A">No previous doctor consultation record found.</div><div style="margin-top:23.88px"><div class="btn3">Book a new appointment</div></div></div></div>`,"Past, empty","App replaces the backend's \"No past appointments\" with doctor-only copy."),
+]);
+const tl=(steps)=>`<div class="sec"><h6>Status</h6>${steps.map((s,i)=>`<div class="tl"><div class="rail"><span class="dot ${s[1]}">${s[1]==="d"?"✓":""}</span>${i<steps.length-1?`<span class="ln ${s[1]==="d"?"d":""}"></span>`:""}</div><div class="tx ${s[1]?"a":""}">${s[0]}${s[2]?`<small>${s[2]}</small>`:""}${s[1]==="cu"?"<em>In progress</em>":""}</div></div>`).join("")}</div>`;
+const cta=(b,d)=>`<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px">${b}${d?`<div class="discl" style="margin:0">${d}</div>`:""}</div>`;
+const CANCEL_NOTE="Cancellations are only allowed more than 4 hours before the scheduled appointment time.";
+put("p-apd",[
+ phone(oh("Health Coach")+`<div class="body alist" style="border:0;padding-top:16.72px">${coachC({arrow:false,rel:"Today",d:"Mon, 8 Dec",tm:"10:00 AM"})}${tl([["Confirmed","d","8 Dec 2026, 9:02 AM"],["Consultation completed",""]])}${cta('<div class="btn3">Join consultation</div>')}${cta('<div class="btn3 red">Cancel appointment</div>',CANCEL_NOTE)}</div>`,"Coach, within an hour","Join shows only from 60 minutes before, if a link exists; it is absent otherwise, never greyed. It opens the call in a web view."),
+ phone(oh("Health Coach")+`<div class="body alist" style="border:0;padding-top:16.72px">${coachC({arrow:false,rel:"Today",d:"Mon, 8 Dec",tm:"10:00 AM"})}${tl([["Confirmed","d","8 Dec 2026, 9:02 AM"],["Consultation completed",""]])}${cta('<div class="btn3 red" style="background:#FECDCA;box-shadow:0 6px 0 #FEE4E2">Cancel appointment</div>',CANCEL_NOTE)}<div class="dim"></div><div class="sheet cfs"><div class="ind"></div><h6>Cancel appointment</h6><hr><p>Are you sure want to cancel appointment?</p><div class="bt"><div><div class="btn3 o">No</div></div><div><div class="btn3 red">Yes</div></div></div></div></div>`,"Cancel confirm","Behind it: cancel greyed inside 4 hours. Success toast \"Appointment cancelled successfully\". Doctor and diagnostic cancel skip this sheet and open the Visit SDK."),
+ phone(oh("Diagnostic Test")+`<div class="body alist" style="border:0;padding-top:16.72px">${diagC({arrow:false})}<div class="sec" style="box-shadow:none;padding:16.72px 15px;display:flex;gap:12.86px;align-items:center"><span style="width:47.14px;height:47.14px;border-radius:50%;background:#fac25c18;display:flex;align-items:center;justify-content:center"><img src="${I}Doctor.svg" style="width:23.57px" alt=""></span><div style="flex:1"><b style="font:700 15.91px -apple-system,system-ui,sans-serif;color:#1C211E">Ramesh Kumar</b><div style="font:400 13.17px -apple-system,system-ui,sans-serif;color:#8A918C">Phlebotomist · Redcliffe Labs</div></div><span style="width:34.29px;height:34.29px;border-radius:50%;background:#299D6B;display:flex;align-items:center;justify-content:center"><img src="${I}call-white.svg" style="width:19.29px" alt=""></span></div>${tl([["Booked","d"],["Confirmed","d"],["Sample collected","cu"],["Report in progress",""],["Report ready",""]])}</div>`,"Diagnostic, booked","Phlebotomist card only when one is assigned; the subtitle is always \"Phlebotomist · Redcliffe Labs\". Metabolic Assessment plans also get \"Prepare for the visit\" and a \"Fasting required\" chip."),
+ phone(oh("Health Coach")+`<div class="body alist" style="border:0;padding-top:16.72px">${coachC({arrow:false,rel:null,d:"Mon, 1 Dec",pb:"#F2F4F7",pc:"#475467",pl:"Complete"})}${tl([["Confirmed","d","1 Dec 2026, 9:02 AM"],["Consultation completed","d","1 Dec 2026, 10:31 AM"]])}<div class="sec"><h6>Your rating</h6><span class="stars" style="font-size:20.84px">★★★★★</span><div style="font:400 14.26px/20.84px -apple-system,system-ui,sans-serif;color:#8A918C;margin-top:12px">How was your consultation with Priya Sharma?</div><div class="ratel" style="margin-top:4px">Rate now</div></div></div>`,"Completed, unrated","Consultation notes never appear (field mismatch). Once rated, the review shows in quotes and cannot be edited."),
+ phone(oh("Appointments")+`<div class="body" style="background:#F7F9F8;align-items:center;justify-content:center"><div class="spin lg" style="color:#149A5B"></div></div>`,"Detail loading","Failed or not found: \"Appointment not found\" centred, pull to refresh works."),
+]);
+put("p-apb",[
+ phone(aphead+`<div class="body">${filt()}<div class="alist">${coachC()}</div><div class="dim" style="background:rgba(0,0,0,.6)"></div><div class="sheet" style="border-radius:16.57px 16.57px 0 0;padding:0 17.14px 20px"><div class="shd" style="padding:16px 0 6px"><b>What would you like to book</b><img src="${I}closeCircleWhite.svg" alt=""></div>${[["appointment_bottom_sheet_coach.webp","Coach Consultation","Book a session with your coach"],["appointment_bottom_sheet_diagnostic.webp","Diagnostic","You are eligible for 1 diagnostic package(s)"],["appointment_bottom_sheet_doctor.webp","Doctor Consultation","You are eligible for 2 consultation(s)"]].map(([i,t,s])=>`<div class="bsopt"><img class="i" src="${I}${i}" alt=""><div><b>${t}</b><span>${s}</span></div><img class="ch" src="${I}chevron-right.webp" alt=""></div>`).join("")}</div></div>`,"Book sheet, active plan","Diagnostic and Doctor appear only when the plan includes them. Coach first asks which coach, in a second sheet."),
+ phone(aphead+`<div class="body">${filt(0,3)}<div class="alist"></div><div class="dim"></div><div class="sheet cfs"><div class="ind"></div><h6>Book appointment</h6><hr><p>Please subscribe to a care program to book a new appointment.</p><div class="bt"><div><div class="btn3 o">Cancel</div></div><div><div class="btn3">Buy a plan</div></div></div></div></div>`,"Free user",""),
+ phone(oh("Diet Coach","Refresh")+`<div class="body" style="background:#F7F9F8;padding:14.33px 17.14px 0"><div style="display:flex;gap:10.71px;align-items:center;padding:11.94px 10.71px;border-radius:14.5px;background:#F1F8F4"><span style="width:30.72px;height:30.72px;border-radius:50%;background:#299D6B;color:#fff;font:700 12px -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center">PS</span><span style="font:400 12.07px/16.46px -apple-system,system-ui,sans-serif;color:#33403A">Showing <b style="color:#299D6B">Priya Sharma</b>'s availability — your Diet Coach for this program.</span></div><div style="display:flex;justify-content:space-between;margin:21.49px 0 11.94px;font:600 14.26px -apple-system,system-ui,sans-serif;color:#1C211E">December 2026 · Today 8<span style="color:#299D6B">Pick a date</span></div><div class="dates">${["Mon 8","Tue 9","Wed 10","Thu 11","Fri 12"].map((d,i)=>`<span class="${i===1?"on":""}">${d.split(" ")[0]}<b>${d.split(" ")[1]}</b><i></i></span>`).join("")}</div><div class="plab">MORNING</div><div class="slots">${["9:00 AM","9:30 AM","10:00 AM","10:30 AM","11:00 AM","11:30 AM"].map((t,i)=>`<span class="${i===2?"on":""}">${t}</span>`).join("")}</div><div class="plab">EVENING</div><div class="slots">${["5:00 PM","5:30 PM","6:00 PM"].map(t=>`<span>${t}</span>`).join("")}</div><div style="border-top:1px solid #E7ECE9;margin-top:28px;padding-top:16px;text-align:center"><b style="font:700 16.46px -apple-system,system-ui,sans-serif;color:#1C211E">None of these times work for you?</b><div style="font:400 13.17px -apple-system,system-ui,sans-serif;color:#8A918C;margin:4px 0 12px">Tell us when you're free &amp; we'll open a slot</div><span style="display:inline-block;border:1.5px solid #299D6B;border-radius:999px;padding:8px 18px;font:600 14.26px -apple-system,system-ui,sans-serif;color:#299D6B">Suggest a slot</span></div></div>`,"Coach slots","Date dots are always grey, not tied to availability. No slots: \"Looks like there are no slots available, please check for a different date.\" and Suggest a slot disappears. First load can jump to the nearest date with a green toast."),
+ phone(oh("Diet Coach","Refresh")+`<div class="body" style="background:#F7F9F8"><div class="dim"></div><div class="sheet" style="padding:0 17.14px 24px"><div class="shd" style="padding:16px 0 12px"><b>Confirm your appointment</b><img src="${I}closeCircleWhite.svg" alt=""></div><div style="border:1px solid #E7ECE9;border-radius:12.43px">${[["When","Tue, 9 Dec · 10:00 AM"],["Consultation","Diet Coach · 30 min"],["Language","Hindi"]].map(([a,b],i)=>`<div style="display:flex;justify-content:space-between;padding:14.33px 15px;${i?"border-top:1px solid #E7ECE9":""}"><span style="font:400 14.26px -apple-system,system-ui,sans-serif;color:#8A918C">${a}</span><b style="font:700 14.26px -apple-system,system-ui,sans-serif;color:#1C211E">${b}</b></div>`).join("")}</div><div style="margin-top:16px;display:flex;flex-direction:column;gap:10px"><div class="btn3">Confirm booking</div><div class="btn3 o">Pick another time</div></div></div></div>`,"Confirm slot","Success: green \"Appointment booked\" and back to the list. Any failure: \"Something went wrong!\", even when the slot was just taken."),
+]);
+
+/* ---------- health connect ---------- */
+const hch=oh("Health Connect").replace("#1D1B20","#1D1B20");
+put("p-hc",[
+ phone(hch+`<div class="body" style="background:#F9FAFB"><div class="tabs2"><span class="on">My Patients</span><span>My Care Takers</span></div><div class="wcard"><b>Ravi Patel <span style="color:#299D6B">›</span></b><span>Tap to view details</span><small>Valid till: 14 Dec 2026</small></div><div class="wcard"><b>Sunita Patel <span style="color:#299D6B">›</span></b><span>Tap to view details</span><small>Valid till: 9 Dec 2026</small></div></div>`,"My Patients","People who shared their data with you. Tapping one opens their vitals in another web view titled with their name."),
+ phone(hch+`<div class="body" style="background:#F9FAFB"><div class="tabs2"><span class="on">My Patients</span><span>My Care Takers</span></div><div class="c" style="margin-top:40px;font:400 15px Roboto;color:#475467">There is no patient mapped to you</div></div>`,"My Patients, empty",""),
+ phone(hch+`<div class="body" style="background:#F9FAFB"><div class="tabs2"><span>My Patients</span><span class="on">My Care Takers</span></div><div class="c" style="margin-top:40px;font:400 15px Roboto;color:#475467">No Caregiver found</div><div style="position:absolute;right:16px;bottom:30px" class="btn3">&nbsp; Add Caregiver &nbsp;</div></div>`,"My Care Takers, empty","With caregivers: name and \"Valid till\" cards, same button."),
+ phone(hch+`<div class="body" style="background:#F9FAFB"><div class="tabs2"><span>My Patients</span><span class="on">My Care Takers</span></div><div class="dim"></div><div class="sheet" style="padding-bottom:24px"><div class="shd"><b style="font:700 22px Roboto">Share Health Data</b><img src="${I}closeCircleWhite.svg" alt=""></div><div style="padding:0 17px;font:400 14px Roboto;color:#475467">Allow your caregiver to monitor your health vitals.</div><div class="wfield"><b>Caregiver's Name</b><div>What do you call them?</div></div><div class="wfield"><b>Caregiver's Phone Number</b><div style="color:#101828;border-color:#F04438">98765 4321</div><small style="color:#F04438">Phone number must be exactly 10 digits</small></div><div style="margin:14px 16px 0;font:500 14px Roboto;color:#344054">Select duration:</div><div class="dur"><span><i></i>1 day</span><span><i></i>2 days</span><span><i class="on"></i>7 days</span><span><i></i>14 days</span></div><div style="margin:18px 16px 0" class="btn3 off">Share on WhatsApp</div></div></div>`,"Add Caregiver","7 days is preselected. Button waits for a valid number. Sharing opens WhatsApp with an invite, then saves the caregiver. No success message."),
+ phone(hch+`<div class="body" style="align-items:center;justify-content:center;padding:20px"><div class="c" style="font:400 14px -apple-system,system-ui,sans-serif;color:#1F2933">Something went wrong. Please try again later.</div></div>`,"Page failed to load","Any HTTP error, even a single missing file, replaces the page. No retry. Web page own errors read \"Error loading data: …\" in red."),
+]);
+
+/* ---------- referral ---------- */
+const refHead=(share)=>ch("Refer &amp; Earn",share?`<img class="rt" src="${I}share-icon-green.svg" alt="">`:"");
+const idc=(code,badge)=>`<div class="idc ${badge?"lk":""}"><div><small>Your referral ID</small><b>${code}</b></div>${badge||`<span class="copy"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#299D6B" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></span>`}</div>`;
+const earn=(sel)=>`<div class="earn"><h6>Earnings</h6><div class="etabs"><div class="${sel==="c"?"cr":""}"><b>1,250</b><span>Flipcoins Earned</span></div><div class="${sel==="p"?"pe":""}"><b>2</b><span>Yet to Purchase</span></div></div>${sel==="p"?`<div style="font:400 13.17px Roboto;color:#667085;margin-top:8px">Signed up with your code, but no program purchased yet.</div><div class="erow"><div><b>Rahul</b><span>Up to 2,000 Flipcoins · 2 Dec 2026</span></div><em style="background:#FFF8E8;color:#B54708">Invited</em></div>`:`<div class="erow"><div><b>Rahul joined a program</b><span>1,250 Flipcoins · 6 months · 18 Nov 2026</span></div><em style="background:#E6FAF1;color:#039855">Credited</em></div>`}</div>`;
+put("p-ref",[
+ phone(refHead()+`<div class="body" style="overflow:hidden"><img class="hero" src="${I}referral-hero.webp" alt=""><div class="rbody"><div class="intro"><b>Invite your loved ones</b><span>Because your loved ones deserve care that follows up</span></div>${idc("SONU-857705")}<div class="btn3 o">Share Link</div><div class="rfc"><div class="h">REFER A FRIEND<img src="${I}info-circle.svg" alt=""></div><div class="ben"><i>✓</i><div><b>Friend joins a program</b><span>When they join a program, you both earn Flipcoins worth up to 15% of their program price.
+Up to 2,000 Flipcoins each.</span></div></div></div>${earn("c")}</div></div><div class="rfoot"><div class="cash"><img src="${I}tatvacoin.webp" alt=""><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Earn up to <b>15% cashback</b> on every successful referral</span></div><div style="padding:14.33px 17.14px 30px"><div class="btn3">Refer via WhatsApp</div></div></div>`,"Active","No header share icon. Copy shows a tick for 2 seconds and \"Referral ID copied\". Earnings: Credited and Yet to Purchase tabs, \"Load more\" link."),
+ phone(refHead(1)+`<div class="body"><img class="hero" style="opacity:.7" src="${I}referral-hero.webp" alt=""><div class="rbody"><div class="intro"><b>Your referrals are paused</b><span>Your program ended on 2 Nov 2026. Renew it to start inviting your loved ones again.</span></div>${idc("SONU-857705",'<span class="bdg pa">Paused</span>')}<div class="lp"><small>YOUR LAST PROGRAM</small><b>Fatty Liver Care · 6 months</b><span>Ended 2 Nov 2026</span><div class="btn3" style="margin-top:12px">Renew program</div></div><div class="c" style="font:400 13.17px Roboto;color:#667085">Renew or join any program to start referring again.</div>${earn("p")}</div></div>`,"Paused, plan ended","If the person paused it themselves: \"Your program is paused and resumes on {date}…\", label \"YOUR PROGRAM\", \"Paused · Resumes {date}\", button \"Resume My Program\", no note."),
+ phone(refHead(1)+`<div class="body"><img class="hero" style="opacity:.75" src="${I}referral-hero.webp" alt=""><div class="rbody" style="gap:16.72px"><div class="intro"><b>Referrals unlock on a program</b><span>Join any GoodFlip program to get your referral ID and start inviting</span></div>${idc("— · ——— · ——",'<span class="bdg lo">🔒 Locked</span>')}<div style="border:1px solid #E4E7EC;border-radius:15.36px;padding:15.36px;display:flex;flex-direction:column;gap:14px"><small style="font:700 13.17px Roboto;letter-spacing:.6px;color:#667085">WHAT YOU'LL EARN</small><div class="ben" style="display:block"><b>Friend joins a program</b><span>When they join a program, you both earn Flipcoins worth up to 15% of their program price.
+Up to 2,000 Flipcoins each.</span></div><div class="btn3 o">Explore programs</div></div></div></div>`,"Locked (free)","No Earnings and no policy link. The header share icon shares the generic app message, not a referral link."),
+]);
+put("p-ref2",[
+ phone(refHead()+`<div class="body"><div style="flex:1;display:flex;align-items:center;justify-content:center"><div class="spin lg" style="color:#299D6B"></div></div></div>`,"First load","Later visits keep the old data on screen while refreshing, and ignore errors."),
+ phone(refHead()+`<div class="body" style="align-items:center;justify-content:center;padding:0 25.71px"><div style="font:400 15.36px -apple-system,system-ui,sans-serif;color:#313131;text-align:center;margin-bottom:19px">Something went wrong!</div><div class="btn3" style="width:160px">Try again</div></div>`,"First load failed","Shows the server message if there is one."),
+ phone(refHead()+`<div class="body"><img class="hero" src="${I}referral-hero.webp" alt=""><div class="dim"></div><div class="sheet" style="padding:0 0 24px"><div class="shd"><b>How Refer &amp; Earn works</b><img src="${I}closeCircleWhite.svg" alt=""></div><div style="padding:6px 17.14px 0;display:flex;flex-direction:column;gap:14.33px"><div style="display:flex;gap:12px;align-items:center"><span style="width:77.14px;height:77.14px;border-radius:17.55px;background:#CBF0E0;display:flex;align-items:center;justify-content:center"><img src="${I}tatvacoin.webp" style="width:55.71px" alt=""></span><div><div style="font:500 13.17px/16px -apple-system,system-ui,sans-serif;color:#2A805A">Flipcoins rewards</div><b style="font:700 17.55px/22px -apple-system,system-ui,sans-serif;color:#1B053C">Invite friends, earn together</b></div></div>${["Share your referral ID. Your friend enters it when they sign up.","<b>When they join a program</b> — you both get up to 15% of the program price back in Flipcoins, max 2000 Flipcoins each.","2 Flipcoins = ₹1. Redeem them for brand vouchers like Amazon, Zomato and Myntra. Invite as many friends as you like — each friend counts once."].map(t=>`<div style="display:flex;gap:10px"><i style="width:6.43px;height:6.43px;border-radius:50%;background:#299D6B;margin-top:8.36px;flex:none"></i><span style="font:500 15.36px/20px -apple-system,system-ui,sans-serif;color:#313131">${t}</span></div>`).join("")}<div class="btn3" style="margin-top:8px">Got it</div></div></div></div>`,"How it works sheet","From the info icon. Copy is from the backend and contains em dashes."),
+]);
+
+/* ---------- flipcoins ---------- */
+const nb=(on="Earn")=>`<div class="nbn">${["Earn","Redeem","History","My Cards"].map(t=>`<span class="${t===on?"on":""}"><i></i>${t}</span>`).join("")}</div>`;
+put("p-fc",[
+ phone(`<div class="body"><div style="padding:6px 0"><div class="sk" style="margin:0 17.14px;height:119.4px;border-radius:17.55px"></div><div style="display:flex;gap:12.86px;margin:19.1px 17.14px 0"><div class="sk" style="width:150px;height:83.6px"></div><div class="sk" style="width:150px;height:83.6px"></div></div><div style="display:flex;gap:12.86px;margin:9.55px 17.14px 0"><div class="sk" style="flex:1;height:83.6px"></div><div class="sk" style="flex:1;height:83.6px"></div></div><div class="sk" style="width:192.86px;height:28.66px;margin:47.76px 17.14px 19.1px"></div><div style="display:flex;gap:12.86px;margin:0 17.14px"><div class="sk" style="width:214px;height:131px"></div><div class="sk" style="width:214px;height:131px"></div></div></div>${nb()}</div>`,"Loading, every visit","The whole screen swaps to this shimmer on each visit and on pull to refresh."),
+ phone(`<div class="body"><div style="position:relative;margin:6px 17.14px 0;height:119px;border-radius:17.55px;overflow:hidden;background:url(${I}flipcoin_balance.webp) center/cover"><div class="unv" style="background:transparent;border-color:rgba(255,255,255,.7);color:#fff;align-items:flex-start;justify-content:flex-start;padding:14px;text-align:left;font:600 14px Roboto">Your FlipCoin Balance<br><span style="font-size:28px">1,250</span><br><span style="font-weight:400;font-size:12px">2 FlipCoins = ₹1</span></div></div><div style="position:relative;margin:19px 17.14px 0;height:83.6px;border-radius:13px;border:1px solid #E4E7EC"><div class="unv">Redeem your FlipCoins<br>Get coupons from your favourite brands with FlipCoins</div></div><div style="display:flex;gap:12.86px;margin:9.55px 17.14px 0"><div style="position:relative;flex:1;height:83.6px;border-radius:13px;border:1px solid #E4E7EC"><div class="unv">View transaction history</div></div><div style="position:relative;flex:1;height:83.6px;border-radius:13px;border:1px solid #E4E7EC"><div class="unv">View your coupons</div></div></div><div class="stt">Earn instantly</div><div style="display:flex;gap:12.86px;padding-left:17.14px;overflow:hidden"><div class="ec"><div style="display:flex;flex-direction:column;gap:8px"><b>Invite a friend to GoodFlip and earn together</b><span class="coin"><img src="${I}tatvacoin.webp" alt="">Up to 2000</span></div></div></div><div class="stt">Earn every day</div><div style="display:flex;gap:12.86px;padding:0 17.14px"><div class="ec v"><b>Track your <strong>meals</strong> and earn</b><span class="coin"><img src="${I}tatvacoin.webp" alt="">+5</span></div><div class="ec v"><b>Log your <strong>exercise</strong> and earn</b><span class="coin"><img src="${I}tatvacoin.webp" alt="">+5</span></div></div>${nb()}</div>`,"Loaded, paid user","Dashed boxes are uistorybook cards whose exact look is not in this codebase. Below, scrolling: streak cards, \"Earn by following your program\", milestones (Earned green, Missed red), then the footer image."),
+ phone(`<div class="body"><div class="stt" style="margin-top:12px">Earn more FlipCoins</div><div style="padding-left:17.14px"><div class="ec"><div style="display:flex;flex-direction:column;gap:8px"><b>Join a GoodFlip program to earn FlipCoins</b><span class="coin"><img src="${I}tatvacoin.webp" alt="">+0</span></div></div></div><img src="${I}flipcoin_footer.webp" style="width:100%;height:141px;object-fit:contain;margin-top:24px" alt="">${nb()}</div>`,"Free user","One card with a \"+0\" chip that leads to plans. If referral is turned off, this section disappears too, leaving only the footer image."),
+ phone(`<div class="body" style="align-items:center;justify-content:center;padding:21.43px"><div style="font:400 17.55px -apple-system,system-ui,sans-serif;color:#5A6774;text-align:center">Unable to load rewards data. Please try again later.</div></div>`,"Failed","No header, back button, bottom bar or retry. Server message shows instead when there is one."),
+ phone(`<div class="body"><div class="dim"></div><div class="sheet" style="height:72%;padding:0 17.14px 30px"><div class="shd" style="padding:16px 0 12px"><b style="font:600 19.75px -apple-system,system-ui,sans-serif">Meal logging streak</b><img src="${I}closeCircleWhite.svg" alt=""></div><div style="background:linear-gradient(#FFFBEE,#fff);padding:17px;border-radius:17.55px 17.55px 0 0;display:flex;gap:10px;align-items:center"><img src="${I}food.svg" style="width:40px" alt=""><b style="font:600 19.75px -apple-system,system-ui,sans-serif;color:#CDA935">Log every meal, every day</b></div><div style="display:flex;align-items:center;gap:8px;margin:14px 0;font:400 15.36px -apple-system,system-ui,sans-serif;color:#667085">Your current streak: <span style="background:#EEF4FF;border:1px solid #A4BCFD;border-radius:8.78px;padding:3px 8px;font:600 17.55px -apple-system,system-ui,sans-serif;color:#444CE7;display:flex;gap:4px;align-items:center"><img src="${I}blue_fire.svg" style="width:16px" alt="">4 day streak</span></div><div style="font:400 13px -apple-system,system-ui,sans-serif;color:#667085">Only logs made on the current day count towards your streak.</div><div style="font:600 14px -apple-system,system-ui,sans-serif;color:#1F2933;margin:12px 0 8px">How much can you earn from your daily streak?</div><div style="display:flex;gap:17px">${[["one week","week_image.webp","50"],["one month","month_image.webp","250"]].map(([w,i,c])=>`<div style="flex:1;background:#F9FAFB;border:1px solid #EAECF0;border-radius:13px;padding:13px;font:400 13px -apple-system,system-ui,sans-serif;color:#475467">Log consistently for <b>${w}</b> to earn<div style="font:600 22px -apple-system,system-ui,sans-serif;color:#1F2933;margin:6px 0">${c}</div><img src="${I}${i}" style="height:72px" alt=""></div>`).join("")}</div><div style="border-top:1.5px dotted #D0D5DD;margin:16px 0;padding-top:12px;font:400 14px -apple-system,system-ui,sans-serif;color:#98A2B3">Earned so far from this streak: <b style="color:#1F2933">+50 Flipcoins</b></div><div class="btn3" style="border-radius:13px;box-shadow:none">Log Your Meal →</div></div></div>`,"Streak sheet","Exercise streaks still show the food icon. Button: Log Your Meal, Log Your Exercise or Track Activity. Sheet title and hero line come from the backend; drawn here as placeholders."),
+]);
+
+/* ---------- account settings ---------- */
+const asbg='style="background:#F9F9FF"';
+put("p-as",[
+ phone(ch("Account Settings")+`<div class="body" ${asbg}><div style="margin-top:6px">${[["connectedDevice.webp","Connected devices"],["deleteAccount.webp","Delete Account"],["logout.webp","Logout"]].map(([i,t])=>`<div class="asr"><img src="${I}${i}" alt=""><span>${t}</span><img class="chev" src="${I}arrowForward.svg" alt=""></div>`).join("")}</div></div>`,"Account Settings","Notification settings row is commented out."),
+ phone(ch("Account Settings")+`<div class="body" ${asbg}><div style="margin-top:6px">${[["connectedDevice.webp","Connected devices"],["deleteAccount.webp","Delete Account"],["logout.webp","Logout"]].map(([i,t])=>`<div class="asr"><img src="${I}${i}" alt=""><span>${t}</span><img class="chev" src="${I}arrowForward.svg" alt=""></div>`).join("")}</div><div class="dim d7"></div><div class="amodal"><p>Are you sure want to log out?</p><div class="bt"><span>No</span><span>Yes</span></div></div></div>`,"Logout","Square card, 70% wide, blue text buttons. No loading while logging out. Failure: red \"Error / Something went wrong!\" and the modal stays."),
+ phone(`<div class="ch" style="padding:11.94px 17.14px">${backSvg}<b style="font:700 19.75px/20px -apple-system,system-ui,sans-serif;color:#313131">My Devices</b></div><div class="body" ${asbg}><div style="margin:25px 17.14px 0;font:500 19.75px -apple-system,system-ui,sans-serif;color:#1B053C">Fitness</div><div class="devc" style="margin-left:17.14px"><img src="${I}Health_kit_big.webp" alt=""><span>Apple Health Fit</span><em>Connect</em></div></div>`,"Connected devices, iOS","Android: \"Health Connect\" with Connect or Disconnect. iOS connected: \"Connected\"; tapping explains how to disconnect in Settings. Shows \"Connect\" briefly before the real status loads."),
+ phone(`<div class="body purple"><img src="${I}healthConnect.webp" style="width:65.83px;height:65.83px;border-radius:11px;background:#fff;padding:5px;margin-top:10px" alt=""><h5>Automatically sync readings with Health Connect</h5><p>Empower your condition management journey by monitoring improvement in vitals and dialy activities on a single platform.Connect GoodFlip with Health Connect to automatically sync readings like steps, heart rate, exercisess etc.</p><ul style="padding-left:12px;margin:0"><li>Health Connect is a open platform that lets you control your fitness data from multiple apps and devices</li><li>Connecting to Health Connect allows you to see more fitness and health data like steps,heart rate etc.</li><li>By connecting GoodFlip and Health Connect ,you can easily integrate your fitness activity from various sources to help you better understand yoour progress.</li><li>You can disconnect from Health Connect at any times by going to Account settings.</li></ul><div style="flex:1"></div><div class="wbtn"><img src="${I}healthConnect.webp" alt="">Connect to Health Connect</div><div style="text-align:center;font:400 15.36px -apple-system,system-ui,sans-serif;margin:19px 0 40px">Skip for Now</div></div>`,"Connect, Android","Typos are verbatim. If Health Connect is missing: \"Install Health Connect\" (opens Play Store). iOS: Apple Health image, no bullets, \"Sync Now\". Denied: \"Permission Required\" alert with Open Settings."),
+]);
+put("p-as2",[
+ phone(`<div class="ch" style="padding:23.88px 0 11.94px 15px">${backSvg}<b style="font:600 18.65px/19px -apple-system,system-ui,sans-serif">Delete Account</b></div><div class="body" style="background:#F9F9FF;padding:0 15px"><img src="${I}deleteAccountAlert.webp" style="width:114px;height:114px;margin:23.88px auto;display:block" alt=""><div style="font:600 19.75px/21.48px -apple-system,system-ui,sans-serif;color:#800080"> Confirmation</div><div style="height:1px;background:#9999994D;margin:15.52px 0 17.91px"></div><div style="font:400 14.26px/16.71px -apple-system,system-ui,sans-serif;color:#313131">We will miss you! Once you delete your account,you will not be able to re-claim your account. We will permanently delete all data associated to your account.</div><div style="background:#760FB2;border-radius:5.49px;height:47.76px;margin:41.79px 0 23.88px;display:flex;align-items:center;justify-content:center;font:500 19.75px -apple-system,system-ui,sans-serif;color:#fff">Delete</div><div class="c" style="font:500 17.55px -apple-system,system-ui,sans-serif;color:#000"> Cancel</div></div>`,"Delete Account","No reasons, no OTP, no success screen, no loading."),
+ phone(`<div class="ch" style="padding:23.88px 0 11.94px 15px">${backSvg}<b style="font:600 18.65px/19px -apple-system,system-ui,sans-serif">Delete Account</b></div><div class="body" style="background:#F9F9FF"><div class="dim d7"></div><div class="amodal"><p>Are you sure you want to delete?</p><div class="bt"><span>No</span><span>Yes</span></div></div></div>`,"Delete confirm","Yes goes to the login screen after half a second, whether or not deletion worked. The session is not cleared."),
+]);
+
+/* ---------- help ---------- */
+const hsh=`<div class="ch" style="padding:11.94px 17.14px 17.91px">${backSvg}<b style="font:700 19.75px/20px -apple-system,system-ui,sans-serif;color:#313131">Help &amp; Support</b></div>`;
+const hsbody=`<div class="body" style="background:#F9F9FF;padding:0 17.14px"><div class="hsl">Email At</div><div class="hsc"><img src="${I}ic_help_email.webp" alt=""><span>support@goodflip.in</span></div><div class="hsl" style="margin-top:23.88px">Contact Us on WhatsApp</div><div class="hsc"><img src="${I}ic_help_email.webp" alt=""><span>+91 85119 75757</span></div><div class="hsl">Submit Your Query</div><div class="lq">Leave A Query</div>`;
+put("p-help",[
+ phone(hsh+`<div class="body">${loader(1)}</div>`,"Loading","Full screen joke loader while FAQs load, even though FAQs are never shown."),
+ phone(hsh+hsbody+`</div>`,"Help &amp; Support","WhatsApp uses the email icon. Numbers come from the server, with these as fallbacks."),
+ phone(hsh+hsbody+`<div class="dim d7"></div><div class="qm"><img class="x" src="${I}circleCross.webp" alt=""><h6>Let us know how we can help</h6><hr><div class="qf">Select what is this about<img src="${I}dropdown.svg" alt=""></div><div class="qf ta">Type your question in 124 characters...</div><div class="qf" style="padding:0 10.71px;color:#919191">Upload Attachment<img class="att" src="${I}attachment.webp" alt=""></div><div class="qb"><span>Cancel</span><em>Submit</em></div></div></div><div class="drop"><b>Error</b><span>Please select what is this about</span></div>`,"Leave A Query","Errors: \"Please select what is this about\", \"Please enter your question\", \"Camera permission is required to take a photo\". Reason list is a plain bottom sheet with no title."),
+ phone(hsh+hsbody+`<div class="dim d7"></div><div class="qm" style="top:34%"><img class="x" src="${I}circleCross.webp" alt=""><div style="font:500 21.94px -apple-system,system-ui,sans-serif;color:#313131;text-align:center;margin:10px 0 11.94px">Query sent successfully</div><div style="background:#760FB2;border-radius:5.49px;height:47.76px;display:flex;align-items:center;justify-content:center;font:400 18.65px -apple-system,system-ui,sans-serif;color:#fff">Continue</div></div></div>`,"Query sent","A failed send shows nothing."),
+]);
+
+/* ---------- about ---------- */
+put("p-about",[
+ phone(`<div style="padding:5.97px 16.07px 17.91px;flex:none"><img src="${I}close.svg" style="width:15px" alt=""></div><div class="abt"><span class="on">About Us</span><span>T&amp;C's</span><span>Privacy Policy</span><span>Refund Policy</span></div><div class="body"><div class="web"></div></div>`,"About Us","Each tab loads a shop.goodflip.in page. Blank until it paints; failures show nothing."),
+]);
+
+</script>
+<script>
+  const q = new URLSearchParams(location.search), S = q.get('s') || 'oh';
+  const scr = (id, i) => document.querySelectorAll('#' + id + ' .scr')[i];
+  // each item's steps: [holder id, screen index]; a tap moves to the next step
+  const FLOW = {
+    oh: [['p-oh', 0], ['p-ohd', 1]],            // Order History: month list, then an order's detail
+    ap: [['p-ap', 0], ['p-apd', 0], ['p-apb', 0]], // Appointments: upcoming, detail, book a new one
+    hc: [['p-hc', 0], ['p-hc', 3]],             // Health Connect (caregiver sharing): My Patients, Add Caregiver
+    ref: [['p-ref', 0], ['p-ref2', 2]],         // Refer & Earn: active, How it works
+    fc: [['p-fc', 1]],                          // Flipcoins
+    bm: [['p-bm', 1], ['p-bm2', 1]],            // Bookmarks: list, content detail
+    help: [['p-help', 1], ['p-help', 2], ['p-help', 3]], // Help & Support: page, Leave a query, sent
+    about: [['p-about', 0]]
+  };
+  const steps = FLOW[S] || FLOW.oh; let at = 0;
+  const show = () => { const s = scr(...steps[at]); document.getElementById('app').innerHTML = s ? s.outerHTML : '<p style="padding:80px 24px">Screen not found</p>'; scrollTo(0, 0); };
+  show();
+  document.getElementById('app').addEventListener('click', e => {
+    const head = e.target.closest('.oh, .ah, .ch'), r = document.getElementById('app').getBoundingClientRect();
+    // back arrow or close X: the header's icon, or anywhere in the top-left corner (the X on About Us is only 15px)
+    if ((head && (e.target.closest('img, svg') || e.clientX < 64)) || e.target.closest('img[src*="close"], .back') || (e.clientY < 120 && e.clientX - r.left < 72)) return at ? (at--, show()) : history.length > 1 ? history.back() : (location.href = 'screen.html' + location.search);
+    if (at < steps.length - 1) { at++; show(); }
+  });
+</script>
+</body>
+</html>

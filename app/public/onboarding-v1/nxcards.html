@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next steps cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Every card in Your next steps / Upcoming appointments (new Home, header band look), each drawn by the real Home in a frame
+     with only that section showing. Edit copy in screen.html (const F, const ST); this page just shows them. -->
+<style>
+  body { margin: 0; padding: 32px 24px 64px; background: #F9FAFB; font-family: Roboto, system-ui, sans-serif; color: #101828; }
+  h1 { margin: 0 0 4px; font-size: 26px; } .lead { margin: 0 0 8px; color: #475467; max-width: 820px; }
+  h2 { margin: 36px 0 12px; font-size: 18px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 20px; }
+  figure { margin: 0; width: 390px; } figure iframe { display: block; width: 390px; height: 190px; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(16,24,40,.1); }
+  figcaption { margin-top: 8px; font-size: 13px; color: #475467; } figcaption b { color: #101828; } code { font-size: 12px; background: #fff; border: 1px solid #EAECF0; border-radius: 4px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<h1>Your next steps: every card</h1>
+<p class="lead">To book cards name what gets booked; booked cards lead with the day. Status tags use the app’s own labels (MyTatva RN Appointments); To book shows Pending; a confirmed booking shows Scheduled; any other app status replaces Scheduled. No buttons on the slim cards: tapping opens the appointment. Sample names and times.</p>
+<div id="out"></div>
+<script>
+  const G = [
+    ['To book', [['lab:book', 'Lab tests'], ['doc:book', 'Doctor'], ['nut:book', 'Diet coach'], ['phy:book', 'Exercise coach'], ['psy:book', 'Success coach']]],
+    ['Upcoming, confirmed: Scheduled', [['lab:booked', 'Lab tests, home pickup'], ['doc:booked', 'Doctor, video'], ['nut:booked', 'Diet coach, tomorrow'], ['phy:booked', 'Exercise coach'], ['psy:booked', 'Success coach']]],
+    ['Upcoming, with a status (labels as in the app)', [['doc:req', 'Requested (doctor, diagnostic)'], ['phy:resch', 'Rescheduled'], ['lab:phleb', 'Phlebotomist assigned'], ['lab:coll', 'Sample collected (the app’s only dot)'], ['lab:rip', 'Report in progress'], ['nut:live', 'Live: Join is open (from 60 min before)']]],
+    ['Past (labels as in the app)', [['nut:done', 'Coach completed: Complete'], ['doc:done', 'Doctor completed: Consultation completed'], ['lab:done', 'Diagnostic completed: Report ready'], ['doc:missed', 'Missed (time passed while pending)'], ['lab:cancel', 'Cancelled'], ['phy:noshow', 'No show (coach; the app wrongly says Cancelled for doctor and diagnostic)']]]
+  ];
+  const HIDE = 'body>*:not(.col){display:none!important} .col>*:not(main){display:none!important} main>*:not([data-sec="next"]){display:none!important} main{padding:12px 0 0!important;margin:0!important;height:auto!important;overflow:visible!important;position:static!important} html,body,.col{background:#fff!important}';
+  document.getElementById('out').innerHTML = G.map(([t, cs]) => `<h2>${t}</h2><div class="grid">${cs.map(([s, c]) =>
+    `<figure><iframe loading="lazy" src="screen.html?prog=diabetes&tab=prog&nxs=${s}" title="${c}"></iframe><figcaption><b>${c}</b> · <code>nxs=${s}</code></figcaption></figure>`).join('')}</div>`).join('');
+  document.querySelectorAll('iframe').forEach(f => f.addEventListener('load', () => { const d = f.contentDocument, st = d.createElement('style'); st.textContent = HIDE; d.head.append(st); }));
+</script>
+</body>
+</html>

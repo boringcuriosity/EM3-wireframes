@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medication Logs</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="subpage.css">
+<style>
+  html, body { background: #F9FAFB; }
+  .top { background: #fff; border-radius: 0 0 22px 22px; box-shadow: 0 4px 10px -6px rgba(16,24,40,.12); padding-bottom: 10px; }
+  .bar h1 { line-height: 28px; }
+  .mo { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 17px; color: var(--ink); }
+  .mo .nv { display: flex; gap: 18px; } .mo .nv button { width: 24px; height: 24px; display: grid; place-items: center; } .mo .nv svg { width: 18px; height: 18px; }
+  .wk { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 16px; padding: 0 8px; text-align: center; }
+  .wk small { display: block; font-size: 14px; color: var(--g6); }
+  .wk button { width: 42px; height: 34px; margin: 6px auto 0; border-radius: 10px; font-size: 16px; color: var(--g6); display: grid; place-items: center; }
+  .wk button.past { color: var(--ink); font-weight: 600; }
+  .wk button.on { background: #2E8B57; color: #fff; font-weight: 600; }
+  .ex { display: block; margin: 6px auto 0; width: 24px; height: 18px; } .ex svg { width: 18px; height: 18px; }
+  .sec { display: flex; align-items: center; justify-content: space-between; margin: 34px 16px 14px; }
+  .sec h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 1px; color: var(--g6); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px; border-radius: 999px; background: #D1F2E2; color: var(--green-d); font-size: 15px; font-weight: 500; }
+  .pill b { font-size: 18px; font-weight: 500; }
+  .empty { margin: 0 16px; padding: 34px 16px; border-radius: 16px; border: 1.5px dashed #D0D5DD; background: #fff; text-align: center; font-size: 15px; color: var(--ink); }
+  .hint { margin: 0 16px; font-size: 14.5px; line-height: 23px; color: var(--g4); } .hint b { color: var(--g7); font-weight: 500; }
+  .fab { position: fixed; right: max(16px, calc((100vw - 390px) / 2 + 16px)); bottom: 28px; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, #5B8CFF, #2A5BD7); box-shadow: 0 8px 20px -6px rgba(42,91,215,.6); }
+  .fab svg { width: 26px; height: 26px; }
+</style>
+</head>
+<body>
+<div class="col">
+  <div class="top">
+    <div class="gf-status"></div>
+    <div class="bar"><button class="bk" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#101828" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><h1>Medication Logs</h1></div>
+    <div class="mo"><span id="mon"></span><div class="nv"><button aria-label="Previous week" data-wk="-1"><svg viewBox="0 0 16 16" fill="none" stroke="#344054" stroke-width="1.8" stroke-linecap="round"><path d="m10 3-5 5 5 5"/></svg></button><button aria-label="Next week" data-wk="1"><svg viewBox="0 0 16 16" fill="none" stroke="#344054" stroke-width="1.8" stroke-linecap="round"><path d="m6 3 5 5-5 5"/></svg></button></div></div>
+    <div class="wk" id="wk"></div>
+    <span class="ex"><svg viewBox="0 0 16 16" fill="none" stroke="#344054" stroke-width="1.8" stroke-linecap="round"><path d="m3 6 5 5 5-5"/></svg></span>
+  </div>
+  <div class="sec"><h2 id="lt">LOGGED TODAY · 0</h2><button class="pill" data-say="Log a medicine"><b>+</b>Log Now</button></div>
+  <div class="empty">No medicine logs available for this date</div>
+  <div class="sec"><h2>REMINDERS</h2><button class="pill" data-say="New reminder"><b>+</b>New</button></div>
+  <p class="hint">No reminders yet. Tap <b>+ New</b> to set one with the medicine’s name, power, form, quantity and time.</p>
+</div>
+<button class="fab" aria-label="Ask KAIRA" data-say="KAIRA opens"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/></svg></button>
+<div class="toast" id="toast"></div>
+<script>
+  const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); };
+  const today = new Date(); today.setHours(0, 0, 0, 0); let pick = new Date(today), off = 0;
+  const D = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const draw = () => { const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7) + off * 7);
+    const showM = off === 0 ? today : mon; document.getElementById('mon').textContent = showM.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    document.getElementById('wk').innerHTML = D.map((d, i) => { const x = new Date(mon); x.setDate(mon.getDate() + i);
+      const cls = +x === +pick ? 'on' : x < today ? 'past' : '';
+      return `<div><small>${d}</small><button class="${cls}" data-day="${+x}">${x.getDate()}</button></div>`; }).join('');
+    document.getElementById('lt').textContent = (+pick === +today ? 'LOGGED TODAY' : 'LOGGED ' + pick.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase()) + ' · 0'; };
+  draw();
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-back]')) return history.length > 1 ? history.back() : (location.href = 'program.html');
+    const d = e.target.closest('[data-day]'); if (d) { pick = new Date(+d.dataset.day); return draw(); }
+    const w = e.target.closest('[data-wk]'); if (w) { off += +w.dataset.wk; return draw(); }
+    const s = e.target.closest('[data-say]'); if (s) toast(s.dataset.say);
+  });
+</script>
+</body>
+</html>

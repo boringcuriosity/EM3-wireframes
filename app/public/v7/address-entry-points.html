@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Address Entry Points</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101828;--sub:#475467;--mute:#98A2B3;--line:#E4E7EC;--green:#299D6B;--soft:#F9FAFB}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.5 Roboto,system-ui,sans-serif}
+code{font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:21px;margin:56px 0 4px;letter-spacing:-.01em;scroll-margin-top:70px}
+h2 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:8px}
+h3{font-size:15px;margin:22px 0 8px}
+.lead,.why{color:var(--sub);max-width:860px;margin:0 0 16px}
+.src{font-size:12px;color:var(--mute);max-width:900px}
+nav.toc{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:20px -16px 0;padding:10px 16px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav.toc a{font-size:12.5px;text-decoration:none;color:var(--sub);padding:5px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.note{border:1px solid #FEDF89;background:#FFFAEB;padding:10px 14px;border-radius:8px;color:#7A2E0E;font-size:13px;margin:14px 0;max-width:900px}
+.key{border:1px solid var(--line);background:var(--soft);padding:12px 16px;border-radius:12px;color:var(--sub);font-size:13.5px;margin:16px 0;max-width:900px}
+.key b{color:var(--ink)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+.tag{font-style:normal;display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;margin:2px 4px 0 0;background:#EEF4FF;color:#3538CD;white-space:nowrap}
+.tag.w{background:#FFFAEB;color:#B54708}.tag.r{background:#FEF3F2;color:#B42318}.tag.g{background:#ECFDF3;color:#027A48}.tag.o{background:#FFF1EC;color:#C4320A}
+.phones{display:flex;gap:24px;overflow-x:auto;padding:8px 2px 16px}
+.pcol{flex:none;width:391px}
+.pcol .cap{font-size:12.5px;color:var(--sub);margin-top:10px}
+.pcol .cap strong{display:block;color:var(--ink);font-size:13px}
+
+/* ===== app replica: MyTatva-RN at 375x812 (size-matters, base 350x680): s ×1.0714, vs ×1.1941, mvs ×1.0971 ===== */
+.sf{font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,sans-serif;color:#313131}
+.mn{font-family:Manrope,sans-serif}
+.phone{flex:none;width:391px;border:8px solid #101828;border-radius:44px;overflow:hidden;background:#fff;position:relative}
+.phone .scr{height:780px;overflow:hidden;position:relative;background:#fff;display:flex;flex-direction:column}
+.sbr{height:47px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 15px -apple-system,system-ui;color:#000;background:#fff;position:relative;z-index:3}
+.sbr i{font-style:normal;font-size:12px;letter-spacing:2px}
+.hd{background:#fff;padding:19.29px 17.14px;display:flex;align-items:center;flex:none;position:relative;z-index:3}
+.hd svg{width:24px;height:24px;flex:none}
+.hd b{font:700 17.55px/20px -apple-system,system-ui;color:#313131;margin-left:12.86px}
+.body{flex:1;position:relative;overflow:hidden}
+/* backdrop behind sheets */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.3);z-index:4}
+/* action sheet (react-native-actions-sheet) */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:21.94px 21.94px 0 0;z-index:5;padding-bottom:28px}
+.ind{width:42.86px;height:4.78px;border-radius:3px;background:#e0e0e0;margin:14.33px auto 0}
+.h3{font:700 21.94px/26px -apple-system,system-ui;color:#313131}
+.sep{height:.5px;background:#e0e0e0;margin-bottom:14.33px}
+/* buttons (atoms/Button.tsx): themePurple, vs40 high, mvs16 radius */
+.btn{height:47.76px;border-radius:17.55px;background:#760FB2;color:#fff;font:700 17.55px -apple-system,system-ui;display:flex;align-items:center;justify-content:center;margin:0 17.14px;box-shadow:0 2px 4px rgba(0,0,0,.12)}
+.btn.off{background:#9E9E9E;box-shadow:none}
+/* outlined input (atoms/AnimatedInputField, Paper outlined) */
+.in{position:relative;margin:14.33px 21.43px 0;height:56px;border:1px solid #E0E0E0;border-radius:13.17px;background:#fff;display:flex;align-items:center;padding:0 14px;font:500 15.36px -apple-system,system-ui;color:#212121;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.in.fill{border-color:#230435}
+.in.lock{background:#F5F5F5;color:#9E9E9E}
+.in label{position:absolute;left:10px;top:-9px;background:#fff;padding:0 4px;font:400 12px -apple-system,system-ui;color:#616161}
+.in.lock label{background:linear-gradient(#fff 50%,#F5F5F5 50%)}
+.in.ph{color:#616161;font-weight:400}
+.in .t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.disc{margin:0 17.14px 5.97px;border:1.1px solid #F0F0F0;border-radius:13.17px;min-height:52.54px;padding:0 12.86px;display:flex;align-items:center;font:400 13.17px/14px -apple-system,system-ui;color:#919191}
+.atype{margin:0 21.43px 28.66px}
+.atype b{display:block;font:700 15.36px -apple-system,system-ui;color:#313131;margin:10.97px 0}
+.radios{display:flex;gap:21.43px}
+.radios span{display:flex;align-items:center;font:400 13.17px -apple-system,system-ui;color:#616161}
+.radios i{width:20px;height:20px;border-radius:50%;border:2px solid #9E9E9E;margin-right:10.71px;display:inline-flex;align-items:center;justify-content:center}
+.radios i.on{border-color:#760FB2}
+.radios i.on:after{content:"";width:10px;height:10px;border-radius:50%;background:#760FB2}
+/* address card */
+.alist{padding:0 17.14px}
+.ac{display:flex;padding:2.99px 0 14px;border-bottom:1px solid #F2F2F2;margin-bottom:14px}
+.ac .ic{flex:0 0 10%}
+.ac .ic img{width:24px;height:24px}
+.ac .tx{flex:1;padding-right:20px}
+.ac .tx b{display:block;font:400 15.36px/18px -apple-system,system-ui;color:#313131}
+.ac .tx span{display:block;font:400 13.17px/16px -apple-system,system-ui;color:#919191;margin-top:2.39px}
+.ac .dots{flex:none;width:24px;position:relative}
+.ac .dots img{width:20px}
+.menu{position:absolute;right:0;top:22px;width:80.36px;background:#fff;border-radius:13.17px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:2px 5.36px;z-index:2}
+.menu div{display:flex;align-items:center;padding:6px 0;font:400 13.17px/16px -apple-system,system-ui;color:#616161}
+.menu div img{width:16px;margin-right:6px}
+.menu hr{border:0;height:1.19px;background:#E0E0E0;margin:0}
+.addnew{display:flex;align-items:center;font:700 13.17px/16px -apple-system,system-ui;color:#299D6B}
+.addnew img{width:21.94px;height:21.94px;margin-right:4.29px}
+/* map stand-in */
+.map{position:absolute;inset:0;background:
+ linear-gradient(90deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/120px 120px,
+ linear-gradient(0deg,transparent 47%,#fff 47%,#fff 53%,transparent 53%) 0 0/160px 90px,
+ linear-gradient(35deg,transparent 49%,#FCE8B2 49%,#FCE8B2 51.5%,transparent 51.5%) 0 0/100% 100%,
+ #EEF1E8}
+.map .park{position:absolute;background:#D7EBCB;border-radius:8px}
+.pin{position:absolute;left:50%;top:41%;transform:translate(-50%,-100%);height:56px}
+
+.search{position:absolute;left:17.14px;right:17.14px;top:14px;height:48px;background:#fff;border:1px solid #E0E0E0;border-radius:12.86px;display:flex;align-items:center;padding:0 12px;font:400 13.17px -apple-system,system-ui;color:#919191;box-shadow:0 2px 6px rgba(0,0,0,.08);z-index:2}
+.search img{width:21.94px;margin-right:8.57px}
+.ucl{display:inline-flex;align-items:center;border:1px solid #299D6B;border-radius:12.86px;padding:8.57px;background:#fff;font:700 13.17px/16px -apple-system,system-ui;color:#299D6B}
+.ucl img{width:18px;margin-right:8.57px}
+.ucl.o{border-color:#F15233;color:#F15233}
+.clb{position:absolute;left:0;right:0;bottom:0;z-index:2}
+.clb .uclw{display:flex;justify-content:center;margin-bottom:12px}
+.clb .card{background:#fff;border-radius:21.94px 21.94px 0 0;padding:23.88px 17.14px 30px;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+.clb .card .row{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}
+.clb .card .row img{width:24px}
+.desc{font:400 13.17px/16px -apple-system,system-ui;color:#616161}
+/* toast */
+.toast{position:absolute;left:16px;right:16px;top:58px;z-index:9;background:#fff;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:12px 14px;font:600 14px -apple-system,system-ui;color:#313131}
+.toast small{display:block;font-weight:400;color:#616161;font-size:12.5px}
+
+/* lab cart address row (approximation, see note) */
+.cartrow{margin:16px 17.14px 9.55px;border-bottom:.5px solid #e0e0e0;padding:0 0 9.55px;display:flex;align-items:center;gap:8.57px}
+.cartrow .tx{flex:1;font:400 13.17px/17px -apple-system,system-ui;color:#616161}
+.cartrow .tx b{display:block;font:700 15.36px -apple-system,system-ui;color:#313131;margin-bottom:2px}
+.cartrow a{font:700 13.17px/16px -apple-system,system-ui;color:#299D6B;text-decoration:none;flex:none;margin-left:12.86px}
+.ghost{margin:0 17.14px 12px;height:64px;border-radius:13px;background:#F5F5F5}
+.ghost.s{height:28px;width:55%}
+/* ONCO */
+.onco{font-family:Manrope,sans-serif;color:#1B1B1B}
+.ostep{display:flex;gap:6px;padding:8px 17.14px 0}
+.ostep i{flex:1;height:4px;border-radius:3px;background:#E3E7EC}
+.ostep i.on{background:#F15233}
+.otitle{font:700 21.94px/28px Manrope,sans-serif;margin:19.1px 17.14px 0;color:#1B1B1B}
+.osub{font:400 13.17px/18px Manrope,sans-serif;color:#6C7278;margin:4.78px 17.14px 17.9px}
+.omapbox{position:relative;height:330px;margin:0 0 0;overflow:hidden}
+.osel{background:#fff;padding:16.46px;margin:11.94px 17.14px 0;border-radius:13.17px;border:1px solid #E3E7EC}
+.osel .row{display:flex;gap:8px;align-items:flex-start}
+.osel .row img{width:24px}
+.osel b{font:700 15.36px Manrope,sans-serif;flex:1}
+.osel a{font:700 13.17px Manrope,sans-serif;color:#F15233;margin-left:12.86px;text-decoration:none}
+.ofoot{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #9BB1C8;padding:16.7px 17.14px 30px;display:flex;gap:12px;z-index:6}
+.ocb{flex:1.5;height:52px;border-radius:19.1px;background:#299D6B;color:#fff;display:flex;align-items:center;justify-content:center;font:700 19.75px Manrope,sans-serif}
+.ocb.sec{flex:1;background:#fff;border:1px solid #F15223;color:#2A805A}
+.ocb.off{background:#F2F2F2;color:#9BB1C8}
+.ocb.full{flex:1}
+.odisc{margin:0 17.14px 5.97px;border-radius:13.17px;padding:6px 12.86px;background:#E6F7FF;font:400 10.97px/14px Manrope,sans-serif;color:#919191}
+.sheet.ofs{padding-bottom:112px}
+/* profile rows (from profile doc) */
+.pbd{background:#F9F9FF;flex:1;padding:8px 17.14px}
+.eb{background:#fff;margin-top:17.91px;border-radius:8.78px;padding:17.91px 8.57px 17.91px 21.43px;box-shadow:0 0 4px rgba(33,33,33,.2)}
+.eb .tr{display:flex;justify-content:space-between;align-items:center}
+.eb .t{font:600 16.46px/19.09px -apple-system,system-ui;color:#1B053C}
+.eb .pill{border:1px solid #299D6B;border-radius:99px;padding:2px 12px;font:600 12.62px -apple-system,system-ui;color:#299D6B}
+.eb .v{font:400 13.17px/18px -apple-system,system-ui;color:#616161;margin-top:8px;padding-right:12px}
+.eb textarea{width:calc(100% - 12px);margin-top:8px;border:1px solid #E0E0E0;border-radius:8px;padding:8px;font:400 13.17px/18px -apple-system,system-ui;color:#212121;resize:none;height:64px}
+.err{font:500 10.97px -apple-system,system-ui;color:#FF3333;margin:4px 0 0}
+.dd{margin:14.33px 17.14px 0}
+.dd b{display:block;font:600 14px -apple-system,system-ui;color:#313131;margin-bottom:6px}
+.dd div{height:48px;border:1px solid #E0E0E0;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:400 14px -apple-system,system-ui;color:#919191}
+.dd div.f{color:#212121}
+.bottom{position:absolute;left:0;right:0;bottom:30px}
+.alert{position:absolute;left:36px;right:36px;top:42%;transform:translateY(-50%);background:#fff;border-radius:14px;z-index:7;padding:20px 18px 14px;font:400 14px/20px -apple-system,system-ui;color:#313131;white-space:pre-line}
+.alert .ab{display:flex;justify-content:flex-end;gap:24px;margin-top:14px;font:700 14px -apple-system,system-ui;color:#760FB2}
+.cen{text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Where a user can add an address</h1>
+<p class="lead">Every place in the GoodFlip app (MyTatva RN, master <code>43ea6f749</code>) where a person types, picks or edits an address, and every state each one can be in. Backend checked in MyTatvaCore <code>api/v8</code>, which is the version the app calls in dev, UAT and production.</p>
+
+<div class="key"><b>The short version.</b> There are <b>8 flows that save a postal address</b> and <b>3 that save only a city, state or pincode</b>. All 8 postal flows write to <b>one shared address book</b> (<code>patient_address_rel</code>), so an address added while claiming Vivitra shows up in the lab test cart, and an address added in the lab cart counts as "done" for the Prostate program. Plan status (free, paid, expired) does not change any of these screens; what decides which one a person sees is the program they are in and what they are buying.</div>
+
+<nav class="toc">
+<a href="#map">All entry points</a><a href="#stores">Where it is saved</a><a href="#list">Select Address sheet</a><a href="#confirm">Confirm Location</a><a href="#form">Enter Address form</a><a href="#cart">Lab cart</a><a href="#plan">Add Address to Plan</a><a href="#buy">Buying a plan</a><a href="#vivitra">Vivitra</a><a href="#vchange">Vivitra Change Address</a><a href="#bilypsa">Bilypsa and Prostate</a><a href="#perm">Location permission</a><a href="#loc">Location only</a><a href="#shared">Shared pieces</a><a href="#bugs">Gaps and bugs</a><a href="#dead">Dead code</a>
+</nav>
+
+<h2 id="map">All entry points</h2>
+<p class="why">Grouped by who sees them. GoodFlip users are the regular app; ONCO users are the Anaya Care Program, which has its own orange and Manrope styling.</p>
+<div class="tbl"><table>
+<tr><th>#</th><th>Flow</th><th>Who sees it</th><th>How they get there</th><th>What they use</th><th>Saved to</th></tr>
+<tr><td>1</td><td><b>Lab test cart</b></td><td>GoodFlip users booking lab tests not included in a plan</td><td>Cart, "Add Address" or "Change" on the address row</td><td>Select Address sheet, then map, then Enter Address form</td><td><span class="tag">Address book</span></td></tr>
+<tr><td>2</td><td><b>Add Address to Plan</b></td><td>GoodFlip users booking tests included in their plan, when the plan has no address</td><td>Opens by itself on the cart and cannot be closed</td><td>Blocking sheet, then map, then form</td><td><span class="tag">Address book</span><span class="tag g">Linked to the plan</span></td></tr>
+<tr><td>3</td><td><b>Buy a care plan</b></td><td>GoodFlip users buying an individual plan that ships a device or includes tests</td><td>Plan detail, "Buy Now"</td><td>Select Address sheet, then Booking Details</td><td><span class="tag">Address book</span><span class="tag w">Copied to profile Address</span></td></tr>
+<tr><td>4</td><td><b>Book consultation</b></td><td>ONCO users buying a plan with a device or tests</td><td>OncoHome, Sigrima detail or Wallet, then "Continue"</td><td>Same Select Address sheet as 1 and 3</td><td><span class="tag">Address book</span><span class="tag w">Copied to profile Address</span></td></tr>
+<tr><td>5</td><td><b>Claim Vivitra</b></td><td>ONCO breast cancer (Sigrima) users</td><td>Vivitra card on Sigrima detail, step 3 of 3</td><td>Map step, Vivitra list sheet, Vivitra form</td><td><span class="tag">Address book</span><span class="tag o">Text copy on the claim</span></td></tr>
+<tr><td>6</td><td><b>Vivitra Change Address</b></td><td>Same users, after a claim, while the cycle is not yet processed</td><td>Pencil on "Delivery Address" in cycle details</td><td>Full screen map, Vivitra form</td><td><span class="tag">Address book</span><span class="tag o">Text copy on the cycle</span></td></tr>
+<tr><td>7</td><td><b>Bilypsa care program</b></td><td>ONCO Ayushman Liver Care users, first visit only</td><td>Bilypsa detail or help, step 3</td><td>Map step, Bilypsa form</td><td><span class="tag">Address book</span></td></tr>
+<tr><td>8</td><td><b>Prostate care program</b></td><td>ONCO Prerak Care users</td><td>Prostate detail or help, step 2 of 2, and the edit pencil on review</td><td>Map step, same form as Bilypsa</td><td><span class="tag">Address book</span></td></tr>
+<tr><td>9</td><td><b>My Profile, Location</b></td><td>GoodFlip users</td><td>My Profile, "Location" row, Edit</td><td>Select your location screen, state and city</td><td><span class="tag w">Profile city and state</span></td></tr>
+<tr><td>10</td><td><b>My Profile, Address</b></td><td>GoodFlip users</td><td>My Profile, "Address" row, Edit</td><td>Free text box in the row</td><td><span class="tag w">Profile Address text</span></td></tr>
+<tr><td>11</td><td><b>Lab tests pincode</b></td><td>GoodFlip users on the lab test list</td><td>"City (pincode)" chip in the header</td><td>Enter Location sheet</td><td><span class="tag w">Profile city, state, pincode</span></td></tr>
+<tr><td>12</td><td><b>ONCO signup location</b></td><td>New ONCO users for Bilypsa, Uterine Fibroid and Prostate</td><td>Signup step "patientLocation"</td><td>State and city pickers</td><td><span class="tag w">Profile city and state</span></td></tr>
+</table></div>
+<p class="src">Checked and with no address input: Edit Profile, ONCO Edit Profile, Setup Profile questions, Home. The ONCO User Profile screen has no address row.</p>
+
+<h2 id="stores">Where it is saved</h2>
+<div class="tbl"><table>
+<tr><th>Store</th><th>What it holds</th><th>Written by</th><th>Rules</th></tr>
+<tr><td><b>Address book</b><br><code>patient_address_rel</code></td><td>Many addresses per person: name, phone, pincode, house and building, street, type, latitude, longitude</td><td><code>/tests/update_address</code> from flows 1 to 8. Delete is <code>/tests/delete_address</code> and only marks the row deleted.</td><td>Pincode 6 digits, street and house required, type is Home, Work or Other. Empty latitude or longitude is refused with "Unable to find an address". With an <code>address_id</code> it edits, without one it adds.</td></tr>
+<tr><td><b>Plan's address</b><br><code>patient_plan_package_duration_rel</code></td><td>Which book entry a plan ships to or collects tests from</td><td>Set when buying (flows 3, 4), and when a <b>new</b> address is added with a plan id (flow 2)</td><td>Editing an existing address with a plan id does not link it; only adding does.</td></tr>
+<tr><td><b>Profile</b><br><code>patient.address</code>, <code>city</code>, <code>state</code>, <code>pincode</code></td><td>One free text address and one location</td><td>Flows 9 to 12, and buying a plan, which overwrites Address with house, street and pincode</td><td>State and city required for location. Address max 300 characters in the app.</td></tr>
+<tr><td><b>Claim snapshot</b><br><code>visit_meta_info.vivitra_address</code></td><td>The delivery address as plain text on a Vivitra claim or cycle</td><td>Flows 5 and 6</td><td>Not linked to the book. Changing the book later does not change the claim.</td></tr>
+</table></div>
+
+<h2 id="list">Select Address sheet <small>flows 1, 3, 4</small></h2>
+<p class="why">One bottom sheet lists the book. Tapping a row picks it straight away and closes the sheet; there is no radio or tick. Rows show the type and the house and building line only, never the street or pincode.</p>
+<div class="phones" id="p-list"></div>
+
+<h2 id="confirm">Confirm Location <small>flows 1 to 4</small></h2>
+<p class="why">"Add New", "Add Address" and Edit all land on a full screen map. The pin starts at the person's GPS position (or the saved address when editing). Tapping the map moves the pin. The map is drawn here as a plain stand-in.</p>
+<div class="phones" id="p-confirm"></div>
+
+<h2 id="form">Enter Address form <small>flows 1 to 4</small></h2>
+<p class="why">Opens over the map from "Add Complete Address". The pincode comes from the map and is greyed out when Google found one; it can only be typed when Google did not. "Save Address" stays grey until all three fields are filled. There is no success message: the sheet closes and the person goes back to where they started.</p>
+<div class="phones" id="p-form"></div>
+
+<h2 id="cart">Lab test cart <small>flow 1</small></h2>
+<p class="why">Only for tests that are not part of a plan. The address row decides whether "Select Patient" can be tapped. A pincode the lab does not serve is only found out on the next screen, when no slots load. The cart around the row is simplified here; the row itself is exact.</p>
+<div class="phones" id="p-cart"></div>
+
+<h2 id="plan">Add Address to Plan <small>flow 2</small></h2>
+<p class="why">When the cart holds tests included in a plan and that plan has no address, this sheet opens on its own. It has no close button and the background cannot be tapped. "Add Address" goes to Confirm Location and the form; saving a new address links it to the plan and the sheet does not come back. Once linked, the cart shows the plan's address read only.</p>
+<div class="phones" id="p-plan"></div>
+
+<h2 id="buy">Buying a plan <small>flows 3, 4</small></h2>
+<p class="why">Only for an individual plan whose chosen duration ships a device or includes diagnostic tests. Anything else goes straight to payment with no address.</p>
+<div class="tbl"><table>
+<tr><th>Step</th><th>GoodFlip (Care plan detail)</th><th>ONCO (Book consultation)</th></tr>
+<tr><td>Start</td><td>"Buy Now". If the person already has an individual plan, the multiple plan sheet comes first.</td><td>"Continue"</td></tr>
+<tr><td>Address</td><td>Select Address sheet (above)</td><td>Same sheet, same GoodFlip styling, inside ONCO</td></tr>
+<tr><td>After picking</td><td>Booking Details shows the address read only, then payment</td><td>Payment</td></tr>
+<tr><td>After adding new</td><td>The list reopens with the new address</td><td>The list does <b>not</b> reopen; the person has to tap Continue again</td></tr>
+<tr><td>Saved</td><td colspan="2">Address id is sent with the purchase. The backend links it to the plan and overwrites the profile Address with it.</td></tr>
+</table></div>
+
+<h2 id="vivitra">Claim Vivitra <small>flow 5, ONCO</small></h2>
+<p class="why">Step 3 of 3 (prescription, cycle date, address). It is a step on the screen, not a sheet. If the person has saved addresses, the list sheet opens first. The list here has no Edit or Delete. Picking an address that already has a pincode skips the form.</p>
+<div class="phones" id="p-viv"></div>
+
+<h2 id="vchange">Vivitra Change Address <small>flow 6, ONCO</small></h2>
+<p class="why">From the pencil on "Delivery Address" in the cycle details, only while that cycle has no status. This screen knows about Nivolumab; the claim screen always says Vivitra. Saving goes back to cycle details, and "Claim now" sends the new address.</p>
+<div class="phones" id="p-vch"></div>
+
+<h2 id="bilypsa">Bilypsa and Prostate <small>flows 7, 8, ONCO</small></h2>
+<p class="why">Same map step as Vivitra, but these never show saved addresses: the person always drops a pin and fills the form, which adds a new entry to the book each time. Bilypsa asks only on the first visit. In Prostate, any address already in the book (from any flow) counts as done.</p>
+<div class="phones" id="p-bil"></div>
+<div class="tbl"><table>
+<tr><th></th><th>Vivitra</th><th>Bilypsa</th><th>Prostate</th></tr>
+<tr><td>Title</td><td>Add Address</td><td>Add Address</td><td>Add Address, or Edit Address from review</td></tr>
+<tr><td>Line under title</td><td>Your free Vivitra (Trastuzumab) will be delivered on this address (this can be different from your home address)</td><td>None</td><td>Your FREE gel pack will be delivered to this address</td></tr>
+<tr><td>Saved addresses</td><td>Yes, list sheet with "Change"</td><td>No</td><td>No</td></tr>
+<tr><td>Form disclaimer</td><td>Yes, light blue</td><td>No</td><td>No</td></tr>
+<tr><td>Review screen</td><td>"Delivery Address" with pencil, "Confirm Details"</td><td>"Delivery Address", edit returns to step 3</td><td>"Delivery Address" with pencil on review and upload preview</td></tr>
+</table></div>
+
+<h2 id="perm">Location permission <small>all postal flows</small></h2>
+<p class="why">Every "Add New" and "Add Address" first checks location permission. Without it, this sheet comes up. If the person has blocked it before, the system alert sends them to Settings.</p>
+<div class="phones" id="p-perm"></div>
+
+<h2 id="loc">Location only <small>flows 9 to 12</small></h2>
+<p class="why">These save a city, state or pincode on the profile, not a delivery address, and are not linked to the address book. The profile "Address" row is the only free text address, and buying a plan silently overwrites it.</p>
+<div class="phones" id="p-loc"></div>
+
+<h2 id="shared">Shared pieces</h2>
+<div class="tbl"><table>
+<tr><th>Piece</th><th>Used by</th></tr>
+<tr><td>Select Address sheet and address card</td><td>Lab cart, buying a care plan, ONCO book consultation</td></tr>
+<tr><td>Confirm Location map and Enter Address form</td><td>Lab cart, Add Address to Plan, buying a care plan, ONCO book consultation</td></tr>
+<tr><td>Location permission sheet</td><td>Every postal flow</td></tr>
+<tr><td>Search (Google Places)</td><td>Confirm Location, Vivitra, Bilypsa, Prostate</td></tr>
+<tr><td>Vivitra list sheet (cards without menu) and Vivitra form</td><td>Claim Vivitra, Vivitra Change Address</td></tr>
+<tr><td>Bilypsa form (no disclaimer, Back and Proceed)</td><td>Bilypsa, Prostate</td></tr>
+<tr><td>Map step</td><td>Vivitra, Bilypsa and Prostate each have their own near copy</td></tr>
+</table></div>
+
+<h2 id="bugs">Gaps and bugs</h2>
+<p class="why">Read from code, not tested on a phone. Paths are in MyTatva RN <code>src/</code> unless marked Core.</p>
+<div class="tbl"><table>
+<tr><th>What happens</th><th>Where</th></tr>
+<tr><td><b>Editing in Vivitra, Bilypsa or Prostate adds a duplicate.</b> These flows never send the address id, so every edit becomes a new entry in the shared book.</td><td><code>organisms/Vivitra/VivitraAddressBottomSheet.tsx:101</code></td></tr>
+<tr><td><b>Editing from the list overwrites what was typed.</b> House and building is replaced with Google's full address, type resets to Home, and pincode is locked to Google's.</td><td><code>screens/Diagnostic/ConfirmLocationScreen.tsx:190</code>, <code>sheets/EnterAddressSheet.tsx:42</code></td></tr>
+<tr><td><b>Editing never re-links a plan.</b> Only adding a new address links it to the plan; editing with a plan id does not.</td><td>Core <code>v8/tests/Test_model.js:3141</code></td></tr>
+<tr><td><b>"Please enter valid pincode" is a Google check, not a service check.</b> The real "do we serve this pincode" check on Confirm Location never runs, so an unserved pincode only shows up as no slots on the next screen.</td><td><code>api/location.ts:51</code>, <code>ConfirmLocationScreen.tsx:92</code></td></tr>
+<tr><td><b>Saves fail silently.</b> No success message, and errors (including "Unable to find an address" and "Address could not save") only go to the console.</td><td><code>EnterAddressSheet.tsx:126</code>, <code>VivitraAddressBottomSheet.tsx:120</code></td></tr>
+<tr><td><b>Delete has no confirm</b> and no message.</td><td><code>sheets/AdressListSheet.tsx:250</code></td></tr>
+<tr><td><b>Double tap can save twice.</b> The button never shows loading; the Bilypsa form has no loading state at all.</td><td><code>EnterAddressSheet.tsx:40</code></td></tr>
+<tr><td><b>The list shows "No address present." while loading</b>, and a failed load leaves the loader stuck on.</td><td><code>AdressListSheet.tsx:42</code>, <code>:245</code></td></tr>
+<tr><td><b>Deleting the cart's chosen address does not clear it</b> from the cart.</td><td><code>screens/offers/OfferCartScreen.tsx:188</code></td></tr>
+<tr><td><b>ONCO Book consultation does not reopen the list</b> after a new address is added.</td><td><code>screens/ConsultExpert/BookConsulationScreen.tsx</code></td></tr>
+<tr><td><b>Bilypsa review shows the map address, not what was typed.</b></td><td><code>screens/Bilypsa/BilypsaCareProgramScreen.tsx:401</code></td></tr>
+<tr><td><b>Prostate edit does not prefill</b> because of a typo in the param name (<code>editAdrress</code>).</td><td><code>Programs/ProstateCare/ProstateJourneyScreen.tsx:99</code></td></tr>
+<tr><td><b>Vivitra Change Address crashes on "Add New"</b> (calls a function that does not exist), can show ",undefined" after the street, and closes the wrong sheet.</td><td><code>screens/Vivitra/VivitraChangeAddressScreen.tsx:272</code>, <code>:71</code>, <code>:176</code></td></tr>
+<tr><td><b>The new Vivitra address may not show</b> on cycle details until the tab reloads.</td><td><code>treatment-journey/VivitraDetailsTab.tsx:42</code></td></tr>
+<tr><td><b>Vivitra "Add New" without permission jumps to the lab test map</b> after Grant.</td><td><code>sheets/VivitraAddressListSheet.tsx:104</code></td></tr>
+<tr><td><b>After granting permission the Vivitra map stays on Surat</b> until "Use Current Location" is tapped.</td><td><code>organisms/Vivitra/VivitraAddAddress.tsx:193</code></td></tr>
+<tr><td><b>Claim Vivitra always says Vivitra (Trastuzumab)</b>, even for Nivolumab users.</td><td><code>VivitraAddAddress.tsx:289</code></td></tr>
+<tr><td><b>Typo on screen:</b> "Search for area,stree name..."</td><td><code>VivitraChangeAddressScreen.tsx:333</code></td></tr>
+<tr><td><b>Select your location errors on open</b> (looks up "undefined,undefined").</td><td><code>screens/Profile/SelectYourLocationScreen.tsx:57</code></td></tr>
+<tr><td><b>Lab pincode can only be typed if location permission is on.</b> "Apply" can be tapped with fewer than 6 digits, and "Use Current Location" fills the box without applying.</td><td><code>Diagnostic/AllLabTestScreen.tsx:703</code>, <code>sheets/SelectManualLocationSheet.tsx:227</code></td></tr>
+<tr><td><b>Buying a plan overwrites the profile Address</b> without telling the person.</td><td>Core <code>patient_plans/Patient_plans_model.js:1468</code></td></tr>
+</table></div>
+
+<h2 id="dead">Dead code <small>not reachable in the app</small></h2>
+<div class="tbl"><table>
+<tr><th>What</th><th>Why it never shows</th></tr>
+<tr><td>Device purchase cart, "Picked Location" map, its address form and select sheet</td><td>The Device Purchase stack is never navigated to. Its form also offers "Office", which the backend refuses, and hard-codes pincode 308020.</td></tr>
+<tr><td>Lab test cart (older)</td><td>Route registered, never opened</td></tr>
+<tr><td><code>BottomSheetSelectAddress</code>, <code>sheets/LocationBottomSheet</code>, old <code>HomeHeader</code></td><td>Not imported anywhere</td></tr>
+<tr><td><code>AddPincodeSheet</code>, <code>LOCATION_BOTTOM_SHEET</code>, <code>HOME_GRANT_LOCATION</code></td><td>Imported or registered, never shown</td></tr>
+<tr><td>"Get my device location" on Select your location</td><td>Commented out</td></tr>
+</table></div>
+<p class="src">Not exact in this doc: the map is a stand-in, the lab cart around the address row is simplified, Android system dialogs are not shown, and the Paper text field animation is drawn in its resting state.</p>
+</div>
+
+<script>
+const I="img/address-ref/";
+const back='<svg viewBox="0 0 24 24" fill="none"><path d="M15 19l-7-7 7-7" stroke="#313131" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const sb='<div class="sbr"><span>9:41</span><i>●●● ▮</i></div>';
+const hd=t=>`<div class="hd">${back}<b>${t}</b></div>`;
+const phone=(inner,cap,sub)=>`<div class="pcol"><div class="phone"><div class="scr sf">${sb}${inner}</div></div><div class="cap"><strong>${cap}</strong>${sub||""}</div></div>`;
+const map=(o)=>`<div class="map"><div class="park" style="left:30px;top:120px;width:110px;height:70px"></div><div class="park" style="right:40px;top:300px;width:90px;height:120px"></div><img class="pin${o?" o":""}" src="${I}locationMarker.png" alt=""></div>`;
+const radios=(sel="Home")=>`<div class="atype"><b>Address Type</b><div class="radios">${["Home","Work","Other"].map(t=>`<span><i class="${t===sel?"on":""}"></i>${t}</span>`).join("")}</div></div>`;
+const card=(type,addr,menu)=>`<div class="ac"><div class="ic"><img src="${I}${type==="Home"?"home.svg":"PersonsLocation.svg"}" alt=""></div><div class="tx"><b>${type}</b><span>${addr}</span></div>${menu!==false?`<div class="dots"><img src="${I}three-dot.svg" alt="">${menu==="open"?`<div class="menu"><div><img src="${I}editicon.svg" alt="">Edit</div><hr><div><img src="${I}deletIcon.svg" alt="">Delete</div></div>`:""}</div>`:""}</div>`;
+const A1="B-402, Shivalik Heights, Prahlad Nagar, Ahmedabad, Gujarat 380015, India";
+const A2="3rd floor, Tatva House, SG Highway, Bodakdev, Ahmedabad, Gujarat 380054, India";
+const listSheet=(body,addNew=true)=>`<div class="sheet"><div class="ind"></div><div style="display:flex;justify-content:space-between;align-items:center;margin:0 17.14px"><div class="h3" style="margin:11.94px 0">Select Address</div>${addNew?`<div class="addnew"><img src="${I}addLocation.png" style="filter:none" alt="">Add New</div>`:""}</div><div class="sep"></div>${body}</div>`;
+const behind=()=>`${hd("Lab Test Cart")}<div class="body"><div style="padding-top:8px"><div class="ghost"></div><div class="ghost"></div><div class="ghost s"></div></div><div class="dim"></div>`;
+const empty=(btn)=>`<div class="cen" style="padding:8px 17.14px 6px"><img src="${I}selectLocation.svg" style="width:42px" alt=""><div class="desc" style="font-size:14.26px;color:#313131;margin:10px 0 4px">No address present.</div><div class="desc" style="line-height:21.94px">Granting location permission will ensure accurate location</div></div><div style="padding-top:23.88px">${btn}</div>`;
+
+// list
+document.getElementById("p-list").innerHTML=[
+ phone(behind()+listSheet(`<div class="alist">${card("Home",A1)}${card("Work",A2)}${card("Other","Flat 12, Navrangpura, Ahmedabad")}</div>`)+"</div>","With saved addresses","Home gets a house icon, Work and Other a person pin. Tap a row to pick it."),
+ phone(behind()+listSheet(`<div class="alist">${card("Home",A1,"open")}${card("Work",A2)}</div>`)+"</div>","Three dots open","Edit goes to Confirm Location with the address. Delete removes it at once, with no confirm."),
+ phone(behind()+listSheet(empty('<div class="btn">Add Address</div>'),false)+"</div>","No saved addresses","\"Add New\" is hidden; the big button does the same. This also shows while the list is loading."),
+].join("");
+
+// confirm location
+const clb=(addr,state)=>`<div class="clb"><div class="uclw"><span class="ucl"><img src="${I}my_location.svg" alt="">Use Current Location</span></div><div class="card"><div class="row"><img src="${I}locationActive.svg" alt=""><div style="flex:1"><div class="h3" style="font-size:17px;line-height:22px">${addr}</div><div class="desc">${state}</div></div></div><div style="margin-top:18px" class="btn" style="margin:18px 0 0">Add Complete Address</div></div></div>`;
+document.getElementById("p-confirm").innerHTML=[
+ phone(hd("Confirm Location")+`<div class="body">${map()}<div class="search"><img src="${I}search.svg" alt="">Search for area, street name...</div>${clb("B-402, Shivalik Heights, Prahlad Nagar, Ahmedabad, Gujarat 380015, India","Gujarat")}</div>`,"Pin on current position","The address under the pin is one line of Google's full address, plus the state."),
+ phone(hd("Confirm Location")+`<div class="body">${map()}<div class="search"><img src="${I}search.svg" alt="">Search for area, street name...</div>${clb("","")}<div class="toast"><b>Something went wrong</b><small>Shows Google's or the GPS error message as it comes</small></div></div>`,"GPS or lookup error","A red popup with the raw error text. The pin stays on Ahmedabad (23.11, 72.54)."),
+ phone(`<div class="hd">${back}<div class="in fill" style="margin:0 0 0 12px;flex:1;height:44px">Prahlad</div></div><div class="body" style="padding:6px 17.14px">${["Prahlad Nagar, Ahmedabad, Gujarat","Prahladnagar Garden, Ahmedabad","Prahlad Nagar Road, Satellite"].map(t=>`<div style="padding:13px 0;border-bottom:1px solid #EEE;font:400 14px -apple-system,system-ui;color:#313131">${t}</div>`).join("")}</div>`,"Search","Tapping the search pill opens Google Places search with placeholder \"Search\". Picking a result moves the pin."),
+].join("");
+
+// form
+const form=(pin,house,street,o={})=>`<div class="sheet"><div style="margin-top:17.9px"></div><div class="h3" style="padding:0 22.69px;margin-bottom:14.33px">Enter Address</div><div class="sep"></div><div class="disc">Disclaimer: We need this information to deliver your product &amp; for collecting test samples</div>
+<div class="in ${o.lock?"lock":pin?"fill":"ph"}"><label>Enter Pincode *</label><span class="t">${pin}</span></div>
+<div class="in ${house?"fill":"ph"}"><label>House Number and Building *</label><span class="t">${house}</span></div>
+<div class="in ${street?"fill":"ph"}"><label>Street Name *</label><span class="t">${street}</span></div>
+${radios(o.type)}<div class="btn ${o.off?"off":""}">Save Address</div></div>`;
+const formWrap=(f,t)=>hd("Confirm Location")+`<div class="body">${map()}<div class="dim"></div>${f}${t||""}</div>`;
+document.getElementById("p-form").innerHTML=[
+ phone(formWrap(form("380015",A1,"",{lock:1,off:1})),"Just opened from the map","Pincode greyed out because Google found one. House is pre-filled with the whole Google address. Street is empty, so Save is grey."),
+ phone(formWrap(form("380015",A1,"Near Prahlad Nagar Garden",{lock:1}))+"","Ready to save","All three filled and pincode longer than 5 digits. Home is picked by default."),
+ phone(formWrap(form("","","",{off:1})),"Google found no pincode","The only case where the pincode can be typed: number pad, 6 digits."),
+ phone(formWrap(form("999999","12, Lake View","Ring Road"),'<div class="toast"><b>Please enter valid pincode</b></div>'),"Pincode Google does not know","Checked with Google on Save, not against the lab's service area."),
+].join("");
+
+// cart
+const cartrow=(addr,link)=>`<div class="cartrow"><img src="${I}${addr?"home.svg":"PersonsLocation.svg"}" style="width:24px" alt=""><div class="tx" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${addr||"Select Address"}</div><a>${link}</a></div>`;
+document.getElementById("p-cart").innerHTML=[
+ phone(hd("Lab Test Cart")+`<div class="body"><div style="padding-top:8px"><div class="ghost"></div><div class="ghost"></div></div>${cartrow("","Add Address")}<div class="bottom"><div class="btn off">Select Patient</div></div></div>`,"No address yet","\"Select Patient\" is disabled until an address is chosen."),
+ phone(hd("Lab Test Cart")+`<div class="body"><div style="padding-top:8px"><div class="ghost"></div><div class="ghost"></div></div>${cartrow(A1,"Change")}<div class="bottom"><div class="btn">Select Patient</div></div></div>`,"Address chosen","Starts from the address saved on the cart. \"Change\" opens the Select Address sheet."),
+].join("");
+
+// plan
+document.getElementById("p-plan").innerHTML=[
+ phone(hd("Lab Test Cart")+`<div class="body"><div style="padding-top:8px"><div class="ghost"></div><div class="ghost"></div></div><div class="dim"></div><div class="sheet" style="padding:0 19.1px 30px"><div style="padding-top:17.9px"><div style="font:700 20px -apple-system,system-ui;color:#313131">Add Address to Plan</div><div style="margin-top:17.9px;font:400 14.26px/19px -apple-system,system-ui;color:#616161">Selected Plan does not contain any address associated. You have to add address to this plan to proceed further</div></div><div style="padding-top:28.66px"><div class="btn" style="margin:0">Add Address</div></div></div></div>`,"Plan has no address","Cannot be swiped away or closed. Comes back each time the cart opens until the plan has one."),
+ phone(hd("Lab Test Cart")+`<div class="body"><div style="padding-top:8px"><div class="ghost"></div><div class="ghost"></div></div><div class="cartrow" style="border:1px solid #E0E0E0;border-radius:13px;padding:12px"><img src="${I}home.svg" style="width:24px" alt=""><div class="tx">${A1}</div></div><div class="bottom"><div class="btn">Select Patient</div></div></div>`,"Plan has an address","Shown read only in the test summary, with no Change link."),
+].join("");
+
+// vivitra
+const ostep=n=>`<div class="ostep">${[1,2,3].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>`;
+const osearch=(t="Search for area, street name...")=>`<div class="search"><img src="${I}search.svg" alt="">${t}</div>`;
+const vstep=(sel,cta,sub,o={})=>`${hd(o.h||"Claim Free Vivitra (Trastuzumab)")}<div class="body onco">${o.steps===false?"":ostep(3)}${o.t===null?"":`<div class="otitle">${o.t||"Add Address"}</div>`}${sub?`<div class="osub">${sub}</div>`:'<div style="height:14px"></div>'}<div class="omapbox">${map(1)}${osearch(o.ph)}<div style="position:absolute;bottom:12px;left:0;right:0;text-align:center;z-index:2"><span class="ucl o"><img src="${I}my_location.svg" style="filter:hue-rotate(-140deg) saturate(2)" alt="">Use Current Location</span></div></div><div class="osel"><div class="row"><img src="${I}locationActive.svg" alt=""><b>${sel}</b>${o.change===false?"":"<a>Change</a>"}</div></div>${o.cta===false?"":`<div class="ofoot"><div class="ocb sec">Back</div><div class="ocb">${cta}</div></div>`}${o.extra||""}</div>`;
+const VSUB="Your free Vivitra (Trastuzumab) will be delivered on this address (this can be different from your home address)";
+const oform=(disc,btns,pin,house,street,o={})=>`<div class="dim"></div><div class="sheet ofs"><div style="margin-top:17.9px"></div><div class="h3" style="padding:0 22.69px;margin-bottom:14.33px">Enter Address</div><div class="sep"></div>${disc?`<div class="odisc">${disc}</div>`:""}
+<div class="in ${o.lock?"lock":pin?"fill":"ph"}"><label>Enter Pincode *</label><span class="t">${pin}</span></div>
+<div class="in ${house?"fill":"ph"}"><label>House Number and Building *</label><span class="t">${house}</span></div>
+<div class="in ${street?"fill":"ph"}"><label>Street Name *</label><span class="t">${street}</span></div>${radios()}</div><div class="ofoot" style="z-index:7">${btns}</div>`;
+const vlist=`<div class="dim"></div><div class="sheet onco" style="z-index:7"><div class="ind"></div><div style="display:flex;justify-content:space-between;align-items:center;margin:0 17.14px"><div class="h3" style="margin:11.94px 0">Select Address</div><div class="addnew" style="color:#F15233"><img src="${I}addLocation.png" style="filter:hue-rotate(-140deg) saturate(2)" alt="">Add New</div></div><div class="sep"></div><div class="alist">${card("Home",A1,false)}${card("Work",A2,false)}</div></div>`;
+document.getElementById("p-viv").innerHTML=[
+ phone(vstep("-","Add Address",VSUB,{cta:false,extra:vlist}),"Saved addresses exist","The list opens by itself. No Edit or Delete on cards."),
+ phone(vstep(A1,"Proceed",VSUB),"Address picked","If it already has a pincode, Proceed goes straight to review and nothing new is saved."),
+ phone(vstep("-","Add Address",VSUB),"No address yet","Selected card shows \"-\". The button opens the form."),
+ phone(vstep(A1,"",VSUB,{cta:false,extra:oform("Disclaimer: Your free Vivitra (Trastuzumab) will be delivered on this address (this can be different from your home address)",'<div class="ocb sec">Back</div><div class="ocb off">Proceed</div>',"380015",A1,"",{lock:1})}),"Vivitra form","Same fields and checks as the GoodFlip form, with a light blue disclaimer and ONCO buttons. Proceed stays grey until filled."),
+].join("");
+
+// vivitra change
+document.getElementById("p-vch").innerHTML=[
+ phone(vstep(A1,"",`Your free Nivolumab will be delivered on this address (this can be different from your home address)`,{h:"Change Address",t:null,steps:false,cta:false,ph:"Search for area,stree name...",extra:`<div class="bottom"><div class="btn" style="background:#299D6B">Add Complete Address</div></div>`}),"Change Address","Says Vivitra (Trastuzumab) or Nivolumab by the person's drug. Note the typo in the search box."),
+ phone(vstep(A1,"",`Your free Nivolumab will be delivered on this address (this can be different from your home address)`,{h:"Change Address",t:null,steps:false,cta:false,extra:oform("Disclaimer: Your free Vivitra (Trastuzumab) will be delivered on this address (this can be different from your home address)",'<div class="ocb full">Add Address</div>',"380015",A1,"Near Prahlad Nagar Garden",{lock:1})}),"Form from Change Address","No Back button here; the one button reads \"Add Address\"."),
+].join("");
+
+// bilypsa / prostate
+const steps2=n=>`<div class="ostep">${[1,2].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>`;
+document.getElementById("p-bil").innerHTML=[
+ phone(vstep("-","Add Address","",{h:"Ayushman Liver Program",change:false}),"Bilypsa, step 3","No line under the title and no Change link. Asks for location when the step opens."),
+ phone(vstep(A1,"",`Your FREE gel pack will be delivered to this address`,{h:"Prerak Care Program",steps:false,change:false,cta:false,extra:oform("",'<div class="ocb sec">Back</div><div class="ocb">Proceed</div>',"380015",A1,"Near Prahlad Nagar Garden",{lock:1})}).replace('<div class="otitle">',steps2(2)+'<div class="otitle">'),"Prostate with the shared form","Bilypsa and Prostate share this form: no disclaimer, Back and Proceed."),
+ phone(vstep(A1,"Proceed",`Your FREE gel pack will be delivered to this address`,{h:"Prerak Care Program",steps:false,t:"Edit Address",change:false}),"Prostate, editing from review","Title changes to Edit Address and the step bar is hidden. The saved address is meant to prefill but does not (bug)."),
+].join("");
+
+// permission
+document.getElementById("p-perm").innerHTML=[
+ phone(behind()+`<div class="sheet cen" style="padding:0 17.14px 30px"><div class="ind"></div><img src="${I}locationInactive.svg" style="width:56px;margin:22px 0 10px" alt=""><div class="h3">Device location not enabled</div><div class="desc" style="margin:8px 0 22px;font-size:14px">Granting location permission will ensure accurate location</div><div class="btn" style="margin:0">Grant</div></div></div>`,"No permission yet","Grant asks the system. In lab flows it then opens Confirm Location; in Vivitra and Bilypsa it just closes."),
+ phone(behind()+`<div class="alert" style="z-index:8">Please allow required permissions from settings
+1. Location<div class="ab"><span>CANCEL</span><span>SETTING</span></div></div></div>`,"Blocked before","Alert with a link to the phone's Settings."),
+].join("");
+
+// location only
+const prow=(t,v,edit)=>`<div class="eb"><div class="tr"><span class="t">${t}</span><span class="pill">${edit||"Edit"}</span></div>${v}</div>`;
+document.getElementById("p-loc").innerHTML=[
+ phone(hd("My Profile")+`<div class="pbd">${prow("Location",'<div class="v">Ahmedabad, Gujarat</div>')}${prow("Address",`<div class="v">${A1}</div>`)}</div>`,"My Profile, Location and Address rows","Location opens Select your location. Address is edited in place."),
+ phone(hd("My Profile")+`<div class="pbd">${prow("Location",'<div class="v">Ahmedabad, Gujarat</div>')}${prow("Address",'<textarea></textarea><div class="err">Please enter address</div>',"Save")}</div>`,"Address row, saving empty","Up to 300 characters. Saved shows \"Profile updated successfully\"; failure shows \"Something went wrong!\"."),
+ phone(hd("Select your location")+`<div class="body"><div class="dd"><b>Select State</b><div class="f">Gujarat <span>⌄</span></div></div><div class="dd"><b>Select City</b><div>Select <span>⌄</span></div></div><div class="bottom"><div class="btn">Submit</div></div><div class="toast" style="top:auto;bottom:100px"><b>Please select city</b></div></div>`,"Select your location","State and city open a search list. Submitting without a city shows \"Please select city\"."),
+ phone(hd("All Lab Tests")+`<div class="body"><div style="padding-top:8px"><div class="ghost"></div><div class="ghost"></div></div><div class="dim"></div><div class="sheet" style="padding:0 0 30px"><div class="ind"></div><div class="h3" style="margin:14px 17.14px 6px">Enter Location</div><div class="in fill" style="justify-content:space-between"><label>Enter Pincode</label><span>3800</span><span style="font:700 13.17px -apple-system;color:#9E9E9E">Apply</span></div><div style="margin:18px 17.14px 0"><span class="ucl"><img src="${I}my_location.svg" alt="">Use Current Location</span></div></div><div class="toast"><b>Sorry..! Currently we are not serving this pincode.</b></div></div>`,"Lab tests pincode","Apply turns active at 6 digits. Served: \"Yes! We serve this pincode.\""),
+ phone(`<div class="body onco" style="padding:24px 17.14px"><div class="otitle" style="margin:20px 0 0">Please enter your location</div><div class="osub" style="margin:4px 0 22px">Provide information to personalise your care experience</div><div class="dd" style="margin:0 0 14px"><b>Your State</b><div>Select Your State <span>⌄</span></div></div><div class="dd" style="margin:0"><b>Your city</b><div>Select Your city <span>⌄</span></div></div><div class="ofoot"><div class="ocb off full">Continue</div></div></div>`,"ONCO signup location","Bilypsa, Uterine Fibroid and Prostate only. Continue stays off until both are picked."),
+].join("");
+</script>
+</body>
+</html>
