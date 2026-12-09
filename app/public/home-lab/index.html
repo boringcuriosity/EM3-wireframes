@@ -101,7 +101,7 @@
   .ver[data-v="new"] .th { transform: translateX(100%); }
   .ver small { display: block; grid-column: 1 / -1; }
   .vnote { margin: 6px 16px 0; font-size: 12px; color: var(--muted); }
-  /* Black and white: the phone in greyscale, to judge hierarchy without colour. On unless ?bw=0 */
+  /* Black and white: the phone in greyscale, to judge hierarchy without colour. Off unless ?bw=1 (9 Dec: off by default) */
   .glass iframe { transition: filter .35s cubic-bezier(.33,1,.68,1); }
   body.bw .glass iframe { filter: grayscale(1); }
   .sw { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; cursor: pointer; }
@@ -194,7 +194,7 @@
 
   function render() {
     if (!LAB) return;
-    const bw = params().get('bw') !== '0'; document.body.classList.toggle('bw', bw); document.getElementById('bw').checked = bw;
+    const bw = params().get('bw') === '1'; document.body.classList.toggle('bw', bw); document.getElementById('bw').checked = bw;
     const vv = params().get('ver') === 'old' ? 'old' : 'new', V = document.getElementById('ver');
     V.dataset.v = vv; V.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === vv));
     document.getElementById('vnote').textContent = vv === 'old' ? 'The live app today, as replicated.' : 'Top nav with status folders: Today, Program, Devices.';
@@ -300,7 +300,7 @@
   });
   // the filter sits on the phone, not the screen, so switching it never reloads the screen
   document.getElementById('bw').addEventListener('change', e => {
-    const p = params(); e.target.checked ? p.delete('bw') : p.set('bw', '0');
+    const p = params(); e.target.checked ? p.set('bw', '1') : p.delete('bw');
     history.replaceState(null, '', p.toString() ? '?' + p : location.pathname); document.body.classList.toggle('bw', e.target.checked);
   });
   document.getElementById('reset').onclick = () => load(withDefault(new URLSearchParams()));

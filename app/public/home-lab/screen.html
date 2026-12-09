@@ -2174,8 +2174,8 @@
       <h2 class="sec-t">Manage</h2>
       <!-- three square action cards in a row (design-system action card: white, indigo-200 edge, 2px offset shadow), pictogram inside, name under -->
       <div class="qa">
-        <button class="qt" data-qk="oh"><span class="sq"><img src="a/qa-orders.png" alt=""></span><span class="cap">Orders</span></button>
         <button class="qt" data-qk="ap"><span class="sq"><img class="sm" src="a/qa-appointments.png" alt=""></span><span class="cap">Appointments</span></button>
+        <button class="qt" data-qk="oh"><span class="sq"><img src="a/qa-orders.png" alt=""></span><span class="cap">Orders</span></button>
         <button class="qt" data-say="Records opens"><span class="sq"><img class="sm" src="a/qa-records.png" alt=""></span><span class="cap">Records</span></button>
         <button class="qt" data-href="referral.html"><span class="sq"><img class="big" src="a/qa-refer.png" alt=""></span><span class="cap">Referral</span></button>
       </div>
@@ -2567,6 +2567,8 @@ window.LAB = {
   // a device-only user lands on Devices; everyone else on Today, unless ?tab= says otherwise
   document.body.dataset.tab = ['today', 'prog', 'dev'].includes(q.get('tab')) ? q.get('tab') : q.get('prog') === 'none' && (q.get('devs') || '') ? 'dev' : 'today';
   // coming back from a screen opened here (Back), reopen the tab you left, not the one in the link
+  // anything still to book in Your next steps: a fresh open lands on Program (new Home, program users; an explicit ?tab= still wins)
+  if (!q.get('tab') && q.get('ver') !== 'old' && q.get('prog') !== 'none' && /:book(,|$)/.test(q.get('nxs') || 'lab:book,doc:book,coach:booked')) document.body.dataset.tab = 'prog';
   try { const t = sessionStorage.getItem('gfTab'); if (t && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') document.body.dataset.tab = t; } catch (e) {}
   (q.get('off') || '').split(',').filter(Boolean).forEach(id => document.querySelectorAll(`[data-sec="${id}"],[data-sub="${id}"]`).forEach(el => el.hidden = true));
 })();
@@ -3647,5 +3649,7 @@ if (new URLSearchParams(location.search).get('page') === 'more' && document.body
 document.addEventListener('click', e => { const c = e.target.closest('[data-href]'); if (!c) return; e.preventDefault(); location.href = c.dataset.href; });
 </script>
 <script src="onb.js"></script>
+<script src="tour.js"></script>
+<script src="coachflow.js"></script>
 </body>
 </html>

@@ -139,7 +139,7 @@
     <div class="body">
       <div class="grp"><h2>Journey</h2><div id="scs"></div></div>
       <div class="grp"><h2>Program</h2><div class="chips" id="progs"></div>
-        <p class="note">Header from Figma Program Overview. Copy from GPO UX "Onboarding Flow UX and Copy Changes". Bookings are simulated.</p></div>
+        <p class="note">Steps, sheets and toast: the onboarding prototype as it is (9 Dec). Header: Figma Program Overview. Bookings are simulated.</p></div>
     </div>
   </aside>
   <div class="stage" id="stage">
@@ -148,26 +148,38 @@
       <img class="bezel" src="../v7/frames/iphone-17-pro-cosmic-orange.webp" alt="" aria-hidden="true">
     </div>
   </div>
+  <aside class="panel" aria-label="After onboarding">
+    <header><h1>Home after onboarding</h1></header>
+    <div class="body">
+      <div class="grp"><h2>Tooltip tour</h2><div class="chips" id="tours"></div>
+        <p class="note">Plays on Home once onboarding is done (Let's start on the completion sheet). Coach sessions show as pending in Your next steps.</p></div>
+    </div>
+  </aside>
 <script>
 (() => {
-  const SC = [['welcome', 'Welcome sheet', 'First open: greeting, language, program, See my steps'], ['s0', 'Steps, nothing done', 'Start here on the lab test; tap any button to try it'],
-    ['checking', 'Back from Visit Health', 'Checking your booking. This can take a few minutes.'], ['lab', 'Lab test booked', 'Date, slot and lab; score is recommended next'],
-    ['sample', 'Sample collected', 'Report by Mon, 14 Dec'], ['ms', 'Score done, report pending', 'Your score: 218, completes with your lab report'],
-    ['report', 'Report ready', 'Doctor consultation recommended next'], ['done', 'All done', 'You are all set, next meet your coaches']];
-  const PR = [['diabetes', 'Diabetes'], ['pcos', 'PCOS']];
+  const SC = [['welcome', 'Welcome sheet', 'First open: greeting, language, program, See my steps'], ['s0', 'Steps, nothing done', 'Start here on the lab test; tap a button to open its sheet'],
+    ['lab', 'Lab test booked', 'Booked card; Metabolic Score is recommended next'], ['ms', 'Lab booked, score done', 'Score done, report still pending'],
+    ['sample', 'Sample collected', 'Waiting for the report'], ['report', 'Report ready', 'Doctor consultation recommended next'],
+    ['docb', 'Doctor booked', 'All three done: the completion sheet'], ['done', 'After the doctor call', 'Doctor call done'],
+    ['home', 'Home, onboarding done', 'The layer is gone; a short tour points at your program and coach sessions']];
+  const PR = [['diabetes', 'Diabetes'], ['pcos', 'PCOS']], TR = [['1', 'From the program card'], ['2', 'From Your next steps'], ['0', 'Off']];
   const glass = document.getElementById('glass'), fr = document.createElement('iframe'); fr.title = 'Home with onboarding'; glass.prepend(fr);
   const PATCH = `.gf-status{height:${getComputedStyle(document.documentElement).getPropertyValue('--status-h').trim()} !important} .gf-status>*{visibility:hidden !important} html{scrollbar-width:none !important} html::-webkit-scrollbar{display:none !important}`;
   fr.addEventListener('load', () => { const st = fr.contentDocument.createElement('style'); st.textContent = PATCH; fr.contentDocument.head.append(st); });
   const P = () => new URLSearchParams(location.search);
   function go() {
     const p = P(), sc = p.get('onb') || 'welcome', pr = p.get('obp') || 'diabetes';
-    const src = `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&onb=${sc}${pr === 'pcos' ? '&obp=pcos' : ''}`;
+    const tr = ['0', '2'].includes(p.get('tour')) ? p.get('tour') : '1';
+    const src = sc === 'home' ? `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book&cbk=1${tr !== '0' ? '&tour=' + tr : ''}`   // onboarding done: plain Home, coaches pending
+      : `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&onb=${sc}${pr === 'pcos' ? '&obp=pcos' : ''}`;
     fr.src = src; document.getElementById('bare').href = src;
     document.getElementById('scs').innerHTML = SC.map(([k, t, d], i) => `<label class="sc"><input type="radio" name="sc" value="${k}" ${k === sc ? 'checked' : ''}><span class="n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></label>`).join('');
+    document.getElementById('tours').innerHTML = TR.map(([k, l]) => `<label class="chip"><input type="radio" name="tr" value="${k}" ${sc === 'home' && k === tr ? 'checked' : ''}>${l}</label>`).join('');
     document.getElementById('progs').innerHTML = PR.map(([k, l]) => `<label class="chip"><input type="radio" name="pr" value="${k}" ${k === pr ? 'checked' : ''}>${l}</label>`).join('');
   }
   const set = (k, v) => { const p = P(); p.set(k, v); history.replaceState(null, '', '?' + p); go(); };
-  document.addEventListener('change', e => { if (e.target.name === 'sc') set('onb', e.target.value); if (e.target.name === 'pr') set('obp', e.target.value); });
+  document.addEventListener('change', e => { if (e.target.name === 'sc') set('onb', e.target.value); if (e.target.name === 'pr') set('obp', e.target.value); if (e.target.name === 'tr') { const p = P(); p.set('onb', 'home'); p.set('tour', e.target.value); history.replaceState(null, '', '?' + p); go(); } });
+  addEventListener('message', e => { if (e.data === 'onb:home') { const p = P(); p.set('onb', 'home'); p.delete('tour'); history.replaceState(null, '', '?' + p); go(); } });   // Let's start in the phone
   document.getElementById('replay').onclick = () => go();
   document.getElementById('copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText(location.href);
   const fit = () => { const h = innerHeight - 56, k = Math.min(1, h / document.querySelector('.phone').offsetHeight); document.documentElement.style.setProperty('--fit', k); };
