@@ -148,6 +148,7 @@
       <div class="grp"><h2>Who is this</h2><div id="who"></div></div>
       <details class="grp acc"><summary><h2>Sections</h2></summary><div id="secs"></div></details>
       <details class="grp acc"><summary><h2>Variations</h2></summary><div id="vars"></div></details>
+      <details class="grp acc" open><summary><h2>Your Program section</h2></summary><div id="psec"></div></details>
       <div class="grp"><h2>View</h2>
         <label class="sw"><span>Black and white<small>See the hierarchy without colour</small></span><input type="checkbox" id="bw"><span class="track"></span></label>
       </div>
@@ -216,12 +217,13 @@
 
     // a choice is current when every one of its params is in the URL; the empty choice when none of the group's are
     const has = s => [...new URLSearchParams(s)].every(([k, v]) => p.get(k) === v);
-    document.getElementById('vars').innerHTML = LAB.variations.map(v => {
+    const vgroup = list => (list || []).map(v => {
       const keys = new Set(v.choices.flatMap(([s]) => [...new URLSearchParams(s).keys()]));
       const cur = v.choices.find(([s]) => s && has(s)) || (![...keys].some(k => p.has(k)) && v.choices.find(([s]) => !s));
       return `<p class="vlabel">${v.label}</p>` + v.choices.map(([s, l]) =>
         `<label class="choice"><input type="radio" name="${v.key}" value="${s}" ${cur && cur[0] === s ? 'checked' : ''}>${l}</label>`).join('');
     }).join('');
+    document.getElementById('vars').innerHTML = vgroup(LAB.variations); document.getElementById('psec').innerHTML = vgroup(LAB.progsec);
   }
 
 
@@ -288,12 +290,13 @@
     [cur[i], cur[j]] = [cur[j], cur[i]];
     cur.join() === ids.join() ? p.delete('order') : p.set('order', cur); load(p);
   });
-  document.getElementById('vars').addEventListener('change', e => {
-    const v = LAB.variations.find(x => x.key === e.target.name); if (!v) return;
+  const onVar = e => {
+    const v = [...LAB.variations, ...(LAB.progsec || [])].find(x => x.key === e.target.name); if (!v) return;
     const p = params();
     v.choices.forEach(([s]) => new URLSearchParams(s).forEach((_, k) => p.delete(k)));
     new URLSearchParams(e.target.value).forEach((val, k) => p.set(k, val)); load(p);
-  });
+  };
+  document.getElementById('vars').addEventListener('change', onVar); document.getElementById('psec').addEventListener('change', onVar);
   document.getElementById('ver').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]'); if (!b) return;
     const p = params(); b.dataset.v === 'old' ? p.set('ver', 'old') : p.delete('ver'); load(p);
