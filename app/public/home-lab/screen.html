@@ -687,6 +687,8 @@
   body:not([data-ver="new"]) [data-sec="quick"] { display: none !important; }
   body[data-ver="new"] [data-sec="refer"] { display: none !important; }
   [data-sec="quick"] .qt[hidden] { display: none !important; }
+  body:not([data-ver="new"]) [data-sec="pfoot"] { display: none !important; }   /* the Milind footer is new Home only */
+  body[data-dvo] [data-sec="next"], body[data-dvo] [data-sec="upcoming"] { display: none !important; }   /* device only: no program, so no program next steps on any tab */
   .qt-care { display: none !important; } body[data-user="free"] .qt-care { display: flex !important; }   /* free: Care program, Appointments, Orders, Log medicines */
   body[data-user="free"] [data-sec="quick"] .qt:has(img[src*="qa-assessments"]) { display: none !important; }   /* Quick actions carry Referral, so the Refer & Earn card steps aside on new Home */   /* Quick actions are back on new Home only: Order history, Appointments, Live sessions, Referral */
   /* Program tab sign-off */
@@ -1340,6 +1342,7 @@
   body[data-dwv="b"] .dwr { padding:0 12px; border-radius:12px; border:1px solid #E0EAFF; box-shadow:2px 2px 0 #C7D7FE; background:#fff; }
   body[data-dwv="b"] .dwn-i { min-height:52px; } body[data-dwv="b"] .dwn-i + .dwn-i { border-top-color:#E4E7EC; }
   body[data-dwv="b"] .dwn .dch { display:block; width:18px; height:18px; flex-shrink:0; } body[data-dwv="b"] .dwn-i em + .dch { margin-left:-4px; }
+  .dch .nm { display: inline-flex; align-items: center; gap: 8px; } .dch .dnew { flex: none; font: 500 11px/1 Roboto, sans-serif; font-style: normal; color: #039855; padding: 4px 7px; border-radius: 6px; border: 1px solid transparent; background: linear-gradient(90deg,#D1FADF,#ECFDF3 30%,#ECFDF3 70%,#D1FADF) padding-box, linear-gradient(90deg,#6CE9A6,#A6F4C5) border-box; }   /* New tag on a device card, like the side menu's */
   body:not([data-dwv]) .dwn-i span:has(+ em) { flex:none; } body:not([data-dwv]) .dwn-i em { margin-right:auto; }   /* New sits right after the label */
   body[data-dwv="b"] .dwh { margin-bottom:8px; padding:12px; border-radius:12px; border:1px solid #E0EAFF; box-shadow:2px 2px 0 #C7D7FE; }
   /* c */
@@ -2682,7 +2685,7 @@ window.LAB = {
 
   // ---------- the day (the pillar screens' own sample plans) ----------
   const MEALS = [
-    { id: 'pre', name: 'Early morning', from: 360, to: 420, opts: [[f('Jeera water', '1 glass', 1, 0, .7, 0)], [f('Black tea with cinnamon', '1 cup', 1, 0, 2.5, 0)]],
+    { id: 'pre', name: 'Morning snack', from: 360, to: 420, opts: [[f('Jeera water', '1 glass', 1, 0, .7, 0)], [f('Black tea with cinnamon', '1 cup', 1, 0, 2.5, 0)]],
       tips: [['Drink warm methi seed water before breakfast', 'Soak a spoon of seeds overnight. Drink the water first thing.'],
              ['Have your first glass of water before tea', 'It wakes your body up gently after the night.']] },
     { id: 'bf', name: 'Breakfast', from: 480, to: 600, opts: [
@@ -3618,7 +3621,7 @@ if (new URLSearchParams(location.search).get('page') === 'more' && document.body
   document.getElementById('devStack').innerHTML = stackOrder.map(k => { const d = D[k];
     const lab = k === stackOrder[0] ? `<p class="dadd">${anyOwned ? 'Your active devices' : 'Smart devices'}</p>` : anyOwned && k === firstNew ? '<p class="dadd">Add more devices</p>' : '';   // none connected: Smart devices; some: Your active devices, then Add more devices   // owned devices under one label, the rest under another
     return lab + `<div class="skin dev fresh dcard${d.state ? '' : ' pitching'}" data-dev="${k}">
-      <div class="dch"><span class="ic"><img src="${d.ic.includes('/') ? d.ic : '../home-new/a/' + d.ic}" alt=""></span><span class="nm"><b>${TITLE[k]}</b></span>${chip(k, d)}</div>
+      <div class="dch"><span class="ic"><img src="${d.ic.includes('/') ? d.ic : '../home-new/a/' + d.ic}" alt=""></span><span class="nm"><b>${TITLE[k]}</b>${k === 'ring' ? '<em class="dnew">New</em>' : ''}</span>${chip(k, d)}</div>
       ${d.state ? d.on(d.state) : d.pitch().replace('Connect ' + d.name + '<', 'Connect<')}</div>`; }).join('');
   const nOn = stackOrder.filter(k => rank(k) === 0).length;
   document.querySelector('[data-go="dev"] .st').innerHTML = nOn ? '<i class="dot"></i>' + nOn + ' Active' : 'Add one';

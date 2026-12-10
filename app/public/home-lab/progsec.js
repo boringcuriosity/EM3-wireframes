@@ -3,6 +3,7 @@
    partner CGM). ?pss=a..i picks the scenario from the panel's "Your Program section" group. Replaces the band's chips and rail. */
 (function () {
   const band = document.querySelector('[data-sec="program"]'); if (!band) return;
+  if (new URLSearchParams(location.search).get('ver') === 'old') return;   // old Home (deck's Home today slide) keeps its original program rail, no Live Sessions card
   if (new URLSearchParams(location.search).get('onb')) return;   // the onboarding layer keeps its own layout; Home after onboarding uses this section
   const q = new URLSearchParams(location.search), S = 'abcdefghij'.includes(q.get('pss') || '-') ? q.get('pss') : 'a';
   const REF = '../v7/img/home-ref/', IMG = 'https://aztatvaprodstorage.blob.core.windows.net/goodflip/';
