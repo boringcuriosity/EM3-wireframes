@@ -19,7 +19,6 @@
 
   const css = `
   body[data-onb][data-tab="prog"] main > :not([data-sec="onb"]) { display: none !important; }   /* while onboarding, the Program tab is only the steps */
-  body[data-onb] .fab { display: none !important; }   /* no Kaira button for now */
   /* refined sheets, GoodFlip language: title top left, circle X top right, no handle, max 90%; one sheet at a time is rebuilt here (lab test first) */
   .gsc { position: fixed; inset: 0; z-index: 2147481000; background: rgba(16,24,40,.45); opacity: 0; pointer-events: none; transition: opacity .3s; }
   .gsc.on { opacity: 1; pointer-events: auto; }
@@ -199,7 +198,7 @@
   const gsc = document.createElement('div'); gsc.className = 'gsc'; const gsh = document.createElement('div'); gsh.className = 'gsh'; gsh.setAttribute('role', 'dialog');
   document.body.append(gsc, gsh);
   const ARR = '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const HOME_TOUR = 'index.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book&tour=1';   // onboarding done: Home lab, coach tour
+  const HOME_TOUR = 'index.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1&tour=1';   // onboarding done: Home lab, coach tour
   const NATIVE = {
     labs: () => `<button class="x" data-gx aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>
       <div class="hd"><img src="a/onb/p/04adafdf97d8.png" alt=""><div><h3>Book your lab test</h3><p>Your doctor needs this report. It's free with your plan.</p></div></div>
@@ -270,6 +269,43 @@
       vh.querySelectorAll('.vsl.vop').forEach(o => o !== sl && o.classList.remove('vop')); if (sl) sl.classList.toggle('vop');
     });
   }
+  // Kaira's speech bubble beside the floating button: once, after a few seconds, unless a sheet or flow is open.
+  // Focus: the screen dims softly around the button, the button glows in Kaira's indigo and teal, Kaira types, then speaks.
+  function kbub() {
+    const f = document.getElementById('kfab'); if (!f || !f.getClientRects().length || gsh.classList.contains('on') || document.querySelector('.vh, .zms, .dq')) return;
+    const st = document.createElement('style'); st.textContent = `
+      .kdim { position: fixed; inset: 0; z-index: 59; pointer-events: none; opacity: 0; transition: opacity .6s ease-out;
+        background: radial-gradient(220px 220px at var(--kx) var(--ky), rgba(16,24,40,0) 0%, rgba(16,24,40,0) 22%, rgba(16,24,40,.32) 100%); } .kdim.on { opacity: 1; }
+      .kglo { position: fixed; z-index: 59; width: 60px; height: 60px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .5s ease-out;
+        box-shadow: 0 0 0 0 rgba(68,76,231,.45), 0 0 28px 8px rgba(68,231,231,.35); animation: kglo 2.4s ease-in-out infinite; } .kglo.on { opacity: 1; }
+      @keyframes kglo { 0%, 100% { box-shadow: 0 0 0 0 rgba(68,76,231,.35), 0 0 24px 6px rgba(68,231,231,.28); } 50% { box-shadow: 0 0 0 10px rgba(68,76,231,0), 0 0 36px 12px rgba(68,231,231,.42); } }
+      .kbub { position: fixed; z-index: 61; max-width: 236px; padding: 14px 34px 14px 16px; border: 1.5px solid transparent; border-radius: 18px 18px 6px 18px;
+        background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #444CE7, #8098F9 45%, #44E7E7) border-box;
+        box-shadow: 0 14px 34px -8px rgba(68,76,231,.35), 0 0 24px rgba(68,231,231,.18); font: 400 14px/20px Roboto, sans-serif; color: #475467;
+        transform-origin: 100% 100%; opacity: 0; transform: translateY(8px) scale(.94); transition: opacity .35s ease-out, transform .5s cubic-bezier(.2,.8,.2,1); cursor: pointer; }
+      .kbub.on { opacity: 1; transform: none; }
+      .kbub .kn { display: block; margin-bottom: 2px; font: 700 11px/14px Roboto, sans-serif; letter-spacing: .8px; background: linear-gradient(90deg, #444CE7, #3BB8C9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .kbub b { display: block; font-weight: 600; color: #101828; }
+      .kbub .ktx { display: none; } .kbub.said .ktx { display: block; animation: ktx .4s ease-out; } @keyframes ktx { from { opacity: 0; transform: translateY(3px); } }
+      .kbub .kty { display: flex; gap: 4px; height: 20px; align-items: center; } .kbub.said .kty { display: none; }
+      .kbub .kty i { width: 6px; height: 6px; border-radius: 50%; background: #8098F9; animation: kty 1s ease-in-out infinite; } .kbub .kty i:nth-child(2) { animation-delay: .15s; } .kbub .kty i:nth-child(3) { animation-delay: .3s; }
+      @keyframes kty { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+      .kbub button { position: absolute; right: 9px; top: 9px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: #F2F4F7; color: #667085; font-size: 11px; line-height: 20px; padding: 0; cursor: pointer; }
+      @media (prefers-reduced-motion: reduce) { .kbub, .kbub .ktx, .kdim, .kglo { transition: opacity .2s linear; transform: none; animation: none; } }`;
+    document.head.append(st);
+    const r = f.getBoundingClientRect(), mk = c => Object.assign(document.createElement('div'), { className: c });
+    const dim = mk('kdim'), glo = mk('kglo'), b = mk('kbub');
+    dim.style.setProperty('--kx', r.left + r.width / 2 + 'px'); dim.style.setProperty('--ky', r.top + r.height / 2 + 'px');
+    Object.assign(glo.style, { left: r.left + r.width / 2 - 30 + 'px', top: r.top + r.height / 2 - 30 + 'px' });
+    b.setAttribute('role', 'status');
+    b.innerHTML = '<span class="kn">KAIRA</span><span class="kty" aria-hidden="true"><i></i><i></i><i></i></span><span class="ktx"><b>Hey, have a question?</b>Ask me anything about your steps. I\'m here to help.</span><button aria-label="Close">✕</button>';
+    b.style.right = innerWidth - r.left + 10 + 'px'; b.style.bottom = innerHeight - r.bottom + 12 + 'px';
+    document.body.append(dim, glo, b);
+    requestAnimationFrame(() => { dim.classList.add('on'); glo.classList.add('on'); b.classList.add('on'); });
+    setTimeout(() => b.classList.add('said'), 1100);
+    const bye = () => { [dim, glo, b].forEach(e => e.classList.remove('on')); setTimeout(() => [dim, glo, b].forEach(e => e.remove()), 600); };
+    b.onclick = bye; f.addEventListener('click', bye, { once: true }); setTimeout(bye, 10000);
+  }
   const gclose = () => { gsh.classList.remove('on'); gsc.classList.remove('on'); };
   gsc.addEventListener('click', gclose);
   gsh.addEventListener('click', e => {
@@ -300,5 +336,6 @@
     P = d; page();
     const pg = document.querySelector('[data-go="prog"]'); if (pg && B.dataset.tab !== 'prog') pg.click();
     if (SC === 'welcome') setTimeout(() => sheet('wel'), 500);
+    setTimeout(kbub, 4000);   // Kaira offers help a few seconds in
   });
 })();

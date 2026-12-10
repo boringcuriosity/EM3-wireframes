@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Profile (old)</title>
+<!-- The live app's My Profile as it is (MyprofileScreen.tsx), for the old Home. Drawn by the same replica as v7/profile-screen-variations.html;
+     sample data matches the new profile. Connect Doctor Profile opens the practice ID screen. -->
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #F9F9FF; overscroll-behavior-y: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.gf-status { height: 54px; background: #fff; }
+/* ===== app replica: MyTatva-RN at 375x812 (size-matters, base 350x680): s ×1.0714, vs ×1.1941, mvs ×1.0971, ms ×1.0357 ===== */
+.sf{font-family:-apple-system,"SF Pro Display","SF Pro Text",system-ui,sans-serif;letter-spacing:0;color:#1B053C}
+.mn{font-family:Manrope,sans-serif;letter-spacing:0}
+.scr375{width:375px;flex:none}
+.phone{flex:none;width:391px;border:8px solid #101828;border-radius:44px;overflow:hidden;background:#fff;position:relative}
+.phone .scr{height:780px;overflow:hidden;position:relative;background:#fff}
+#pages-row .phone .scr{height:auto;min-height:780px}
+.sbr{height:47px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 15px -apple-system,system-ui;color:#000;background:#fff}
+.sbr i{font-style:normal;font-size:12px;letter-spacing:2px}
+/* header (atoms/Header.tsx + MyprofileScreen styles) */
+.hd{background:#fff;padding:19.29px 17.14px;display:flex;align-items:center}
+.hd svg{width:24px;height:24px;flex:none}
+.hd b{font:700 17.55px/20px -apple-system,"SF Pro Display",system-ui;color:#313131;margin-left:12.86px}
+.bd{background:#F9F9FF;border-radius:16.57px 16.57px 0 0;padding:0 17.14px 24px;min-height:640px}
+.shadow{box-shadow:0 0 4px rgba(33,33,33,.2)}
+/* ProfileInfo */
+.pi{background:#fff;margin-top:32.24px;border-radius:8.78px;padding:15.52px 7.5px;display:flex;align-items:center}
+.pi .av{position:relative;flex:none;width:87.77px;height:87.77px}
+.pi .av img.ph{width:87.77px;height:87.77px;border-radius:50%;object-fit:cover;display:block}
+.pi .av .ph.ini{width:87.77px;height:87.77px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#D0D5DD;color:#fff;font:600 28px -apple-system,system-ui}
+.pi .bdg{position:absolute;bottom:5.97px;right:6.43px;width:26.33px;height:26.33px;border-radius:50%;background:#299D6B;display:flex;align-items:center;justify-content:center;transform:translate(35%,35%)}
+.pi .tx{margin-left:19.29px;flex:1;min-width:0}
+.pi .nm{font:600 16.46px/19.09px -apple-system,system-ui;text-transform:capitalize;color:#1B053C}
+.pi .r{display:flex;align-items:center;margin-top:5.97px}
+.pi .r.first{margin-top:10.75px}
+.pi .r.top{align-items:flex-start}
+.pi .r svg{flex:none}
+.pi .r span{font:500 12.62px/16.71px -apple-system,system-ui;margin-left:10.71px;color:#1B053C;flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+/* ProfileEditBox + IndicationList frame */
+.eb{background:#fff;margin-top:17.91px;border-radius:8.78px;padding:17.91px 8.57px 17.91px 21.43px}
+.eb.last{margin-bottom:23.88px}
+.eb .tr{display:flex;justify-content:space-between;align-items:center}
+.eb .t{font:600 16.46px/19.09px -apple-system,system-ui;color:#1B053C}
+.eb .pill{border:1px solid #299D6B;border-radius:4.39px;padding:2.39px 23.57px;font:600 10.97px/13px -apple-system,system-ui;color:#299D6B}
+.eb .val{margin-top:14.33px;font:500 13.17px/16.71px -apple-system,system-ui;color:#1B053C;padding-left:1.79px;min-height:16.71px;white-space:pre-wrap}
+.eb .inp{margin-top:14.33px;background:#fff;border:1px solid #E0E0E0;border-radius:5.49px;padding:5.97px 15px;font:400 14.26px/18px -apple-system,system-ui;color:#1B053C;min-height:31px}
+.eb .inp .cur{display:inline-block;width:1.5px;height:16px;background:#299D6B;vertical-align:-3px;margin-left:1px}
+.eb .ind{margin:14.33px 0 0 10.71px;font:500 17.55px/20.48px -apple-system,system-ui;color:#1B053C}
+/* My Health Professionals */
+.hp{padding:16.46px 0}
+.hp.conn{margin-bottom:19.1px}
+.hp .st{font:600 15.36px/19px -apple-system,system-ui;color:#1B053C;margin-bottom:14.33px}
+.dc{border-radius:13.17px;overflow:hidden;background:#fff}
+.dc .gr{background:linear-gradient(to left,#FFFFFF 0%,#FFFFFF 65.68%,#A4FDFD 100%);padding:17.91px 17.14px}
+.dc .top{display:flex;align-items:center;margin-bottom:14.33px}
+.dc .top img{width:109.71px;height:164.57px;object-fit:contain;margin:-19.1px 12.86px -19.1px -17.14px;flex:none}
+.dc .tt{font:700 17.55px/24.14px -apple-system,system-ui;color:#1B053C;margin-bottom:9.55px}
+.dc .sub{font:400 13.17px/19.75px -apple-system,system-ui;color:#313131}
+.gfb{position:relative;height:52px}
+.gfb .lip{position:absolute;left:0;right:0;top:10px;height:16px;background:#2A805A;border-radius:8px}
+.gfb .face{position:relative;min-height:40px;background:#299D6B;border-radius:8px;padding:6px 12px;display:flex;align-items:center;justify-content:center;font:600 15.36px/20px -apple-system,system-ui;color:#fff}
+.gfb.out .lip{background:#CBF0E0}.gfb.out .face{background:#fff;border:1px solid #299D6B;color:#299D6B;font-size:14px}
+.gfb.red .lip{background:#B42318}.gfb.red .face{background:#D92D20;font-size:14px}
+.gfb.onco .face{background:#50B55D;font:700 14px Manrope}
+.cc{background:#fff;border-radius:13.17px;padding:14.33px 12.86px}
+.cc .row{display:flex}
+.cc .dav{width:78.99px;height:78.99px;border-radius:39.5px;background:#D4F5F5;flex:none;display:flex;align-items:center;justify-content:center;font:600 24px -apple-system,system-ui;color:#0E7C7B}
+.cc .dav.ph{width:65.83px;height:65.83px;border-radius:39.5px;background:#C7FEFE}
+.cc .dav.ph img{width:43.88px;height:43.88px}
+.cc .ct{margin-left:12.86px;flex:1}
+.cc .yd{font:400 13.17px/17px -apple-system,system-ui;color:#667085}
+.cc .dn{font:600 19.75px/25px -apple-system,system-ui;color:#000}
+.cc .pid{font:400 15.36px/20px -apple-system,system-ui;color:#667085}
+.cc .pid b{font-weight:600}
+.cc .dv{height:1px;margin:19.1px 0;background:linear-gradient(to right,#fff 0%,#E4E7EC 49.26%,#fff 100%)}
+.cc .q{text-align:center;font:400 13.17px/17px -apple-system,system-ui;color:#667085;margin-bottom:4.78px}
+.cc .dl{display:flex;justify-content:center;align-items:center;gap:4px;font:600 15.36px/20px -apple-system,system-ui;color:#299D6B;text-decoration:underline}
+.cc .dl img{width:19.1px;height:19.1px}
+/* Health coach */
+.hc{background:#fff;margin-top:17.91px;border-radius:8.78px;padding:17.91px 12.86px}
+.hc .t{font:600 16.46px/19.09px -apple-system,system-ui;color:#1B053C;padding:0 9.55px}
+.hc .sep{height:1px;background:#9999994D;margin-top:14.33px}
+.hc .co{display:flex;align-items:center;background:#fff;box-shadow:0 0 4px rgba(33,33,33,.2);border-radius:5.49px;padding:16.46px;margin:17.91px 9.55px 5.97px}
+.hc .co .cp{width:63.63px;height:63.63px;border-radius:3px;background:#E4E7EC;flex:none;display:flex;align-items:center;justify-content:center;font:600 20px -apple-system,system-ui;color:#667085}
+.hc .co .cn{margin-left:12px;font:500 15.36px/19px -apple-system,system-ui;color:#000}
+.hc .co .cr{margin-top:8.36px;font:400 13.17px/16px -apple-system,system-ui;color:#760FB2}
+/* overlays */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.3);z-index:20}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:21.94px 21.94px 0 0;z-index:21;padding:0 17.14px 47.76px}
+.sheet .drag{width:45px;height:4px;border-radius:2px;background:#E0E0E0;margin:14.33px auto 16px}
+.sheet .sh{display:flex;justify-content:space-between;align-items:center}
+.sheet .sh b{font:600 19.75px/24px -apple-system,system-ui;color:#313131}
+.sheet .sh img{width:28px;height:28px}
+.sheet p{font:400 17.55px/20px -apple-system,system-ui;color:#313131;margin:16px 0 24px}
+.sheet .two{display:flex;gap:12.86px}.sheet .two>*{flex:1}
+.ok-ic{width:109px;height:109px;margin:12px auto;border-radius:50%;background:#ECFDF3;display:flex;align-items:center;justify-content:center}
+.toast{position:absolute;left:0;right:0;top:0;z-index:30;padding:52px 18px 14px;color:#fff}
+.toast b{display:block;font:500 15.36px -apple-system,system-ui}
+.toast span{font:400 13.17px -apple-system,system-ui}
+.loader{position:absolute;inset:0;background:#fff;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.loader .lot{width:192.86px;height:214.94px;display:flex;align-items:center;justify-content:center}
+.loader .lot i{width:70px;height:70px;border-radius:50%;border:6px solid #E6FAF1;border-top-color:#299D6B;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loader .lot i{animation:none}}
+.loader p{margin:21.43px 0 0;padding:0 42.86px;text-align:center;font:700 17.55px/24px Manrope;color:#5A6774}
+.photo{position:absolute;inset:0;background:rgba(0,0,0,.8);z-index:25;display:flex;align-items:center;justify-content:center}
+.photo .x{position:absolute;top:61px;left:14.33px;background:#000;border-radius:999px;padding:4.78px;display:flex}
+.photo .x img{width:21.94px;height:21.94px}
+.photo .big{width:375px;height:568px;display:flex;align-items:center;justify-content:center}
+/* ONCO */
+.oh{background:#fff;border-bottom:.5px solid #BAC6D2;padding:14.33px 17.14px;display:flex;align-items:center;gap:12px}
+.oh img{width:24px;height:24px}
+.oh b{font:700 19.75px/24px Manrope;color:#1D1B20}
+.os{display:flex;flex-direction:column;gap:19.1px;padding:19.1px 17.14px 0}
+.os h4{margin:0;font:700 21.94px/26px Manrope;color:#1F2933}
+.oc{border-radius:28.66px;padding:23.88px 21.43px;display:flex;flex-direction:column;gap:19.1px}
+.oc .row{display:flex;align-items:center;gap:12.86px}
+.oc .row>img.a{width:65.83px;height:65.83px;border-radius:50%;object-fit:contain}
+.oc .nm{font:700 26.33px/30px Manrope;color:#1F2933}
+.oc .ph{font:400 14px/22px Manrope;color:#5A6774}
+.chips{display:flex;flex-wrap:wrap;gap:7.16px 6.43px}
+.chips span{background:#7D6299;border-radius:59.7px;padding:7.16px 17.14px;font:700 14px/20px Manrope;color:#fff}
+.skel{height:26.33px;border-radius:11.94px;background:#FBEFAE}
+.logout{text-align:center;padding:20px 0}
+.logout span{font:700 14px Manrope;color:#D20000;padding:9.55px 17.14px}
+.amod{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.amod .bx{background:#fff;border-radius:12px;width:80%;padding:24px 16px;text-align:center}
+/* edit profile */
+.ep .av{width:87.77px;height:87.77px;margin:23.88px auto;position:relative}
+.ep .av img.ph{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ep .bdg{position:absolute;right:2px;bottom:2px;width:21.94px;height:21.94px;border-radius:50%;background:#760FB2;display:flex;align-items:center;justify-content:center}
+.ep .bdg img{width:8.78px;height:8.78px;filter:brightness(0) invert(1)}
+.ep label{display:block;font:600 15.36px -apple-system,system-ui;color:#313131;margin:16px 0 8px}
+.ep .ib{height:47.76px;border:.4px solid #919191;border-radius:5.49px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;align-items:center;padding:0 12px;font:600 15.36px -apple-system,system-ui;color:#212121}
+.ep .ib img{width:20px;height:20px;margin-left:auto}
+.ep .upd{margin-top:32px;height:50.15px;border-radius:5.49px;background:#760FB2;color:#fff;font:700 17.55px -apple-system,system-ui;display:flex;align-items:center;justify-content:center}
+.as-row{display:flex;align-items:center;margin:11.94px 37.5px}
+.as-row img.i{width:23.04px;height:23.04px}
+.as-row span{flex:1;margin-left:21.94px;font:500 15.36px/21.48px -apple-system,system-ui;color:#9E99B1}
+.as-row img.c{width:10px;height:10px}
+/* lab: one full-width screen instead of a phone in a doc */
+#app .phone { width: auto; border: 0; border-radius: 0; max-width: 390px; margin: 0 auto; background: #F9F9FF; }
+#app .phone .scr { height: auto; min-height: 100vh; background: #fff; }
+#app .hd button { display: flex; }
+#app .gf-status { position: sticky; top: 0; z-index: 5; } #app .hd { position: sticky; top: 54px; z-index: 5; }   /* the header stays put while the page scrolls, as in the app */
+#app .gfb { cursor: pointer; }
+</style>
+<script src="slide.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const I="../v7/img/profile-ref/";
+const ic={
+ back:'<svg viewBox="0 0 22 22" fill="none"><path fill="#1F2933" d="M9.40864 3.44425C9.3937 3.42924 8.93562 3.31442 8.39077 3.18919C7.84585 3.06396 7.39413 2.98064 7.38687 3.0039C7.37967 3.02722 7.32328 3.40542 7.26164 3.84438C7.13779 4.72587 6.83794 5.75507 6.51753 6.39873C5.51882 8.40475 3.72695 9.73302 1.55365 10.0783L1.00023 10.1662L1.00023 11.0523L1.00023 11.9386L1.50183 12.0227C4.78814 12.5741 6.93065 15.0313 7.33145 18.7085C7.3576 18.9486 7.38887 19.145 7.40091 19.145C7.51175 19.145 9.34825 18.7024 9.38298 18.6674C9.40809 18.642 9.38941 18.4169 9.3414 18.1672C8.80997 15.4024 7.28835 13.1525 5.31375 12.2118L4.8401 11.9861L14.5802 11.9685L20.7393 11.9573L20.7393 10.1638L14.5644 10.1526L4.84722 10.1348L5.44521 9.83185C6.99651 9.04591 8.22472 7.5042 8.948 5.43484C9.15411 4.8453 9.4651 3.50124 9.40864 3.44425Z"/></svg>',
+ edit:'<svg width="16" height="16" viewBox="0 0 16 16"><path fill="#fff" d="M14.2075 4.58547L11.4144 1.79297C11.3215 1.70009 11.2113 1.62641 11.0899 1.57614C10.9686 1.52587 10.8385 1.5 10.7072 1.5C10.5759 1.5 10.4458 1.52587 10.3245 1.57614C10.2031 1.62641 10.0929 1.70009 10 1.79297L2.29313 9.49985C2.19987 9.59237 2.12593 9.70251 2.0756 9.82386C2.02528 9.94521 1.99959 10.0754 2.00001 10.2067V12.9998C2.00001 13.2651 2.10536 13.5194 2.2929 13.707C2.48043 13.8945 2.73479 13.9998 3.00001 13.9998H13.5C13.6326 13.9998 13.7598 13.9472 13.8536 13.8534C13.9473 13.7596 14 13.6325 14 13.4998C14 13.3672 13.9473 13.2401 13.8536 13.1463C13.7598 13.0525 13.6326 12.9998 13.5 12.9998H7.20751L14.2075 5.99985C14.3004 5.90699 14.3741 5.79674 14.4243 5.6754C14.4746 5.55406 14.5005 5.424 14.5005 5.29266C14.5005 5.16132 14.4746 5.03127 14.4243 4.90992C14.3741 4.78858 14.3004 4.67834 14.2075 4.58547ZM5.79313 12.9998H3.00001V10.2067L8.50001 4.70672L11.2931 7.49985L5.79313 12.9998ZM12 6.79297L9.20751 3.99985L10.7075 2.49985L13.5 5.29297L12 6.79297Z"/></svg>',
+ user:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" fill="#299D6B" stroke="#299D6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.59 22C20.59 18.13 16.74 15 12 15C7.26003 15 3.41003 18.13 3.41003 22" fill="#299D6B" stroke="#299D6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ phone:'<svg width="16" height="16" viewBox="0 0 36 36"><g transform="translate(0,36) scale(0.1,-0.1)" fill="#299D6B"><path d="M26 339 c-35 -27 -33 -54 10 -125 46 -78 101 -133 177 -178 73 -43 99 -45 126 -10 28 35 27 38 -13 69 -36 27 -53 31 -99 19 -23 -5 -34 0 -73 40 -40 39 -45 50 -40 73 12 46 8 63 -19 99 -31 40 -34 41 -69 13z"/></g></svg>',
+ mail:'<svg width="18" height="18" viewBox="0 0 100 100"><path fill="#299D6B" d="M34.05 50 9 66.31V33.69L34.05 50zm31.9 0L91 66.31V33.69L65.95 50zm-3.660 2.39-11.2 7.29c-.33.21-.71.32-1.09.32s-.76-.11-1.09-.32l-11.2-7.29L10.66 70l-1.57 1.02C9.58 73.840 12.04 76 15 76h70c2.96 0 5.42-2.15 5.910-4.98L89.33 70 62.29 52.39zM50 55.61 89.33 30l1.580-1.02C90.42 26.15 87.96 24 85 24H15c-2.96 0-5.42 2.16-5.910 4.980L10.66 30 50 55.61z"/></svg>'
+};
+const P={name:"Md Shaheer",age:"22 years,Male",phone:"+91 6281172145",email:"boringshaheer@gmail.com",photo:"ini",city:"Bengaluru, Karnataka",addr:"Flat 204, Sai Krupa Residency, 7th Cross, Mangammanapalya",ind:"Type 2 Diabetes"};
+
+function info(o){o=Object.assign({},P,o);
+ const ph=o.photo==="none"?`<img class="ph" src="${I}noProfile.png" alt="">`:`<div class="ph ini">${o.name.split(" ").map(w=>w[0]||"").join("").toUpperCase()||"?"}</div>`;
+ return `<div class="pi shadow sf"><div class="av">${ph}<span class="bdg">${ic.edit}</span></div><div class="tx"><div class="nm">${o.name} </div>
+ <div class="r first">${ic.user}<span>${o.age}</span></div><div class="r">${ic.phone}<span>${o.phone}</span></div><div class="r top">${ic.mail}<span>${o.email} </span></div></div></div>`}
+function box(t,v,o={}){const btn=o.edit?"Save":o.add?"Add":"Edit";
+ return `<div class="eb shadow sf${o.last?" last":""}"><div class="tr"><span class="t">${t}</span><span class="pill">${btn}</span></div>${o.edit?`<div class="inp">${v}<span class="cur"></span></div>`:`<div class="val">${v}</div>`}</div>`}
+function ind(v){return `<div class="eb shadow sf"><div class="tr"><span class="t">Indication</span></div>${v?`<div class="ind">${v}</div>`:""}</div>`}
+function docOff(){return `<div class="hp sf"><div class="st">My Health Professionals</div><div class="dc"><div class="gr"><div class="top"><img src="${I}profile-doc.webp" alt=""><div><div class="tt">Share data with your health professional</div><div class="sub">Keep your doctor updated on your latest vitals to help them track changes and offer timely advice.</div></div></div><div class="gfb"><div class="lip"></div><div class="face">Connect Doctor Profile</div></div></div></div></div>`}
+function docOn(photo){return `<div class="hp conn sf"><div class="st">My Health Professionals</div><div class="cc"><div class="row">${photo?'<div class="dav">AM</div>':`<div class="dav ph"><img src="${I}Doctor.svg" alt=""></div>`}<div class="ct"><div class="yd">Your Doctor</div><div class="dn">Dr. Anil Mehta</div><div class="pid">Practice ID: <b>DR4821</b></div></div></div><div class="dv"></div><div class="q">No longer interested in sharing your health data?</div><div class="dl">Disconnect Doctor<img src="${I}arrowRight.svg" alt=""></div></div></div>`}
+function coach(list){return `<div class="hc shadow sf"><div class="t">Health Coach</div><div class="sep"></div>${list.map(c=>`<div class="co"><div class="cp">${c[0].split(" ").map(w=>w[0]).join("")}</div><div style="margin-left:12px"><div class="cn" style="margin:0">${c[0]}</div><div class="cr">${c[1]}</div></div></div>`).join("")}</div>`}
+const head=`<div class="gf-status"></div><div class="hd"><button data-back aria-label="Back">${ic.back}</button><b>My Profile</b></div>`;
+function page(body,over=""){return `<div class="phone"><div class="scr">${head}<div class="bd">${body}</div>${over}</div></div>`}
+function std(o={}){return info(o.info)+(o.liver?box("Add Caregiver","",{add:1}):"")+box("Location",o.city??P.city)+box("Address",o.addr??P.addr,{edit:o.editAddr})+ind(o.ind===undefined?P.ind:o.ind)+(o.doc?docOn(o.doc==="photo"):docOff())+(o.coach?coach(o.coach):"")+(o.study?box("Study Id",o.study,{last:1}):"")}
+document.getElementById('app').innerHTML = page(std());
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-back]')) return history.length > 1 ? history.back() : (location.href = 'screen.html' + location.search);
+  if (e.target.closest('.gfb')) location.href = 'practice-id.html' + location.search;
+});
+</script>
+</body>
+</html>

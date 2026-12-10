@@ -271,6 +271,10 @@
     padding: calc(6px * var(--vs)) 0 calc(6px * var(--vs) + var(--gf-home-h, 0px)); }
   .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 20%; font-family: Manrope, Roboto, sans-serif; font-weight: 700; font-size: 11px; line-height: 14px; color: var(--tert); letter-spacing: 0; }
   .tab img { width: 24px; height: 24px; }
+  /* bottom nav ?bnav=k: Home, Progress, More, Kaira; FlipFeed and the floating Kaira button go */
+  .tab.tkai { display: none !important; } body[data-bnav="k"][data-ver="new"] .tab.tkai { display: flex !important; }
+  body[data-bnav="k"] .tabs .tab:has(img[src*="flipfeed"]) { display: none !important; } body[data-bnav="k"] .fab { display: none !important; }
+  .tab.tkai img { width: 22px; height: 24px; object-fit: contain; }
   .tab[aria-current="page"] { color: var(--green); }
   .tab .on { display: none; }
   .tab[aria-current="page"] .on { display: block; }
@@ -1209,12 +1213,19 @@
   .vStrip .s.m-lock .lrow + .sub { margin-top: 0; font-size: 11.5px; line-height: 14px; }
 
   /* ===== free user (no program, no device) ===== */
-  body[data-user="free"] [data-sec="program"], body[data-user="free"] [data-sec="refer"], body[data-user="free"] [data-sec="live"], body[data-user="free"] [data-sec="quick"], body[data-user="free"] [data-sec="next"], body[data-user="free"] [data-sec="upcoming"] { display: none !important; }
+  body[data-user="free"] [data-sec="program"], body[data-user="free"] [data-sec="refer"], body[data-user="free"] [data-sec="live"], body[data-user="free"] [data-sec="next"], body[data-user="free"] [data-sec="upcoming"] { display: none !important; }
   body[data-user="free"][data-tab="prog"] main.scroll { padding-top: 14px; }
   body[data-user="free"] .td { padding-top: 14px; }
   /* free: Explore GoodFlip leads the Program tab, above the locked Metabolic Score */
   body[data-user="free"] [data-sec="explore"] { order: -1; margin-top: 0 !important; }
   .msf, .mslock { display: none; }
+  /* device-only (?prog=none with devices): the Program tab is the free one; Manage sits under Your Metabolic Score for anyone without a program (moved in the script) */
+  body[data-dvo][data-tab="prog"] [data-sec="program"], body[data-dvo][data-tab="prog"] [data-sec="refer"], body[data-dvo][data-tab="prog"] [data-sec="live"], body[data-dvo][data-tab="prog"] [data-sec="next"], body[data-dvo][data-tab="prog"] [data-sec="upcoming"] { display: none !important; }
+  body[data-dvo][data-tab="prog"] main.scroll { padding-top: 14px; }
+  body[data-dvo][data-tab="prog"] [data-sec="explore"] { order: -1; margin-top: 0 !important; }
+  body[data-dvo] .ms .mst, body[data-dvo] .ms .msb, body[data-dvo] .ms .msv { display: none; }
+  body[data-dvo] .ms .msf { display: block; font-size: 13px; line-height: 18px; color: #5A6774; }
+  body[data-dvo] .ms .mslock { display: block; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; transform: translate(-50%, -42%); }
   body[data-user="free"] .ms .mst, body[data-user="free"] .ms .msb, body[data-user="free"] .ms .msv { display: none; }
   body[data-user="free"] .ms .msf { display: block; font-size: 13px; line-height: 18px; color: #5A6774; }
   body[data-user="free"] .ms .mslock { display: block; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; transform: translate(-50%, -42%); }
@@ -2316,6 +2327,7 @@
     <button class="tab"><img class="on" src="../home-new/a/tab-flipfeed-filled.svg" alt=""><img class="off" src="../home-new/a/tab-flipfeed-outlined.svg" alt="">FlipFeed</button>
     <button class="tab" data-only="old"><img class="on" src="../home-new/a/tab-records-filled.svg" alt=""><img class="off" src="../home-new/a/tab-records-outlined.svg" alt="">Records</button>
     <button class="tab" data-only="new" data-page="more"><img class="on" src="a/tab-more-filled.svg" alt=""><img class="off" src="a/tab-more-outlined.svg" alt="">More</button>
+    <button class="tab tkai" data-only="new" aria-label="Kaira"><img src="../home-new/a/kaira.svg" alt="">Kaira</button>   <!-- ?bnav=k: Home, Progress, More, Kaira -->
   </nav>
   <!-- the logging layer (bar, sheets, toast) is built by the to-do script, as the pillars' plan-tray does -->
   <link rel="stylesheet" href="../v7/icons/glyph-masks.css">
@@ -2369,6 +2381,8 @@ window.LAB = {
   },
   variations: [
     { key: 'mil', label: 'Small Milind, top right', choices: [['', 'On (default)'], ['mil=0', 'Off']] },   // ponytail: ?mil=a and ?mil=c still work by URL
+    { key: 'pbb', label: 'Program page: Daily Building Blocks', choices: [['', 'Hidden (default)'], ['pbb=1', 'Shown']] },
+    { key: 'bnav', label: 'Bottom nav', choices: [['', 'Home, Progress, FlipFeed, More (default)'], ['bnav=k', 'Home, Progress, More, Kaira']] },
     { key: 'milp', label: 'Milind pose (when on)', choices: [['', 'Arms crossed (default)'], ['milp=namaste', 'Namaste'], ['milp=point', 'Pointing at the greeting'], ['milp=thumbs', 'Thumbs up with phone'], ['milp=phone', 'Holding phone'], ['milp=phone2', 'Phone, other hand'], ['milp=move', 'Moving']] },
     { key: 'hsl', label: 'Hero when Milind is on top', choices: [['', 'C. Big pictogram off the corner (default)'], ['hsl=a', 'A. Slim, pictogram on the right'], ['hsl=b', 'B. One line, round go']] },
     { key: 'pft', label: 'Program footer words', choices: [['', 'A. Your body is listening, keep showing up (default)'], ['pft=b', 'B. Every small step counts, they add up to you'], ['pft=c', 'C. Healthier is a habit, and you are building it'], ['pft=off', 'Off']] },
@@ -2442,6 +2456,7 @@ window.LAB = {
     { const m = q.get('mil') || (q.get('ver') === 'old' ? '' : 'b'); if (['a', 'b', 'c'].includes(m)) document.body.dataset.mil = m; }   // new Home: small Milind on by default; ?mil=0 turns it off
     document.body.dataset.hsl = ['a', 'b', 'c'].includes(q.get('hsl')) ? q.get('hsl') : 'c';   // C, big pictogram off the corner, is the pick
     if (document.body.dataset.hsl === 'b') document.body.dataset.hl = '1';   // one-line row
+    if (q.get('bnav') === 'k') document.body.dataset.bnav = 'k';
     { const mp = q.get('milp') || 'crossed'; if (['thumbs', 'point', 'crossed', 'phone', 'phone2', 'move'].includes(mp)) { document.querySelector('.hb .mil img').src = 'a/milind-free-' + mp + '.webp'; document.body.dataset.milp = mp; } }
     if (q.get('hbg') === 'a') document.body.dataset.hbg = 'a';
     document.body.dataset.uns = ['a', 'b', 'c', 'd', 'e'].includes(q.get('uns')) ? q.get('uns') : 'd';   // D, frosted glass, is the pick
@@ -2552,6 +2567,8 @@ window.LAB = {
   document.body.dataset.bstyle = ['a', 'b', 'c', 'd', 'e'].includes(q.get('blk')) ? q.get('blk') : 'b';
   const FREE = q.get('prog') === 'none' && !(q.get('devs') || '');
   document.body.dataset.user = FREE ? 'free' : 'member';
+  if (q.get('prog') === 'none') { if (!FREE) document.body.dataset.dvo = '1';   // device-only
+    const sc = document.querySelector('[data-sec="score"]'), qk = document.querySelector('[data-sec="quick"]'); if (sc && qk) sc.after(qk); }   // no program: Manage under Your Metabolic Score
   document.body.dataset.ver = q.get('ver') === 'old' ? 'old' : 'new';
   if (['b', 'c', 'd', 'e', 'i', 'j', 'k'].includes(q.get('dwv'))) document.body.dataset.dwv = q.get('dwv');
   { const KEY = { 'History': 'oh', 'Order History': 'oh', 'Bookmarks': 'bm', 'Appointments': 'ap', 'Health Connect': 'hc', 'Refer & Earn': 'ref', 'Help & Support': 'help', 'About Us': 'about' };
@@ -2562,6 +2579,7 @@ window.LAB = {
       else if (t === 'Rate App') b.dataset.say = 'Opens GoodFlip on the Play Store or App Store'; }); }
   document.querySelectorAll('[data-qk]').forEach(b => b.dataset.href = 'menu.html' + location.search + (location.search ? '&' : '?') + 's=' + b.dataset.qk);   // quick actions open the same screens as the side menu
   document.getElementById('dwh').dataset.href = 'profile.html' + location.search;
+  document.querySelector('[data-card="program"]').dataset.href = 'program.html' + location.search;   // the program page reads the lab's flags (?pbb=1)
   document.querySelector('.ib[aria-label=Profile]').dataset.href = (document.body.dataset.ver === 'new' ? 'profile.html' : 'profile-old.html') + location.search;   // old Home opens the live app's My Profile as it is
   document.body.dataset.navs = ['a', 'b', 'c', 'd', 'e'].includes(q.get('navs')) ? q.get('navs') : 'a';
   // a device-only user lands on Devices; everyone else on Today, unless ?tab= says otherwise

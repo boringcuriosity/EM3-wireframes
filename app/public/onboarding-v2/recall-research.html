@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recall Order Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff; --ink:#1B1F1D; --ink2:#55605B; --ink3:#8A938F; --line:#E6EBE8;
+  --green:#299D6B; --green-t:#EAF6F0; --green-d:#1E7A53;
+  --eat:#299D6B; --move:#E08A1E; --mind:#5B5FC7;
+  --eat-t:#EAF6F0; --move-t:#FDF1E2; --mind-t:#EEEFFB;
+  --strong:#1E7A53; --strong-t:#E3F3EB;
+  --mod:#9A6A00; --mod-t:#FFF4D6;
+  --weak:#B4532A; --weak-t:#FCEBE3;
+  --none:#5E6763; --none-t:#EEF0EF;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Roboto,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--green-d)}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 16px 72px;display:flex;flex-direction:column;gap:56px}
+section{display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+h1{font-size:30px;line-height:1.2;margin:0;font-weight:700;max-width:30ch}
+h2{font-size:22px;line-height:1.3;margin:0;font-weight:700}
+p{margin:0}
+.muted{color:var(--ink2)}
+.small{font-size:13px;color:var(--ink3)}
+
+/* badges */
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;max-width:100%}
+.tag::before{flex:none}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-strong{color:var(--strong);background:var(--strong-t)}
+.t-mod{color:var(--mod);background:var(--mod-t)}
+.t-weak{color:var(--weak);background:var(--weak-t)}
+.t-none{color:var(--none);background:var(--none-t)}
+.side{font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.inf{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mind);background:var(--mind-t);padding:3px 8px;border-radius:6px}
+.rec{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green-d);background:var(--green-t);padding:3px 8px;border-radius:6px}
+
+/* hero */
+.qa{display:grid;gap:12px}
+.answer{background:var(--green-t);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:12px}
+.answer .big{font-size:20px;font-weight:500;line-height:1.35}
+.answer .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* three-question strip */
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cell{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px}
+.cell .k{font-size:13px;color:var(--ink3);font-weight:500}
+.cell .v{font-size:16px;font-weight:500}
+
+/* diagrams */
+.diagrams{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dg{border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:16px}
+.dg h3{margin:0;font-size:17px}
+.dg .cap{font-size:14px;color:var(--ink2)}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;position:relative}
+.tl::before{content:"";position:absolute;left:51px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.tl li{display:grid;grid-template-columns:40px 24px 1fr;align-items:center;gap:0;min-height:40px}
+.tl .time{font-size:12px;color:var(--ink3);text-align:right;padding-right:6px}
+.dot{width:12px;height:12px;border-radius:50%;margin-left:6px;position:relative;z-index:1;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:6px 12px;border-radius:10px;width:max-content;max-width:100%}
+.eat{background:var(--eat-t)} .eat .dot,.dot.eat{background:var(--eat)}
+.move{background:var(--move-t)} .dot.move{background:var(--move)}
+.mind{background:var(--mind-t)} .dot.mind{background:var(--mind)}
+.grp{display:flex;flex-direction:column;gap:12px}
+.grp .g{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.grp .g b{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.grp .chips{display:flex;flex-wrap:wrap;gap:6px}
+.grp .chips span{background:#fff;font-size:13px;padding:4px 10px;border-radius:8px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.proscons{display:grid;gap:6px;font-size:14px}
+.proscons div{display:flex;gap:8px}
+.proscons .p{color:var(--green-d);font-weight:700}
+.proscons .c{color:var(--weak);font-weight:700}
+
+/* evidence */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card .n{font-size:12px;font-weight:700;color:var(--ink3)}
+.card .f{font-size:16px;font-weight:500;line-height:1.4}
+.card .src{font-size:13px;color:var(--ink2)}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+
+/* recommendation */
+.recgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+.bullets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.bullets li{border-left:3px solid var(--green);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:4px}
+.bullets li b{font-weight:500;font-size:16px}
+.bullets li span{font-size:13px;color:var(--ink3)}
+.phone{border:1px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;max-width:360px;width:100%;justify-self:center}
+.phone .hd{font-size:15px;font-weight:700}
+.miss{background:#F7F8F7;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.miss p{font-size:14px;font-weight:500}
+.miss .chips{display:flex;flex-wrap:wrap;gap:6px}
+.miss .chips span{border:1px solid var(--line);background:#fff;border-radius:999px;font-size:13px;padding:4px 10px}
+
+/* table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--line)}
+th{width:180px;font-weight:500;color:var(--ink2);background:#FAFBFA}
+tr:last-child th,tr:last-child td{border-bottom:0}
+td ul{margin:0;padding-left:18px}
+
+/* sources */
+.srcs{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--ink2)}
+.srcs a{word-break:break-word}
+
+@media (max-width:760px){
+  h1{font-size:24px}
+  .strip,.diagrams,.recgrid{grid-template-columns:1fr}
+  .wrap{gap:44px;padding-top:28px}
+  th{width:120px}
+  th,td{padding:10px 12px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<!-- 1. Question and answer -->
+<section class="qa">
+  <span class="eyebrow">GoodFlip research · Today screen · Dec 2026</span>
+  <h1>Do people remember their day in time order, or grouped by Eat, Move and Mind?</h1>
+  <div class="answer">
+    <p class="big">Both. Memory runs along time and along category. The best tested recall methods walk the day in order, then sweep each category for what was missed.</p>
+    <div class="row">
+      <span class="tag t-mod">Evidence: moderate, indirect</span>
+      <span class="small">No study tests this on an app screen, so an A/B test should decide.</span>
+    </div>
+  </div>
+</section>
+
+<!-- three sub-questions -->
+<section>
+  <h2>Three different questions</h2>
+  <div class="strip">
+    <div class="cell">
+      <span class="k">a. How memory is organised at recall</span>
+      <span class="v">Time order and category, at the same time</span>
+      <span class="tag t-strong" style="align-self:flex-start">Strong in the lab</span>
+    </div>
+    <div class="cell">
+      <span class="k">b. What gives the most complete log</span>
+      <span class="v">Time order first, then a category check for missed items</span>
+      <span class="tag t-mod" style="align-self:flex-start">Moderate</span>
+    </div>
+    <div class="cell">
+      <span class="k">c. What is least effort to log</span>
+      <span class="v">No direct test of layouts. Logging soon matters more than order</span>
+      <span class="tag t-none" style="align-self:flex-start">None for layout</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Diagrams -->
+<section>
+  <h2>The two ways to lay out a day</h2>
+  <div class="legend"><span><i style="background:var(--eat)"></i>Eat</span><span><i style="background:var(--move)"></i>Move</span><span><i style="background:var(--mind)"></i>Mind</span></div>
+  <div class="diagrams">
+    <div class="dg">
+      <h3>A. Sequential timeline</h3>
+      <ul class="tl" aria-label="Sequential day">
+        <li><span class="time">7:00</span><span class="dot mind"></span><span class="pill mind">Slept 7h 10m</span></li>
+        <li><span class="time">8:00</span><span class="dot eat"></span><span class="pill eat">Breakfast: poha, chai</span></li>
+        <li><span class="time">8:40</span><span class="dot move"></span><span class="pill move">Walk, 3,200 steps</span></li>
+        <li><span class="time">13:15</span><span class="dot eat"></span><span class="pill eat">Lunch: dal, roti, sabzi</span></li>
+        <li><span class="time">16:30</span><span class="dot eat"></span><span class="pill eat">Snack: biscuits</span></li>
+        <li><span class="time">18:30</span><span class="dot move"></span><span class="pill move">Workout, 30 min</span></li>
+        <li><span class="time">20:30</span><span class="dot eat"></span><span class="pill eat">Dinner: rice, curd</span></li>
+        <li><span class="time">22:00</span><span class="dot mind"></span><span class="pill mind">Breathing, 5 min</span></li>
+      </ul>
+      <div class="proscons">
+        <div><span class="p">+</span>Matches how a day is replayed: one moment cues the next</div>
+        <div><span class="c">-</span>Harder to see "how am I doing on Move"</div>
+      </div>
+    </div>
+    <div class="dg">
+      <h3>B. Grouped by category</h3>
+      <div class="grp" aria-label="Grouped day">
+        <div class="g eat"><b><span class="dot eat" style="margin:0"></span>Eat</b><div class="chips"><span>Breakfast</span><span>Lunch</span><span>Snack</span><span>Dinner</span></div></div>
+        <div class="g move"><b><span class="dot move" style="margin:0"></span>Move</b><div class="chips"><span>Walk</span><span>Workout</span></div></div>
+        <div class="g mind"><b><span class="dot mind" style="margin:0"></span>Mind</b><div class="chips"><span>Sleep</span><span>Breathing</span></div></div>
+      </div>
+      <div class="proscons">
+        <div><span class="p">+</span>Easy to scan progress per pillar; a category is itself a recall cue</div>
+        <div><span class="c">-</span>Breaks the day apart, so the walk after breakfast loses its cue</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Evidence -->
+<section>
+  <h2>Evidence</h2>
+  <div class="cards">
+
+    <article class="card">
+      <span class="n">01 · Memory lab</span>
+      <p class="f">When people recall a list, the next item is usually a neighbour in time, and about twice as often the one that came after.</p>
+      <p class="src">Kahana, 1996, <a href="https://doi.org/10.3758/bf03197276">Memory &amp; Cognition</a></p>
+      <div class="tags"><span class="tag t-strong">Strong (lab)</span><span class="side">Supports sequential</span></div>
+    </article>
+
+    <article class="card">
+      <span class="n">02 · Memory lab</span>
+      <p class="f">People also recall by category, even when items were shown mixed up. Time, category and task clustering all act together and interact.</p>
+      <p class="src">Bousfield, 1953, <a href="https://doi.org/10.1080/00221309.1953.9710088">J. General Psychology</a>; Polyn, Norman &amp; Kahana, 2009, <a href="https://doi.org/10.1037/a0014420">Psychological Review</a></p>
+      <div class="tags"><span class="tag t-strong">Strong (lab)</span><span class="side">Supports both</span></div>
+    </article>
+
+    <article class="card">
+      <span class="n">03 · Day recall methods</span>
+      <p class="f">The standard ways to recall a whole day replay it in order: "a continuous series of scenes in a film" (DRM), and "At 4 a.m. yesterday, what were you doing?" (US time-use survey).</p>
+      <p class="src">Kahneman et al., 2004, <a href="https://doi.org/10.1126/science.1103572">Science</a>; US BLS, <a href="https://www.bls.gov/opub/hom/atus/data.htm">ATUS Handbook of Methods</a>; Zacks et al., 2007, <a href="https://doi.org/10.1037/0033-2909.133.2.273">Psych. Bulletin</a></p>
+      <div class="tags"><span class="tag t-mod">Moderate (design choice, not a head to head test)</span><span class="side">Supports sequential</span></div>
+    </article>
+
+    <article class="card">
+      <span class="n">04 · Food recall</span>
+      <p class="f">USDA's recall method lets people list foods in any order, then probes by category (snacks, fruit, water, coffee, tea), then sorts by meal and time. Energy was under-reported by 11% overall and under 3% at normal weight.</p>
+      <p class="src">USDA ARS, 2004, <a href="https://agresearchmag.ars.usda.gov/2004/jun/recall">AgResearch</a>; Moshfegh et al., 2008, <a href="https://doi.org/10.1093/ajcn/88.2.324">Am J Clin Nutr</a>; NCI, <a href="https://epi.grants.cancer.gov/asa24/respondent/methodology.html">ASA24 method</a></p>
+      <div class="tags"><span class="tag t-strong">Strong (validated against doubly labelled water)</span><span class="side">Supports hybrid</span></div>
+    </article>
+
+    <article class="card">
+      <span class="n">05 · Survey methods</span>
+      <p class="f">A calendar with a timeline per life area beat a plain question list in a randomised trial: better in 12 of 23 checks, worse in 1, about 6 minutes longer.</p>
+      <p class="src">Belli, 1998, <a href="https://doi.org/10.1080/741942610">Memory</a>; Belli, Shay &amp; Stafford, 2001, <a href="https://doi.org/10.1086/320037">Public Opinion Quarterly</a>; Belli, 2005, <a href="https://psidtest.isr.umich.edu/publications/Papers/tsp/2003-01_EHC.pdf">PSID paper</a></p>
+      <div class="tags"><span class="tag t-mod">Moderate (years, not one day)</span><span class="side">Supports hybrid</span></div>
+    </article>
+
+    <article class="card">
+      <span class="n">06 · Food recall timing</span>
+      <p class="f">Recall within the same day was 33 to 50% more accurate than next morning. Recall order barely mattered when recall was soon; it mattered after a delay.</p>
+      <p class="src">Baxter et al., 2015, <a href="https://doi.org/10.3945/jn.115.213298">J Nutrition</a> (480 children)</p>
+      <div class="tags"><span class="tag t-mod">Moderate (children, school meals)</span><span class="side">Timing beats layout</span></div>
+    </article>
+
+    <article class="card">
+      <span class="n">07 · Logging apps</span>
+      <p class="f">Simply forgetting is the top reason for missed food entries. Delay leads to forgotten items, and snacks are the first to drop off.</p>
+      <p class="src">Cordeiro et al., 2015, <a href="https://doi.org/10.1145/2702123.2702155">CHI</a>; Ziesemer et al., 2020, <a href="https://doi.org/10.2196/15430">JMIR mHealth</a></p>
+      <div class="tags"><span class="tag t-mod">Moderate</span><span class="side">Supports reminders and a missed-item check</span></div>
+    </article>
+
+  </div>
+  <p class="small">Gap: we found no study comparing a timeline screen with a grouped screen in a logging app. Cards 01 and 02 are word lists in a lab; carrying them over to a day of meals and workouts is inference.</p>
+</section>
+
+<!-- 4. What it means -->
+<section>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2>What it means for Today</h2><span class="rec">Recommendation</span><span class="inf">Inference from the evidence</span></div>
+  <div class="recgrid">
+    <ul class="bullets">
+      <li><b>Lay the day out in time order, with meals as the anchors.</b><span>Cards 01, 03, 04</span></li>
+      <li><b>End with a one-tap "anything missed?" check per pillar: snack, chai, a walk, breathing.</b><span>Cards 02, 04, 07</span></li>
+      <li><b>Keep per-pillar totals and scores grouped, as a summary, not as the logging path.</b><span>Cards 02, 05</span></li>
+      <li><b>Prompt a log soon after each moment. Getting the timing right matters more than the layout.</b><span>Cards 06, 07</span></li>
+    </ul>
+    <div class="phone" aria-label="Sketch of the hybrid Today">
+      <span class="hd">Today</span>
+      <ul class="tl">
+        <li><span class="time">8:00</span><span class="dot eat"></span><span class="pill eat">Breakfast</span></li>
+        <li><span class="time">8:40</span><span class="dot move"></span><span class="pill move">Walk</span></li>
+        <li><span class="time">13:15</span><span class="dot eat"></span><span class="pill eat">Lunch</span></li>
+        <li><span class="time">18:30</span><span class="dot move"></span><span class="pill move">Workout</span></li>
+        <li><span class="time">20:30</span><span class="dot eat"></span><span class="pill eat">Dinner</span></li>
+      </ul>
+      <div class="miss">
+        <p>Anything missed today?</p>
+        <div class="chips"><span>Snack</span><span>Chai or coffee</span><span>Walk</span><span>Breathing</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. A/B test -->
+<section>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2>A/B test plan</h2><span class="tag t-mod">Needed: evidence is indirect</span></div>
+  <div class="tablewrap">
+    <table>
+      <tr><th>Question</th><td>Which Today layout gives the most complete logs for the least effort?</td></tr>
+      <tr><th>Variants</th><td><ul><li><b>A, control:</b> grouped by Eat, Move, Mind</li><li><b>B:</b> one timeline of the day, all pillars mixed</li><li><b>C:</b> timeline plus the "anything missed?" pillar check</li></ul></td></tr>
+      <tr><th>Unit</th><td>User, randomised once at first open of Today, stays in the arm. New and existing users stratified.</td></tr>
+      <tr><th>Primary metric</th><td><b>Log completeness:</b> share of the plan's expected items logged per user per week (meals, workout or small moves, Mind practice).</td></tr>
+      <tr><th>Co-primary</th><td><b>Time to log:</b> median seconds from opening Today to saving an entry.</td></tr>
+      <tr><th>Secondary</th><td><ul><li>Accuracy check: logged steps and workouts vs Apple Health or Health Connect, for users who connect</li><li>Snacks and drinks logged per day (most often forgotten)</li><li>Share of entries logged more than 2 hours after the event</li><li>Days with any log, and logging still active at week 4</li><li>Edits and deletes per entry</li></ul></td></tr>
+      <tr><th>Sample size</th><td>About <b>880 users per arm, about 2,650 total.</b><br><span class="small">Assumes: completeness mean 0.55, SD 0.30 (placeholders, replace with last month's real data); detect a 0.05 change; 80% power; two-sided alpha 0.025 per arm vs control (two comparisons); gives 683 per arm, plus 20% for drop-off.</span></td></tr>
+      <tr><th>Duration</th><td>4 weeks minimum, to cover weekday and weekend patterns. Read week 1 apart from weeks 2 to 4 to strip out the novelty effect.</td></tr>
+      <tr><th>Guardrails</th><td><ul><li>Weekly active users and 4-week retention not worse than control</li><li>Crash rate and Today load time</li><li>No rise in duplicate entries or wrong-day logs</li><li>Coach chat complaints about Today</li></ul></td></tr>
+      <tr><th>Decision rule</th><td>Ship the arm that wins on completeness without losing on time to log or any guardrail. If no arm wins, keep the simplest.</td></tr>
+    </table>
+  </div>
+  <p class="small">The sample size is our calculation from the stated assumptions, not a finding.</p>
+</section>
+
+<!-- 6. Sources -->
+<section>
+  <h2>Sources</h2>
+  <ol class="srcs">
+    <li>Kahana, M. J. (1996). Associative retrieval processes in free recall. <i>Memory &amp; Cognition</i>, 24(1), 103 to 109. <a href="https://doi.org/10.3758/bf03197276">doi.org/10.3758/bf03197276</a></li>
+    <li>Bousfield, W. A. (1953). The occurrence of clustering in the recall of randomly arranged associates. <i>Journal of General Psychology</i>, 49, 229 to 240. <a href="https://doi.org/10.1080/00221309.1953.9710088">doi.org/10.1080/00221309.1953.9710088</a>. Summary read at <a href="https://media.pluto.psy.uconn.edu/Bousfield.html">UConn Psychology</a>.</li>
+    <li>Polyn, S. M., Norman, K. A., &amp; Kahana, M. J. (2009). A context maintenance and retrieval model of organizational processes in free recall. <i>Psychological Review</i>, 116(1), 129 to 156. <a href="https://doi.org/10.1037/a0014420">doi.org/10.1037/a0014420</a></li>
+    <li>Zacks, J. M., Speer, N. K., Swallow, K. M., Braver, T. S., &amp; Reynolds, J. R. (2007). Event perception: A mind/brain perspective. <i>Psychological Bulletin</i>, 133(2), 273 to 293. <a href="https://doi.org/10.1037/0033-2909.133.2.273">doi.org/10.1037/0033-2909.133.2.273</a></li>
+    <li>Kahneman, D., Krueger, A. B., Schkade, D. A., Schwarz, N., &amp; Stone, A. A. (2004). A survey method for characterizing daily life experience: The Day Reconstruction Method. <i>Science</i>, 306, 1776 to 1780. <a href="https://doi.org/10.1126/science.1103572">doi.org/10.1126/science.1103572</a></li>
+    <li>US Bureau of Labor Statistics. American Time Use Survey: Data sources. <i>Handbook of Methods</i>. <a href="https://www.bls.gov/opub/hom/atus/data.htm">bls.gov/opub/hom/atus/data.htm</a></li>
+    <li>USDA Agricultural Research Service (2004). Article on the five-step Automated Multiple-Pass Method. <i>Agricultural Research</i> magazine, June 2004. <a href="https://agresearchmag.ars.usda.gov/2004/jun/recall">agresearchmag.ars.usda.gov/2004/jun/recall</a></li>
+    <li>Moshfegh, A. J., Rhodes, D. G., Baer, D. J., et al. (2008). The US Department of Agriculture Automated Multiple-Pass Method reduces bias in the collection of energy intakes. <i>American Journal of Clinical Nutrition</i>, 88(2), 324 to 332. <a href="https://doi.org/10.1093/ajcn/88.2.324">doi.org/10.1093/ajcn/88.2.324</a></li>
+    <li>National Cancer Institute. ASA24 Respondent Website Methodology. <a href="https://epi.grants.cancer.gov/asa24/respondent/methodology.html">epi.grants.cancer.gov/asa24/respondent/methodology.html</a></li>
+    <li>Belli, R. F. (1998). The structure of autobiographical memory and the event history calendar. <i>Memory</i>, 6(4), 383 to 406. <a href="https://doi.org/10.1080/741942610">doi.org/10.1080/741942610</a></li>
+    <li>Belli, R. F., Shay, W. L., &amp; Stafford, F. P. (2001). Event history calendars and question list surveys: A direct comparison of interviewing methods. <i>Public Opinion Quarterly</i>, 65(1), 45 to 74. <a href="https://doi.org/10.1086/320037">doi.org/10.1086/320037</a></li>
+    <li>Belli, R. F. (2005). The integration of a computer assisted interviewing event history calendar in the Panel Study of Income Dynamics. PSID Technical Series Paper 05-01. <a href="https://psidtest.isr.umich.edu/publications/Papers/tsp/2003-01_EHC.pdf">psidtest.isr.umich.edu</a></li>
+    <li>Baxter, S. D., Smith, A. F., Hitchcock, D. B., et al. (2015). Effectiveness of prompts on fourth-grade children's dietary recall accuracy depends on retention interval and varies by gender. <i>Journal of Nutrition</i>. <a href="https://doi.org/10.3945/jn.115.213298">doi.org/10.3945/jn.115.213298</a></li>
+    <li>Cordeiro, F., Epstein, D. A., Thomaz, E., Bales, E., Jagannathan, A. K., Abowd, G. D., &amp; Fogarty, J. (2015). Barriers and negative nudges: Exploring challenges in food journaling. <i>CHI 2015</i>. <a href="https://doi.org/10.1145/2702123.2702155">doi.org/10.1145/2702123.2702155</a>. Full text: <a href="https://escholarship.org/uc/item/8s81j1rk">escholarship.org/uc/item/8s81j1rk</a></li>
+    <li>Ziesemer, K., König, L. M., Boushey, C. J., et al. (2020). Occurrence of and reasons for "missing events" in mobile dietary assessments. <i>JMIR mHealth and uHealth</i>, e15430. <a href="https://doi.org/10.2196/15430">doi.org/10.2196/15430</a></li>
+  </ol>
+</section>
+
+</main>
+</body>
+</html>

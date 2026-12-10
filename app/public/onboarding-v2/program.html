@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- The live app's program page (Programs tab, opened from the program card on Home), recreated from the app, Nov 2026.
+     Icons are the live app's own (goodflip blob storage and MyTatva-RN assets). -->
+<style>
+  :root { --ink: #101828; --g7: #344054; --g6: #475467; --g5: #667085; --line: #EAECF0; --green: #299D6B; --green-d: #1B6B4A; --mint: #E6F6EE; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); font-family: Roboto, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  img { display: block; }
+  .col { max-width: 390px; margin: 0 auto; padding-bottom: 76px; }   /* bottom bar is ~64px; was 96, leaving a gap under the last card */
+  .gf-status { height: 54px; }
+
+  /* head: soft green wash, chat and settings, the program, its dates and the information pill */
+  .hd { position: relative; padding: 6px 16px 26px; text-align: center; background: linear-gradient(180deg, #E3F7EE 0%, #F1FBF6 70%, #fff 100%); border-radius: 0 0 28px 28px; }
+  .tools { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 10px; }
+  .tb { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(16,24,40,.08); font-size: 13px; color: var(--g7); }
+  .tb.sq { width: 34px; padding: 0; justify-content: center; }
+  .tb svg { width: 18px; height: 18px; }
+  .tb .ct { position: absolute; left: 14px; top: -6px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #12B76A; }
+  .st i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pn { display: block; height: 30px; width: auto; margin: 6px auto 0; }
+  .ps { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .pd { margin-top: 2px; font-size: 13px; color: #98A2B3; }
+  .pi { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 7px 16px; border-radius: 999px; background: var(--green); color: #fff; font-size: 14px; font-weight: 500; }
+  .pi svg { width: 16px; height: 16px; }
+
+  section { padding: 0 16px; margin-top: 26px; }
+  h2 { margin: 0 0 14px; font-size: 21px; line-height: 26px; font-weight: 700; letter-spacing: -.2px; }
+
+  /* daily building blocks */
+  .bb { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .bb button { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; color: var(--g7); }
+  .bb .t { width: 56px; height: 56px; border-radius: 14px; background: #fff; border: 1px solid #E4E7EC; box-shadow: 0 3px 0 #E0EAFF; display: grid; place-items: center; overflow: hidden; }
+  .bb .t img { width: 46px; height: 46px; object-fit: contain; }
+
+  /* the indigo action card (check-in, explore content) */
+  .ac { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px 12px 12px; border-radius: 16px; border: 1px solid #C7D7FE; background: linear-gradient(110deg, #EEF2FF, #fff 60%); box-shadow: 2px 3px 0 #C7D7FE; text-align: left; }
+  .ac .ic { width: 60px; height: 60px; flex-shrink: 0; border-radius: 12px; background: #E0E7FF; display: grid; place-items: center; overflow: hidden; }
+  .ac .ic img { width: 52px; height: 52px; object-fit: contain; }
+  .ac.md { border-color: #CBF0E0; background: linear-gradient(110deg, #F3FCF8, #fff 60%); box-shadow: 2px 3px 0 #CBF0E0; } .ac.md .ic { background: #E6FAF1; }
+  .ac .tx { flex: 1; } .ac b { display: block; font-size: 15px; font-weight: 600; } .ac span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 17px; color: var(--g5); }
+  .go { width: 22px; height: 22px; flex-shrink: 0; align-self: flex-start; }
+
+  /* care team */
+  .sub { display: flex; align-items: center; gap: 6px; margin: -8px 0 14px; font-size: 13px; color: var(--green); }
+  .sub i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .ct2 { margin-bottom: 14px; border-radius: 16px; border: 1px solid var(--line); background: #fff; overflow: hidden; box-shadow: 0 1px 3px rgba(16,24,40,.05); }
+  .ct2 .top { position: relative; display: flex; gap: 12px; padding: 8px 8px 8px 8px; }
+  .ct2 .ph { width: 84px; height: 84px; flex-shrink: 0; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+  .ct2 .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .ct2 .ph.food { background: #D9F5E5; } .ct2 .ph.food img { width: 78px; height: 70px; object-fit: contain; }
+  .ct2 .ph.brain { background: #E6F2FF; } .ct2 .ph.brain img { object-fit: contain; }
+  .ct2 .ph.coach { background: #FCE7EE; border-radius: 50%; }
+  .ct2 .who { padding-top: 6px; } .ct2 .role { font-size: 12px; color: #A68A2D; } .ct2 .nm { margin-top: 2px; font-size: 17px; font-weight: 700; } .ct2 .ns { margin-top: 14px; font-size: 14px; color: var(--g5); }
+  .ct2 .info { position: absolute; right: 10px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--g7); color: #fff; font-size: 10px; font-weight: 700; line-height: 14px; text-align: center; }
+  .ct2 .book { width: calc(100% - 12px); display: flex; align-items: center; justify-content: space-between; margin: 0 6px 6px; padding: 9px 10px 9px 14px; border-radius: 10px; border: 1.5px solid var(--green); box-shadow: inset 5px 0 0 var(--green); font-size: 13.5px; color: var(--ink); }
+  .ct2 .book img { width: 20px; height: 20px; }
+
+  /* health monitoring tools */
+  .hm { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hm button { position: relative; height: 156px; padding: 14px; border-radius: 14px; border: 1px solid #D0D5DD; background: #fff; box-shadow: 3px 4px 0 #EAECF0; overflow: hidden; text-align: left; }
+  .hm b { display: block; font-size: 14px; font-weight: 600; } .hm span { display: block; margin-top: 8px; font-size: 12.5px; line-height: 17px; color: var(--g6); max-width: 82%; }
+  .hm .go { position: absolute; right: 12px; top: 12px; }
+  .hm .art { position: absolute; right: -6px; bottom: -6px; width: 84px; opacity: .55; filter: grayscale(.4); transform: rotate(-14deg); }
+  .hm .coin { position: absolute; left: 12px; bottom: 12px; width: 20px; height: 20px; }
+
+  /* help and support */
+  .hs p { margin: -6px 0 14px; font-size: 13.5px; line-height: 19px; color: var(--g6); }
+  .sp { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: #fff; text-align: left; }
+  .sp .ic { width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; background: #F3FCF8; display: grid; place-items: center; } .sp .ic img { width: 30px; height: 30px; }
+  .sp .tx { flex: 1; } .sp b { display: block; font-size: 15px; font-weight: 600; } .sp span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--g5); }
+
+  /* track your symptoms */
+  .sym h2 { margin-bottom: 10px; }
+  .sym p { margin: 0 0 18px; font-size: 15px; line-height: 23px; color: var(--g6); } .sym p b { color: var(--ink); font-weight: 600; }
+  .sym .row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .sym .row img { width: 110px; height: auto; }
+  .sym .row b { display: block; font-size: 15px; font-weight: 600; } .sym .row span { display: block; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--g5); }
+  .sym .cta { width: 100%; height: 46px; border-radius: 10px; background: var(--green); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 4px 0 #1F7A53; text-align: center; }
+
+  /* invite */
+  .inv { display: flex; align-items: center; gap: 12px; margin: 36px 16px 0; padding: 14px; border-radius: 14px; background: var(--mint); }
+  .inv .ar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: #D1F2E2; display: grid; place-items: center; } .inv .ar svg { width: 18px; height: 18px; }
+  .inv span { flex: 1; font-size: 13px; line-height: 18px; color: var(--g7); } .inv b { font-size: 14px; font-weight: 600; color: var(--green); }
+
+  /* the program's own bottom bar */
+  .pbar { position: fixed; left: 50%; bottom: 0; width: 100%; max-width: 390px; transform: translateX(-50%); display: grid; grid-template-columns: 64px 1fr 1fr 1fr; align-items: center; padding: 8px 8px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #F2F4F7; z-index: 20; }
+  .pbar button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #98A2B3; }
+  .pbar .back { border-right: 1px solid var(--line); }
+  .pbar .back i { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid #98A2B3; display: grid; place-items: center; } .pbar .back svg { width: 14px; height: 14px; }
+  .pbar svg { width: 24px; height: 24px; }
+  .pbar .on { color: var(--green); font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 10px); padding: 10px 16px; border-radius: 999px; background: #101828; color: #fff; font-size: 14px; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 30; white-space: nowrap; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="col">
+  <div class="gf-status"></div>
+  <header class="hd">
+    <div class="tools">
+      <button class="tb" data-say="Chat opens"><span class="ct">1</span><svg viewBox="0 0 20 20" fill="none"><path d="M10 3.5c3.9 0 7 2.5 7 5.7s-3.1 5.7-7 5.7c-.9 0-1.7-.1-2.5-.4L4 16l.9-3.1C3.7 11.9 3 10.6 3 9.2 3 6 6.1 3.5 10 3.5Z" stroke="#344054" stroke-width="1.5" stroke-linejoin="round"/></svg>Chat</button>
+      <button class="tb sq" aria-label="Settings" data-say="Program settings open"><svg viewBox="0 0 20 20" fill="#344054"><path d="M11.2 2.5h-2.4l-.4 2a6 6 0 0 0-1.6.9l-1.9-.7-1.2 2.1 1.5 1.3a6 6 0 0 0 0 1.8l-1.5 1.3 1.2 2.1 1.9-.7c.5.4 1 .7 1.6.9l.4 2h2.4l.4-2c.6-.2 1.1-.5 1.6-.9l1.9.7 1.2-2.1-1.5-1.3a6 6 0 0 0 0-1.8l1.5-1.3-1.2-2.1-1.9.7a6 6 0 0 0-1.6-.9l-.4-2ZM10 12.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg></button>
+    </div>
+    <div class="st"><i></i>Active</div>
+    <div><img class="pn" src="../home-new/a/program-diabetes.png" alt="Diabetes Management"></div>
+    <div class="ps">Comprehensive 12 months - Diabetes Care</div>
+    <div class="pd">27 Jul - 26 Jul</div>
+    <button class="pi" data-say="Program information opens">Program Information<svg viewBox="0 0 16 16" fill="none"><path d="M2.5 8h10.5m-4-4 4 4-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </header>
+
+  <section id="dbb" hidden>   <!-- hidden by default (9 Dec); ?pbb=1 from the Home lab's variations shows it -->
+    <h2>Daily Building Blocks</h2>
+    <div class="bb">
+      <button data-go="eat"><span class="t"><img src="a/prog/diet_icon.webp" alt=""></span>Eat</button>
+      <button data-go="move"><span class="t"><img src="a/prog/workout_icon.webp" alt=""></span>Move</button>
+      <button data-href="live.html"><span class="t"><img src="a/prog/live_sessions_icon.webp" alt=""></span>Live</button>
+      <button data-href="meds.html"><span class="t"><img src="a/prog/medications_icon.webp" alt=""></span>Medication</button>
+      <button data-go="mind"><span class="t"><img src="a/prog/mind_tile.png" alt=""></span>Mind</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Medication</h2>
+    <!-- the program's medicines: today's log and reminders live on meds.html -->
+    <button class="ac md" data-href="meds.html"><span class="ic"><img src="a/svc-meds.png" alt=""></span><span class="tx"><b>Track your medicines</b><span>Log what you take and set reminders, so you never miss a dose.</span></span><img class="go" src="../home-new/a/nav-arrow.svg" alt=""></button>
+  </section>
+
+  <section>
+    <h2>Periodic Health Assessment</h2>
+    <button class="ac" data-say="Check-in opens"><span class="ic"><img src="a/prog/checkin.png" alt=""></span><span class="tx"><b>Start a check-in</b><span>Share your latest health updates to help your coach personalize your care.</span></span><img class="go" src="../home-new/a/nav-arrow.svg" alt=""></button>
+  </section>
+
+  <section>
+    <h2>Care Team &amp; Sessions</h2>
+    <div class="sub"><i></i>Book your frist session now</div>
+    <div class="ct2"><div class="top"><span class="ph food"><img src="a/prog/thali.png" alt=""></span><div class="who"><div class="role">Your Nutritionist</div><div class="nm">Sahana Chandra</div><div class="ns">No sessions yet</div></div><span class="info">i</span></div>
+      <button class="book" data-book>Book Your First Session Now<img src="../home-new/a/nav-arrow.svg" alt=""></button></div>
+    <div class="ct2"><div class="top"><span class="ph brain"><img src="a/prog/brain.png" alt=""></span><div class="who"><div class="role">Your Physiotherapist</div><div class="nm">Sahana Physio</div><div class="ns">No sessions yet</div></div><span class="info">i</span></div>
+      <button class="book" data-book>Book Your First Session Now<img src="../home-new/a/nav-arrow.svg" alt=""></button></div>
+    <div class="ct2"><div class="top"><span class="ph coach"><img src="../home-new/a/coach-2.jpg" alt=""></span><div class="who"><div class="role">Your Success Coach</div><div class="nm">Manya Jain</div><div class="ns">No sessions yet</div></div><span class="info">i</span></div>
+      <button class="book" data-book>Book Your First Session Now<img src="../home-new/a/nav-arrow.svg" alt=""></button></div>
+  </section>
+
+  <section>
+    <h2>Health Monitoring Tools</h2>
+    <div class="hm">
+      <button data-say="Connect your GoodFlip Smart Scale"><b>Weight</b><span>Connect with a GoodFlip Smart BCA</span><img class="go" src="../home-new/a/nav-arrow.svg" alt=""><img class="art" src="../home-new/a/hero-bca-scale.png" alt=""><img class="coin" src="../home-new/a/flicoin-icon.png" alt=""></button>
+      <button data-say="Connect your Glucose Monitor"><b>Sugar Levels</b><span>Connect with your Glucose Monitor</span><img class="go" src="../home-new/a/nav-arrow.svg" alt=""><img class="art" src="a/dev-cgm.png" alt="" style="width:64px"><img class="coin" src="../home-new/a/flicoin-icon.png" alt=""></button>
+    </div>
+  </section>
+
+  <section class="hs">
+    <h2>Help &amp; Support</h2>
+    <p>Stuck somewhere, or have a question about your medicine? Pick the kind of help you need.</p>
+    <button class="sp" data-say="Technical support opens"><span class="ic"><img src="a/prog/app-issues.svg" alt=""></span><span class="tx"><b>Technical Support</b><span>App, appointments, devices &amp; accessories</span></span><img class="go" src="../home-new/a/nav-arrow.svg" alt="" style="align-self:center"></button>
+  </section>
+
+  <section>
+    <h2>Educational Content</h2>
+    <button class="ac" data-say="Content library opens"><span class="ic" style="background:#E0E7FF"><img src="a/prog/educational_content_icon.webp" alt="" style="width:44px;height:44px"></span><span class="tx"><b>Explore Content</b><span>Learn about your condition with curated articles, videos and tips from our experts.</span></span><img class="go" src="../home-new/a/nav-arrow.svg" alt=""></button>
+  </section>
+
+  <section class="sym" style="margin-top:56px">
+    <h2>Track your symptoms</h2>
+    <p>Please <b>log any symptoms you feel</b> so your doctor and care team can review them and support you better.</p>
+    <div class="row"><img src="../home-new/a/symptom-home.webp" alt=""><div><b>How are you feeling today?</b><span>Keep a track of your symptoms with this logger</span></div></div>
+    <button class="cta" data-say="Symptom logger opens">Log Your Symptoms</button>
+  </section>
+
+  <div class="inv" data-href="referral.html" role="button" tabindex="0" style="cursor:pointer"><span class="ar"><svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="#299D6B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Invite a friend: up to 2,000 Flipcoins for you when they join a program</span><b>Share</b></div>
+</div>
+
+<nav class="pbar">
+  <button class="back" id="back"><i><svg viewBox="0 0 16 16" fill="none"><path d="m10 3-5 5 5 5" stroke="#98A2B3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Back</button>
+  <button class="on"><svg viewBox="0 0 24 24" fill="#299D6B"><path d="M4 9h5V4h6v5h5v11H4V9Z" opacity=".25"/><path d="M10 9V5h4v4h4v4h-4v4h-4v-4H6V9h4Z"/></svg>Programs</button>
+  <button data-say="Plans open"><svg viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="1.6"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h5"/></svg>Plans</button>
+  <button data-say="Status opens"><svg viewBox="0 0 24 24" fill="none" stroke="#98A2B3" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15v-3M12 15V9M16 15v-5"/></svg>Status</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+  const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); };
+  const PAGE = { eat: '../v7/r3/eat.html?from=home', move: '../move/index.html?from=home', mind: '../v7/mind/index.html?sx=1&sdev=ah&swait=0&from=home' };
+  document.addEventListener('click', e => {
+    const h = e.target.closest('[data-href]'); if (h) { location.href = h.dataset.href; return; }
+    const go = e.target.closest('[data-go]'); if (go) { location.href = PAGE[go.dataset.go]; return; }
+    const b = e.target.closest('[data-book]'); if (b) return toast('Booking opens');
+    const s = e.target.closest('[data-say]'); if (s) toast(s.dataset.say);
+  });
+  // Back returns to Home on the Program tab
+  document.getElementById('back').onclick = () => history.length > 1 ? history.back() : (location.href = 'screen.html?tab=prog');
+if (new URLSearchParams(location.search).get('pbb') === '1') document.getElementById('dbb').hidden = false;
+</script>
+</body>
+</html>

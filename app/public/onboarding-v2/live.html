@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live Sessions</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="subpage.css">
+<style>
+  /* the next session: a mint card with a green-to-gold top edge, the coach, a live countdown and Remind me */
+  .next { position: relative; margin: 6px 16px 0; padding: 22px 18px 18px; border-radius: 18px; border: 1px solid #D5F0E2; background: linear-gradient(180deg, #E2F7EC 0%, #F3FCF7 60%, #fff 100%); box-shadow: 0 6px 14px -8px rgba(16,24,40,.18); overflow: hidden; }
+  .next::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #299D6B, #4DD58C 60%, #D9B44A); }
+  .next .pea { position: absolute; left: -10%; right: -10%; bottom: -54%; height: 70%; background: #CDEFDD; opacity: .5; -webkit-mask: url(a/peacock-mask.svg) center / contain no-repeat; mask: url(a/peacock-mask.svg) center / contain no-repeat; pointer-events: none; }
+  .next > :not(.pea) { position: relative; }
+  .eb { font-size: 12px; font-weight: 700; letter-spacing: 1.6px; color: #A68A2D; }
+  .next h2 { margin: 8px 0 0; font-size: 22px; line-height: 28px; font-weight: 700; }
+  .vd { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--green-d); }
+  .vd svg { width: 14px; height: 14px; }
+  .coach { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .coach img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #E8467C; padding: 1px; background: #fff; }
+  .coach b { display: block; font-size: 15px; font-weight: 600; } .coach span { display: block; font-size: 13px; color: var(--g5); }
+  .cd { margin-top: 16px; padding: 14px 10px 12px; border-radius: 16px; background: rgba(240,249,244,.85); border: 1px solid #D5F0E2; text-align: center; }
+  .cd .when { font-size: 12px; font-weight: 600; letter-spacing: 1.4px; color: var(--g6); }
+  .cd .nums { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 8px; }
+  .cd .nums div + div { border-left: 1px solid #DDEBE3; }
+  .cd b { display: block; font-size: 26px; line-height: 32px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; } .cd .nums div:last-child b { color: var(--green-d); }
+  .cd small { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; color: var(--g5); }
+  .acts { display: grid; grid-template-columns: 1fr 44px 44px; gap: 10px; margin-top: 14px; }
+  .rm { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 10px; border: 1.5px solid var(--green); background: #fff; font-size: 15px; font-weight: 600; color: var(--green-d); }
+  .rm svg { width: 18px; height: 18px; }
+  .rm.on { background: var(--green); color: #fff; }
+  .sq { height: 44px; display: grid; place-items: center; border-radius: 10px; border: 1px solid #D0D5DD; background: #fff; } .sq svg { width: 18px; height: 18px; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; margin: 22px 16px 0; padding: 4px; border-radius: 12px; background: #EEF0F3; }
+  .seg button { height: 34px; border-radius: 9px; text-align: center; font-size: 14px; color: var(--g4); }
+  .seg button.on { background: #fff; color: var(--green-d); font-weight: 600; box-shadow: 0 1px 3px rgba(16,24,40,.08); }
+
+  .ses { position: relative; display: grid; grid-template-columns: 58px 1fr; gap: 12px; margin: 14px 16px 0; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(135deg, #fff 55%, #FFF8EE); box-shadow: 0 4px 10px -8px rgba(16,24,40,.2); overflow: hidden; }
+  .ses .dt { align-self: start; padding: 10px 0; border-radius: 12px; background: #FFF8EB; text-align: center; }
+  .ses .dt small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .8px; color: var(--g6); } .ses .dt b { display: block; margin: 2px 0; font-size: 20px; font-weight: 700; }
+  .tags { display: flex; gap: 6px; } .tag { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .tag.mv { background: #7A5AF8; color: #fff; } .tag.dy { background: #E6F6EE; color: var(--green-d); } .tag.nu { background: #C9A15B; color: #fff; }
+  .ses .go { position: absolute; right: 14px; top: 14px; width: 20px; height: 20px; }
+  .ses h3 { margin: 8px 0 0; font-size: 17px; line-height: 22px; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ses p { margin: 4px 0 0; font-size: 13.5px; line-height: 19px; color: var(--g5); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ses .by { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--g6); }
+  .ses .by img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; } .ses .by b { color: var(--ink); font-weight: 600; }
+  .ses .acts { grid-column: 1 / -1; margin-top: 2px; }
+  .past { margin: 28px 16px; text-align: center; font-size: 14px; color: var(--g5); }
+</style>
+</head>
+<body>
+<div class="col">
+  <div class="gf-status"></div>
+  <div class="bar"><button class="bk" data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#101828" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><div><h1>Live Sessions</h1><p>Your live sessions &amp; webinars</p></div></div>
+
+  <section class="next">
+    <span class="pea" aria-hidden="true"></span>
+    <div class="eb">UP NEXT</div>
+    <h2>Unwind &amp; Move: Evening Exercise Session with Dr. Nabil Khan</h2>
+    <button class="vd" data-say="Session details open">View full details<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 3 5 5-5 5"/></svg></button>
+    <div class="coach"><img src="../home-new/a/coach-4.jpg" alt=""><div><b>Dr. Nabil Khan</b><span>Physiotherapist</span></div></div>
+    <div class="cd"><div class="when" id="when">TUE, 1 DEC · 7:00 PM</div>
+      <div class="nums"><div><b id="cdD">00</b><small>DAYS</small></div><div><b id="cdH">00</b><small>HOURS</small></div><div><b id="cdM">00</b><small>MINS</small></div><div><b id="cdS">00</b><small>SECS</small></div></div></div>
+    <div class="acts"><button class="rm" data-rm><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Zm4 4h4"/></svg><span>Remind me</span></button>
+      <button class="sq" aria-label="Add to calendar" data-say="Added to your calendar"><svg viewBox="0 0 24 24" fill="none" stroke="#344054" stroke-width="1.6"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01"/></svg></button>
+      <button class="sq" aria-label="Share" data-say="Share opens"><svg viewBox="0 0 24 24" fill="none" stroke="#344054" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m-4 4 4-4 4 4M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/></svg></button></div>
+  </section>
+
+  <div class="seg" role="tablist"><button class="on" data-seg="up">Upcoming · 2</button><button data-seg="past">Past · 26</button></div>
+
+  <div id="up">
+    <article class="ses"><div class="dt"><small>DEC</small><b>5</b><small>SAT</small></div>
+      <div><div class="tags"><span class="tag mv">Movement</span><span class="tag dy">Daily</span></div><h3>Move Better, Feel Better: Live Exercise Session with Dr. Nabil Khan</h3><p>Start your morning with movement and expert guidance from Dr. Nabeel Khan. This session keeps you moving with the right form.</p></div>
+      <img class="go" src="../home-new/a/nav-arrow.svg" alt="">
+      <div class="by"><img src="../home-new/a/coach-4.jpg" alt=""><b>Dr. Nabil Khan</b>· 7:00 AM · 60 min</div>
+      <div class="acts"><button class="rm" data-rm><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Zm4 4h4"/></svg><span>Remind me</span></button>
+        <button class="sq" aria-label="Add to calendar" data-say="Added to your calendar"><svg viewBox="0 0 24 24" fill="none" stroke="#344054" stroke-width="1.6"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>
+        <button class="sq" aria-label="Share" data-say="Share opens"><svg viewBox="0 0 24 24" fill="none" stroke="#344054" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m-4 4 4-4 4 4M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/></svg></button></div>
+    </article>
+    <article class="ses"><div class="dt"><small>DEC</small><b>19</b><small>SAT</small></div>
+      <div><div class="tags"><span class="tag nu">Nutrition</span></div><h3>Your Health, Your Progress &amp; Your Next Chapter</h3><p>An insightful introduction to sustainable weight loss, debunking common myths, unpacking what works.</p></div>
+      <img class="go" src="../home-new/a/nav-arrow.svg" alt="">
+      <div class="by"><img src="../home-new/a/coach-2.jpg" alt=""><b>Sahana Chandra</b>· 6:00 PM · 45 min</div>
+      <div class="acts"><button class="rm" data-rm><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Zm4 4h4"/></svg><span>Remind me</span></button>
+        <button class="sq" aria-label="Add to calendar" data-say="Added to your calendar"><svg viewBox="0 0 24 24" fill="none" stroke="#344054" stroke-width="1.6"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>
+        <button class="sq" aria-label="Share" data-say="Share opens"><svg viewBox="0 0 24 24" fill="none" stroke="#344054" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m-4 4 4-4 4 4M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/></svg></button></div>
+    </article>
+  </div>
+  <p class="past" id="past" hidden>26 past sessions. Recordings open from each session.</p>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+  const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); };
+  // a live countdown to 7:00 PM today (or tomorrow once it has passed)
+  const at = new Date(); at.setHours(19, 0, 0, 0); if (at < new Date()) at.setDate(at.getDate() + 1);
+  document.getElementById('when').textContent = at.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase().replace(',', ',') + ' · 7:00 PM';
+  const pad = n => String(n).padStart(2, '0');
+  const tick = () => { let s = Math.max(0, Math.floor((at - new Date()) / 1000));
+    cdD.textContent = pad(Math.floor(s / 86400)); s %= 86400; cdH.textContent = pad(Math.floor(s / 3600)); s %= 3600; cdM.textContent = pad(Math.floor(s / 60)); cdS.textContent = pad(s % 60); };
+  tick(); setInterval(tick, 1000);
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-back]')) return history.length > 1 ? history.back() : (location.href = 'screen.html?tab=prog');
+    const r = e.target.closest('[data-rm]'); if (r) { const on = r.classList.toggle('on'); r.querySelector('span').textContent = on ? 'Reminder set' : 'Remind me'; return toast(on ? 'We will remind you 15 minutes before' : 'Reminder removed'); }
+    const g = e.target.closest('[data-seg]'); if (g) { document.querySelectorAll('[data-seg]').forEach(b => b.classList.toggle('on', b === g)); up.hidden = g.dataset.seg !== 'up'; past.hidden = g.dataset.seg !== 'past'; return; }
+    const s = e.target.closest('[data-say]'); if (s) toast(s.dataset.say);
+  });
+</script>
+</body>
+</html>

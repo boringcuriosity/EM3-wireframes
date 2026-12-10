@@ -104,6 +104,10 @@
     if (!k) return; e.preventDefault(); e.stopImmediatePropagation(); open(k, r); }, true);
   addEventListener('load', () => {
     // booked coach cards show what was actually booked; the one just booked glows once in Upcoming
+    // the lab test and doctor booked during onboarding read as they were booked there
+    const OB = { 'Lab tests': ['Blood sample pickup', 'Sat, 12 Dec, 11 AM–12 PM at home'], 'Doctor': ['Dr. Mohammed Abdul Mujeeb Afzal', 'Wed, 16 Dec, 11:15 AM · Voice call'] };
+    document.querySelectorAll('button.r.is-booked').forEach(r => { const o = OB[(r.querySelector('.ey') || {}).textContent]; if (!o) return;
+      const n = r.querySelector('.tx b'), sm = r.querySelector('.tx small'); if (n) n.textContent = o[0]; if (sm) sm.lastChild.textContent = o[1]; });
     const b = store(), just = q.get('cbjust');
     document.querySelectorAll('button.r.is-booked').forEach(r => { const k = KEY[(r.querySelector('.ey') || {}).textContent], x = k && b[k]; if (!x) return;
       const n = r.querySelector('.tx b'), s = r.querySelector('.tx small'); if (n) n.textContent = x.coach;

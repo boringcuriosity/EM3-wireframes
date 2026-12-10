@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Account Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- The live app's Account Settings (side menu, More), recreated as it is, Dec 2026: the list, My Devices, Delete Account and the log out dialog.
+     #devices and #delete open those pages directly. -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #F8F7FD; color: #1A0B3D; font-family: Roboto, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  .col { max-width: 390px; margin: 0 auto; min-height: 100vh; }
+  .gf-status { height: 54px; }
+  .bar { display: flex; align-items: center; gap: 18px; padding: 12px 16px 24px; }
+  .bar svg { width: 22px; height: 22px; display: block; }
+  .bar h1 { margin: 0; font-size: 18px; font-weight: 500; }
+  .v { display: none; } .v.on { display: block; }
+  /* list */
+  .it { display: flex; align-items: center; gap: 20px; width: 100%; padding: 12px 22px 12px 36px; color: #A3A0AE; font-size: 14.5px; }
+  .it .i { width: 22px; height: 22px; display: grid; place-items: center; } .it .i svg { width: 22px; height: 22px; }
+  .it > span:not(.i) { flex: 1; text-align: left; } .it > svg { width: 12px; height: 12px; }
+  /* devices */
+  #devices { background: #F8F7FD; } #devices .bar { background: #fff; margin: -54px 0 0; padding-top: 66px; }
+  .sec { margin: 26px 16px 14px; font-size: 18px; color: #1A0B3D; }
+  .dev { display: flex; align-items: center; gap: 18px; margin: 0 16px; padding: 26px 16px; border-radius: 6px; background: #fff; box-shadow: 0 2px 6px rgba(16,24,40,.08); font-size: 15px; }
+  .dev img { width: 36px; height: 36px; } .dev span { flex: 1; }
+  .dev button { height: 30px; padding: 0 16px; border-radius: 6px; background: #7510B0; color: #fff; font-size: 15px; font-weight: 500; }
+  /* delete */
+  .warn { width: 58px; height: 58px; margin: 26px auto 0; border-radius: 50%; background: #EE2140; box-shadow: 0 10px 22px rgba(238,33,64,.18); display: grid; place-items: center; color: #fff; font-size: 30px; font-weight: 700; }
+  .cf { margin: 54px 20px 0; padding-bottom: 12px; border-bottom: 1px solid #D9D9DE; font-size: 18px; font-weight: 600; color: #7C0A84; }
+  .cm { margin: 26px 16px 0; font-size: 12.5px; line-height: 16px; color: #333; }
+  .del { display: block; width: calc(100% - 32px); height: 52px; margin: 46px 16px 0; border-radius: 6px; background: #7510B0; color: #fff; font-size: 18px; font-weight: 500; text-align: center; }
+  .cn { display: block; margin: 24px auto 0; font-size: 18px; color: #000; }
+  /* Android log out dialog */
+  .dlg { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; place-items: center; z-index: 10; }
+  .dlg.on { display: grid; }
+  .dlg div { width: 280px; padding: 30px 24px 26px; background: #fff; }
+  .dlg p { margin: 0 0 30px; font-size: 14.5px; color: #000; }
+  .dlg nav { display: flex; justify-content: flex-end; gap: 48px; padding-right: 16px; } .dlg nav button { color: #1A1AC8; font-size: 13px; }
+  .toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 10px 16px; border-radius: 999px; background: #101828; color: #fff; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+</style>
+<script src="slide.js"></script>
+</head>
+<body>
+<div class="col">
+  <div class="gf-status"></div>
+
+  <section class="v" id="list">
+    <div class="bar"><button data-back aria-label="Back"><svg viewBox="0 0 22 22" fill="none"><path fill="#1A0B3D" d="M9.409 3.444c-.015-.015-.473-.13-1.018-.255s-.997-.208-1.004-.185-.064.401-.125.84c-.124.882-.424 1.911-.744 2.555-1 2.006-2.791 3.334-4.964 3.68L1 10.165v1.773l.502.084c3.286.551 5.429 3.008 5.83 6.686.026.24.057.436.069.436.11 0 1.947-.443 1.982-.478.025-.025.006-.25-.042-.5-.531-2.765-2.053-5.015-4.027-5.955l-.474-.226 9.74-.018 6.16-.01v-1.794l-6.176-.011-9.717-.018.598-.303c1.552-.786 2.78-2.328 3.503-4.397.206-.59.517-1.934.46-1.99"/></svg></button><h1>Account Settings</h1></div>
+    <button class="it" data-go="devices"><span class="i"><svg viewBox="0 0 22 22" fill="none"><rect x="8" y="9" width="6" height="11" rx="2" fill="#8E8A9C"/><circle cx="11" cy="12.5" r="1" fill="#fff"/><path d="M8.2 6.6a4 4 0 0 1 5.6 0M6.3 4.6a6.8 6.8 0 0 1 9.4 0" stroke="#8E8A9C" stroke-width="1.3" stroke-linecap="round"/></svg></span><span>Connected devices</span><svg viewBox="0 0 12 12" fill="none" stroke="#1A0B3D" stroke-width="1.3" stroke-linecap="round"><path d="m4.5 2 4 4-4 4"/></svg></button>
+    <button class="it" data-go="delete"><span class="i"><svg viewBox="0 0 22 22"><circle cx="10" cy="7" r="3.5" fill="#8E8A9C"/><path d="M3 19c0-4 3-6.5 7-6.5 1.2 0 2.3.2 3.2.6A4.5 4.5 0 0 0 12.6 19z" fill="#8E8A9C"/><circle cx="16.5" cy="17" r="3.6" fill="#8E8A9C" stroke="#F8F7FD" stroke-width="1.2"/><path d="m15.2 15.7 2.6 2.6m0-2.6-2.6 2.6" stroke="#F8F7FD" stroke-width="1.1" stroke-linecap="round"/></svg></span><span>Delete Account</span><svg viewBox="0 0 12 12" fill="none" stroke="#1A0B3D" stroke-width="1.3" stroke-linecap="round"><path d="m4.5 2 4 4-4 4"/></svg></button>
+    <button class="it" data-logout><span class="i"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#8E8A9C"/><path d="M10 7H8v8h2m1.5-4H16m-2-2 2 2-2 2" fill="none" stroke="#F8F7FD" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Logout</span><svg viewBox="0 0 12 12" fill="none" stroke="#1A0B3D" stroke-width="1.3" stroke-linecap="round"><path d="m4.5 2 4 4-4 4"/></svg></button>
+  </section>
+
+  <section class="v" id="devices">
+    <div class="bar"><button data-go="list" aria-label="Back"><svg viewBox="0 0 22 22" fill="none"><path fill="#1A0B3D" d="M9.409 3.444c-.015-.015-.473-.13-1.018-.255s-.997-.208-1.004-.185-.064.401-.125.84c-.124.882-.424 1.911-.744 2.555-1 2.006-2.791 3.334-4.964 3.68L1 10.165v1.773l.502.084c3.286.551 5.429 3.008 5.83 6.686.026.24.057.436.069.436.11 0 1.947-.443 1.982-.478.025-.025.006-.25-.042-.5-.531-2.765-2.053-5.015-4.027-5.955l-.474-.226 9.74-.018 6.16-.01v-1.794l-6.176-.011-9.717-.018.598-.303c1.552-.786 2.78-2.328 3.503-4.397.206-.59.517-1.934.46-1.99"/></svg></button><h1 style="font-weight:600">My Devices</h1></div>
+    <div class="sec">Fitness</div>
+    <div class="dev"><img src="a/health-connect.png" alt=""><span>Health Connect</span><button data-say="Health Connect opens">Connect</button></div>
+  </section>
+
+  <section class="v" id="delete">
+    <div class="bar"><button data-go="list" aria-label="Back"><svg viewBox="0 0 22 22" fill="none"><path fill="#1A0B3D" d="M9.409 3.444c-.015-.015-.473-.13-1.018-.255s-.997-.208-1.004-.185-.064.401-.125.84c-.124.882-.424 1.911-.744 2.555-1 2.006-2.791 3.334-4.964 3.68L1 10.165v1.773l.502.084c3.286.551 5.429 3.008 5.83 6.686.026.24.057.436.069.436.11 0 1.947-.443 1.982-.478.025-.025.006-.25-.042-.5-.531-2.765-2.053-5.015-4.027-5.955l-.474-.226 9.74-.018 6.16-.01v-1.794l-6.176-.011-9.717-.018.598-.303c1.552-.786 2.78-2.328 3.503-4.397.206-.59.517-1.934.46-1.99"/></svg></button><h1 style="font-weight:600">Delete Account</h1></div>
+    <div class="warn">!</div>
+    <div class="cf">Confirmation</div>
+    <p class="cm">We will miss you! Once you delete your account,you will not be able to re-claim your account. We will permanently delete all data associated to your account.</p>
+    <button class="del" data-say="Account deleted">Delete</button>
+    <button class="cn" data-go="list">Cancel</button>
+  </section>
+</div>
+<div class="dlg" id="dlg"><div><p>Are you sure want to log out?</p><nav><button data-dlg>NO</button><button data-say="Logged out" data-dlg>YES</button></nav></div></div>
+<div class="toast" id="toast"></div>
+<script>
+  const show = id => document.querySelectorAll('.v').forEach(v => v.classList.toggle('on', v.id === id));
+  show(['devices', 'delete'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'list');
+  const T = document.getElementById('toast'); let tt;
+  const toast = m => { T.textContent = m; T.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => T.classList.remove('on'), 1600); };
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-back]')) return history.length > 1 ? history.back() : (location.href = 'screen.html' + location.search);
+    const g = e.target.closest('[data-go]'); if (g) return show(g.dataset.go);
+    if (e.target.closest('[data-logout]')) return document.getElementById('dlg').classList.add('on');
+    if (e.target.closest('[data-dlg]')) document.getElementById('dlg').classList.remove('on');
+    const s = e.target.closest('[data-say]'); if (s) toast(s.dataset.say);
+  });
+</script>
+</body>
+</html>

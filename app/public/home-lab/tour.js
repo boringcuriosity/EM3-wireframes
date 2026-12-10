@@ -5,7 +5,8 @@
   if (!start) return;
   const STEPS = [
     { sel: '[data-sec="program"]', t: 'Your program lives here', b: 'Your plan, its dates and everything it includes. Tap the card any time to see what it covers.' },
-    { sel: '[data-sec="next"]', t: 'Book your coach sessions', b: 'Your diet, exercise and success coaches are ready. Book a first session with each, in any order.' }];
+    { sel: '[data-sec="next"]', t: 'Book your coach sessions', b: 'Your diet, exercise and success coaches are ready. Book a first session with each, in any order.', tab: 'p' },
+    { sel: '[data-sec="next"]', t: 'Your upcoming appointments', b: 'Your lab test and doctor consultation are booked. Find them here, and every session you book next.', tab: 'u' }];
   const st = document.createElement('style');
   st.textContent = `
   .tsp { position: fixed; z-index: 2147482400; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(16,24,40,.62); pointer-events: none; transition: all .4s cubic-bezier(.2,.8,.2,1); }
@@ -25,6 +26,7 @@
   const end = () => { [sp, tp, sc].forEach(e => e && e.remove()); document.body.classList.remove('touring'); };
   const show = () => {
     const s = STEPS[i], el = document.querySelector(s.sel); if (!el) return end();
+    if (s.tab) { const t = document.querySelector(`[data-nxseg="${s.tab}"]`); t && t.click(); }   // Your next steps or Upcoming appointments, whichever this step is about
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     setTimeout(() => {
       const r = el.getBoundingClientRect(), pad = 6, H = innerHeight;

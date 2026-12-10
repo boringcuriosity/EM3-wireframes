@@ -162,15 +162,15 @@
     ['sample', 'Sample collected', 'Waiting for the report'], ['report', 'Report ready', 'Doctor consultation recommended next'],
     ['docb', 'Doctor booked', 'All three done: the completion sheet'], ['done', 'After the doctor call', 'Doctor call done'],
     ['home', 'Home, onboarding done', 'The layer is gone; a short tour points at your program and coach sessions']];
-  const PR = [['diabetes', 'Diabetes'], ['pcos', 'PCOS']], TR = [['1', 'From the program card'], ['2', 'From Your next steps'], ['0', 'Off']];
+  const PR = [['diabetes', 'Diabetes'], ['pcos', 'PCOS']], TR = [['1', 'From the program card'], ['2', 'From Your next steps'], ['3', 'From Upcoming appointments'], ['0', 'Off']];
   const glass = document.getElementById('glass'), fr = document.createElement('iframe'); fr.title = 'Home with onboarding'; glass.prepend(fr);
   const PATCH = `.gf-status{height:${getComputedStyle(document.documentElement).getPropertyValue('--status-h').trim()} !important} .gf-status>*{visibility:hidden !important} html{scrollbar-width:none !important} html::-webkit-scrollbar{display:none !important}`;
   fr.addEventListener('load', () => { const st = fr.contentDocument.createElement('style'); st.textContent = PATCH; fr.contentDocument.head.append(st); });
   const P = () => new URLSearchParams(location.search);
   function go() {
     const p = P(), sc = p.get('onb') || 'welcome', pr = p.get('obp') || 'diabetes';
-    const tr = ['0', '2'].includes(p.get('tour')) ? p.get('tour') : '1';
-    const src = sc === 'home' ? `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book&cbk=1${tr !== '0' ? '&tour=' + tr : ''}`   // onboarding done: plain Home, coaches pending
+    const tr = ['0', '2', '3'].includes(p.get('tour')) ? p.get('tour') : '1';
+    const src = sc === 'home' ? `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1${tr !== '0' ? '&tour=' + tr : ''}`   // onboarding done: plain Home, coaches pending
       : `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&onb=${sc}${pr === 'pcos' ? '&obp=pcos' : ''}`;
     fr.src = src; document.getElementById('bare').href = src;
     document.getElementById('scs').innerHTML = SC.map(([k, t, d], i) => `<label class="sc"><input type="radio" name="sc" value="${k}" ${k === sc ? 'checked' : ''}><span class="n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></label>`).join('');
