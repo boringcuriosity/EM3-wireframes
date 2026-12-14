@@ -7,12 +7,19 @@
     { sel: '#folders [data-go="today"]', top: true, v: 'today', t: 'Today', b: 'Your day at a glance. See what to eat, how to move and how you feel, and log it as you go.' },
     { sel: '#folders [data-go="prog"]', top: true, v: 'prog', t: 'Program', b: 'Your care plan lives here, with your next steps and upcoming consultations.' },
     { sel: '#folders [data-go="dev"]', top: true, v: 'dev', t: 'Devices', b: 'Connect your smart devices and see their readings in one place.' },
-    { sel: '.psx', tab: 'prog', v: 'psx', t: 'Your program at a glance', b: 'See what to do next and your upcoming consultations, all in one spot.' },
-    { sel: '[data-sec="quick"]', tab: 'prog', v: 'quick', t: 'Shortcuts you use often', b: 'Book appointments, track orders, take assessments and log medicines in one tap.' },
+    // the program section, one tab at a time (seg: the tab the tour opens first)
+    { sel: '.psx', seg: 'p', top: true, tab: 'prog', v: 'psp', t: 'Your Program', b: 'Tap your program for all its information. Chat with your care team, or pause it from settings.' },
+    { sel: '.psx', seg: 'n', top: true, tab: 'prog', v: 'psn', t: 'Next Actions', b: 'The things waiting for you show up here. The red number tells you how many.' },
+    { sel: '.psx', seg: 'u', top: true, tab: 'prog', v: 'psu', t: 'Upcoming Consultations', b: 'Once you book a session, it shows here with the date and time.' },
+    // Quick actions, one tile at a time
+    { sel: '[data-sec="quick"] .qt[data-qk="ap"]', tab: 'prog', v: 'qap', t: 'Appointments', b: 'Book a consultation and see all your calls, past and upcoming.' },
+    { sel: '[data-sec="quick"] .qt[data-qk="oh"]', tab: 'prog', v: 'qoh', t: 'Orders', b: 'Track your devices, lab tests and medicines from order to delivery.' },
+    { sel: '[data-sec="quick"] .qt:has(img.as)', tab: 'prog', v: 'qas', t: 'Assessments', b: 'Short check-ins that help your coach understand you better.' },
+    { sel: '[data-sec="quick"] .qt[data-href="meds.html"]', tab: 'prog', v: 'qmd', t: 'Log medicines', b: 'Set reminders for your medicines and mark each dose as you take it.' },
     // the bottom nav, one tab at a time (Home, Progress, More), each with a small picture of what it holds
     { sel: '.tabs .tab:has(img[src*="tab-home"])', nav: true, v: 'home', t: 'Home', b: 'Where you start every day: Today, your Program and your Devices.' },
     { sel: '.tabs .tab:has(img[src*="tab-progress"])', nav: true, v: 'progress', t: 'Progress', b: 'See how you are doing over time, from your scores to your trends.' },
-    { sel: '.tabs .tab[data-page="more"]', nav: true, v: 'more', t: 'More', b: 'Health scans, records, help and settings, all in one place.' }];
+    { sel: '.tabs .tab[data-page="more"]', nav: true, v: 'more', t: 'More', b: 'Health scans, symptom tracking, AI lab reports and more, all in one place.' }];
   // pictures for each step: muted mini mocks on a soft tint, cropped at the edge, never pressable (no buttons, chevrons or lift)
   const R = '../home-new/a/';
   const bars = (...w) => w.map(n => `<i style="width:${n}%"></i>`).join('');
@@ -22,12 +29,18 @@
     prog: ['g', `<span class="hvs"><span class="hvh"><img src="a/pic-care-programs.png" alt=""><span class="hvb">${bars(70, 40)}</span></span><span class="hvl">${bars(92, 76, 84)}</span></span>`],
     dev: ['i', `<span class="hvs">${row('a/dev-cgm.png', 60, 36)}${row(R + 'dev-ring.png', 52, 30)}${row('a/dev-bca.png', 56, 32)}</span>`],
     psx: ['g', `<span class="hvs"><span class="hvp"><i class="on"></i><i></i><i></i></span><span class="hvl">${bars(88, 70)}</span><span class="hvl">${bars(80, 56)}</span></span>`],
-    // quick: no picture, the spotlight already shows the same four tiles
+    psp: ['g', `<span class="hvs hq hq-pg"><small class="hq-k">Inside your program</small><span class="hq-ic"><i><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4" fill="#8098F9"/><path d="M2 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z" fill="#8098F9"/><circle cx="18" cy="17" r="4.2" fill="#444CE7" stroke="#fff" stroke-width="1.4"/><path d="m16.2 17 1.3 1.3 2.4-2.6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>Start a check-in</b><small>Share your latest health updates</small></span></span><span class="hq-ic"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6172F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M20 4l-4 4M15 6l3 3M14.5 7.5 6 16l-1 3 3-1 8.5-8.5M9 10l2 2M7 12l2 2M2 22l3-3"/></svg></i><span><b>Order Medicine</b><small>1 / 4 delivered</small><em class="hq-pb"><u></u></em></span></span></span>`],
+    psn: ['g', `<span class="hvs hq"><small class="hq-k">Things that can come up</small>${[['a/onb/p/07dcab4c428b.png', 'Your doctor consultation is due', 1], [R + 'coach-1.jpg', 'Your session with your nutritionist is due', 1]].map(([i, l, d]) => `<span class="hq-li${d ? ' due' : ''}"><img class="${i.endsWith('.jpg') ? 'hq-av' : ''}" src="${i}" alt="">${l}</span>`).join('')}</span>`],
+    psu: ['g', `<span class="hvs hq hq-up2"><span class="hvr hq-row"><img class="hq-av" src="${R}coach-1.jpg" alt=""><span class="hq-who"><small>Your Nutritionist</small><b>Sahana Chandra</b></span></span><span class="hq-slot"><em><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm13 8H4v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9Z"/></svg>12 Jan, 2026</em><em><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.7-4-2.3V7Z"/></svg>03:00 PM</em></span><small class="hq-ln">Joining link will appear here when the session starts</small></span>`],
+    qap: ['m', `<span class="hvs hq">${[['THU', '10', 'Habit coach'], ['TUE', '15', 'Doctor consultation']].map(([d, n, w]) => `<span class="hq-ap"><span class="hq-cal"><small>${d}</small><b>${n}</b></span><span class="hq-who"><b>${w}</b><span class="hvl">${bars(70)}</span></span></span>`).join('')}</span>`],
+    qoh: ['g', `<span class="hvs hq">${[['a/dev-bca.png', 'GoodFlip Smart Scale', 'Arrives Tue, 16 Dec'], ['a/dev-cgm.png', 'GoodFlip CGM', 'Out for delivery']].map(([i, l, w]) => `<span class="hvr hq-row"><span class="hq-pic"><img src="${i}" alt=""></span><span class="hq-who"><b>${l}</b><small>${w}</small></span></span>`).join('')}</span>`],
+    qas: ['i', `<span class="hvs hq"><span class="hq-bar"><i style="width:60%"></i></span><b class="hq-t">How active are you on most days?</b><span class="hq-ops"><i>Some walking</i><i class="on">Active most days</i></span></span>`],
+    qmd: ['m', `<span class="hvs hq"><span class="hvr hq-row"><span class="hq-pic"><img src="a/svc-meds-pill.png" alt=""></span><span class="hq-who"><b>Metformin 500 mg</b><small>After breakfast and dinner</small></span></span><span class="hq-doses"><span class="on"><i></i>Morning</span><span><i></i>Night</span></span></span>`],
     home: ['m', `<span class="hvs"><span class="hvf"><span><img src="a/pic-today-new.png" alt=""></span><span><img src="a/pic-care-programs.png" alt=""></span><span><img src="a/pic-devices.png" alt=""></span></span><span class="hvl">${bars(90, 64)}</span><span class="hvl">${bars(76, 50)}</span></span>`],
     progress: ['i', `<span class="hvduo"><span class="hvcd hvms2"><small>Metabolic Score</small><span class="ring"><img src="${R}outerFrame.webp" alt=""><b>365</b></span><span class="sc"><i class="d">88</i><i class="h">89</i><i class="w">93</i><i class="p">95</i></span></span><span class="hvcd hvvi"><small>Vitals</small><span class="hvvt"><span class="ic"><img src="a/dev-cgm.png" alt=""></span><span class="tx">${bars(80, 50)}</span></span><span class="hvvt"><span class="ic"><img src="a/ic-heart-rate.svg" alt=""></span><span class="tx">${bars(70, 44)}</span></span><span class="hvvt"><span class="ic"><img src="a/ic-muscle.svg" alt=""></span><span class="tx">${bars(76, 40)}</span></span></span></span>`],
     more: ['g', `<span class="hvduo hvmo2">${[['Virtual Health Scan', 'a/more/vhs-face.png', 'f'], ['Track your symptoms', R + 'symptom-home.webp', 's'], ['AI Lab Reports', 'a/more/lab-art.png', 'l']].map(([t, i, k]) => `<span class="hvcd hvmc2 k-${k}"><b>${t}</b><img src="${i}" alt=""></span>`).join('')}</span>`]
   };
-  const PIC = { today: 'a/pic-today-new.png', prog: 'a/pic-care-programs.png', dev: 'a/pic-devices.png', psx: 'a/pic-care-programs.png', quick: 'a/qa-appointments.png', home: 'a/pic-today-new.png', progress: 'a/pic-steps-2.png', more: 'a/pic-measure.png' };
+  const PIC = { today: 'a/pic-today-new.png', prog: 'a/pic-care-programs.png', dev: 'a/pic-devices.png', psx: 'a/pic-care-programs.png', psp: 'a/pic-care-programs.png', psn: 'a/pic-care-programs.png', psu: 'a/qa-appointments.png', quick: 'a/qa-appointments.png', qap: 'a/qa-appointments.png', qoh: 'a/qa-orders.png', qas: 'a/qa-assessments.png', qmd: 'a/qa-medicine.png', home: 'a/pic-today-new.png', progress: 'a/pic-steps-2.png', more: 'a/pic-measure.png' };
   const vis = S => { const V = VIS[S.v]; return V ? `<div class="hv hv-${V[0]}" aria-hidden="true">${V[1]}</div>` : ''; };
   const EASE = 'cubic-bezier(.32,.72,0,1)';
   const st = document.createElement('style');
@@ -69,6 +82,46 @@
   .hv { position: relative; overflow: hidden; height: 128px; background: #ECFDF3; } .hv-g { background: #FFF8E6; } .hv-i { background: #EEF2FF; }
   .hv > span { position: absolute; left: 22px; right: -18px; top: 20px; bottom: -14px; border-radius: 14px 14px 0 0; background: #fff; border: 1px solid rgba(16,24,40,.06); border-bottom: 0; padding: 14px 16px; }
   .hvs { display: flex; flex-direction: column; gap: 10px; }
+  /* one picture per program tab and per quick action: muted, never pressable */
+  .hq { gap: 9px; } .hq b, .hq small, .hq em { font-style: normal; }
+  .hq-k { font: 600 10px/13px Roboto, sans-serif; letter-spacing: .5px; text-transform: uppercase; color: #667085; }
+  .hq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .hq-grid span { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: #F9FAFB; font: 500 11px/13px Roboto, sans-serif; color: #344054; }
+  .hq-grid img { width: 22px; height: 22px; object-fit: contain; flex: none; }
+  .hq-li { display: flex; align-items: center; gap: 8px; font: 500 12px/16px Roboto, sans-serif; color: #344054; } .hq-li img { width: 22px; height: 22px; object-fit: contain; flex: none; }
+  .hq-up img { width: 28px; height: 28px; } .hq-up .hq-av { width: 28px !important; height: 28px !important; } .hq-up .hq-who { gap: 3px; } .hq-up .hq-who b { font-size: 12px; } .hq-up .hq-when { align-self: flex-start; padding: 2px 8px; font-size: 10px; white-space: nowrap; }
+  .hv:has(.hq-up2), .htc-b .hv:has(.hq-up2) { height: 150px; } .hv:has(.hq-li), .htc-b .hv:has(.hq-li) { height: 118px; } .hq:has(.hq-li) { gap: 6px; padding-top: 12px !important; } .hv:has(.hq-pg), .htc-b .hv:has(.hq-pg) { height: 150px; }   /* room for the whole list */
+  .hq-cl { display: flex; flex-wrap: wrap; gap: 5px; } .hq-cl span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border-radius: 999px; background: #F2F4F7; font: 500 10.5px/14px Roboto, sans-serif; color: #344054; } .hq-cl img { width: 16px; height: 16px; object-fit: contain; }
+  .hq-li.due { color: #B42318; } .hq-li .hq-av { width: 22px !important; height: 22px !important; }
+  .hq-up2 .hq-who small { color: #98A2B3 !important; font-weight: 400 !important; font-size: 10.5px; } .hq-up2 .hq-who b { font-size: 13px; color: #101828; }
+  .hq-slot { display: flex; gap: 6px; padding: 5px 6px 5px 8px; border: 1px solid #FEF0C7; border-left: 3px solid #E7C144; border-radius: 8px; } .hq-slot em { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; background: #FEF0C7; color: #93370D; font: 600 10.5px/14px Roboto, sans-serif; font-style: normal; } .hq-slot svg { width: 11px; height: 11px; }
+  .hq-ln { font: 400 10.5px/14px Roboto, sans-serif; color: #98A2B3; }
+  .htws .htg { box-shadow: none !important; border: 0 !important; background: none !important; }   /* Maybe later: plain text */
+  .hq-ph { align-items: center; gap: 4px; text-align: center; background: linear-gradient(180deg, #F3FCF8, #fff 85%) !important; }
+  .hq-tb { align-self: flex-end; display: flex; gap: 5px; margin: -4px -4px 2px 0; } .hq-tb em { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; background: #fff; box-shadow: 0 1px 4px rgba(16,24,40,.1); font: 500 10.5px/1 Roboto, sans-serif; font-style: normal; color: #101828; } .hq-tb em.g { width: 22px; padding: 0; justify-content: center; } .hq-tb svg { width: 11px; height: 11px; }
+  .hq-ph .hq-lg { height: 18px; } .hq-ph .hq-t { font-size: 11.5px; } .hq-dd { font: 400 10px/13px Roboto, sans-serif; color: #98A2B3; }
+  .hq-pi { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 4px 10px; border-radius: 999px; background: #A6D9C1; color: #fff; font: 500 10.5px/14px Roboto, sans-serif; } .hq-pi svg { width: 11px; height: 11px; }
+  .hq-pg { gap: 7px; } .hq-ic { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 10px; background: #F5F8FF; box-shadow: inset 0 0 0 1px #C7D7FE; }
+  .hq-ic > i { flex: none; width: 28px; height: 28px; border-radius: 7px; background: #E0EAFF; display: grid; place-items: center; } .hq-ic > i svg { width: 18px; height: 18px; }
+  .hq-ic > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .hq-ic b { font: 600 11.5px/15px Roboto, sans-serif; color: #101828; } .hq-ic small { font: 400 10.5px/13px Roboto, sans-serif; color: #667085; }
+  .hq-pb { display: block; height: 3px; margin-top: 3px; border-radius: 2px; background: #EAECF0; overflow: hidden; } .hq-pb u { display: block; width: 25%; height: 100%; background: #299D6B; }
+  .hq-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .hq-lg { height: 20px; width: auto; }
+  .hq-ok { display: inline-flex; align-items: center; gap: 5px; font: 500 11px/14px Roboto, sans-serif; color: #2A805A; } .hq-ok::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #2E9A6A; }
+  .hq-t { font: 600 13px/17px Roboto, sans-serif; color: #344054; }
+  .hq-dt { display: flex; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px dashed #E4E7EC; font: 400 11px/14px Roboto, sans-serif; color: #667085; } .hq-dt svg { width: 12px; height: 12px; }
+  .hq-n { flex: none; width: 18px; height: 18px; border-radius: 50%; background: #D92D20; color: #fff; font: 700 11px/18px Roboto, sans-serif; text-align: center; }
+  .hq-cta { display: block; width: 116px; height: 22px; border-radius: 11px; background: #A6E3C4; }
+  .hq-row { gap: 10px; } .hq-av { width: 36px !important; height: 36px !important; border-radius: 50%; object-fit: cover !important; }
+  .hq-who { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; } .hq-who small { font: 500 10px/13px Roboto, sans-serif; color: #8A6116; } .hq-who b { font: 600 12.5px/16px Roboto, sans-serif; color: #344054; }
+  .hq-row .hq-who small { color: #667085; font-weight: 400; } .hq-row:has(.hq-av) .hq-who small { color: #8A6116; font-weight: 500; }
+  .hq-when { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #EEF4FF; color: #3538CD; font: 600 11px/14px Roboto, sans-serif; }
+  .hq-ap { display: flex; align-items: center; gap: 10px; } .hq-ap + .hq-ap { padding-top: 9px; border-top: 1px solid #F2F4F7; }
+  .hq-cal { flex: none; width: 34px; height: 36px; border-radius: 8px; background: #ECFDF3; display: grid; place-content: center; text-align: center; } .hq-cal small { font: 600 8px/10px Roboto, sans-serif; color: #2A805A; letter-spacing: .4px; } .hq-cal b { font: 700 14px/16px Roboto, sans-serif; color: #101828; }
+  .hq-pic { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #F2F4F7; display: grid; place-items: center; } .hq-pic img { width: 28px !important; height: 28px !important; mix-blend-mode: multiply; }   /* the picture's white square melts into the tile */
+  .hq-trk { display: flex; gap: 3px; } .hq-trk i { flex: 1; height: 4px; border-radius: 2px; background: #EAECF0; } .hq-trk i.on { background: #299D6B; }
+  .hq-bar { display: block; height: 4px; border-radius: 2px; background: #EAECF0; overflow: hidden; } .hq-bar i { display: block; height: 100%; background: #6172F3; }
+  .hq-ops { display: flex; gap: 6px; } .hq-ops i { padding: 5px 10px; border-radius: 8px; border: 1px solid #EAECF0; font: 400 11px/14px Roboto, sans-serif; font-style: normal; color: #475467; white-space: nowrap; } .hq-ops i.on { border-color: #A4BCFD; background: #EEF4FF; color: #3538CD; }
+  .hq-doses { display: flex; gap: 8px; } .hq-doses span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 999px; background: #F2F4F7; font: 500 11px/14px Roboto, sans-serif; color: #667085; }
+  .hq-doses i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #D0D5DD; background: #fff; } .hq-doses .on { background: #ECFDF3; color: #2A805A; } .hq-doses .on i { border-color: #299D6B; background: #299D6B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 10px no-repeat; }
   .hvr { display: flex; align-items: center; gap: 10px; } .hvr img { width: 26px; height: 26px; object-fit: contain; flex: none; }
   .hvb, .hvl { display: flex; flex-direction: column; gap: 5px; flex: 1; } .hvb i, .hvl i, .hvp i { display: block; height: 6px; border-radius: 3px; background: #EAECF0; } .hvb i:first-child { background: #D0D5DD; }
   .hvh { display: flex; align-items: center; gap: 10px; } .hvh img { width: 34px; height: 34px; }
@@ -189,6 +242,7 @@
     i = n; const S = steps[i];
     if (S.nav) document.body.classList.remove('navhide');
     tab(S.tab);
+    if (S.seg) { const b = document.querySelector(`.psx .qtab[data-pt="${S.seg}"]`); b && b.click(); }   // open that tab of the program section
     c.classList.remove('on'); setTimeout(() => { c.innerHTML = card(S); }, 180);
     const el = document.querySelector(S.sel);
     if (S.top) { const m = main(); m && m.scrollTo({ top: 0, behavior: 'smooth' }); scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -199,7 +253,7 @@
   function start(o) {
     end(); CARD = ['w', 'g', 'd', 'v', 'b', 'm'].includes(o.card) ? o.card : 'b'; i = 0;   // E, picture below the words, is the default
     const back = document.body.dataset.tab;
-    steps = STEPS.filter(S => { if (S.tab) tab(S.tab); const el = document.querySelector(S.sel); return el && el.getClientRects().length; });
+    steps = STEPS.filter(S => { if (S.tab) tab(S.tab); const el = document.querySelector(S.sel); return el && el.getClientRects().length && (!S.seg || document.querySelector(`.psx .qtab[data-pt="${S.seg}"]`)); });
     tab(back);
     if (!steps.length) return;
     document.body.classList.add('htouring', 'htc-' + CARD, 'hte-' + (o.edge === 'g' ? 'g' : 'h')); addEventListener('keydown', key);
@@ -209,7 +263,7 @@
     if (!o.intro) return run();
     const X = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg>';
     const w = Object.assign(document.createElement('div'), { className: 'htws', innerHTML: `<button class="x" data-skip0 aria-label="Close">${X}</button>
-      <h3>Welcome to your new Home</h3><p class="sub">Everything you need for your health, in one place.</p>
+      <h3>Welcome to New GoodFlip</h3><p class="sub">Everything you need for your health, in one place.</p>
       <div class="art" aria-hidden="true"><span class="pea"></span>
         <span class="sq" style="--x:58px;--y:22px;--r:-10deg;--d:.75s"><img src="a/pic-movement.png" alt=""><b>Move</b></span>
         <span class="sq" style="--x:222px;--y:18px;--r:9deg;--d:.85s"><img src="a/pic-mind.png" alt=""><b>Mind</b></span>
@@ -217,7 +271,7 @@
         <span class="sq" style="--x:256px;--y:124px;--r:13deg;--d:1.05s"><img src="a/pic-measure.png" alt=""><b>Measure</b></span>
         <img class="mil" src="a/milind-move.webp" alt=""></div>
       <button class="htn" data-go1>Show me around</button><button class="htg" data-skip0>Maybe later</button>` });
-    w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Welcome to your new Home');
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Welcome to New GoodFlip');
     x.classList.add('dim'); document.body.append(w); requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('on')));
     const close = then => { w.classList.remove('on'); setTimeout(() => { w.remove(); then(); }, 420); };
     w.addEventListener('click', e => { if (e.target.closest('[data-skip0]')) return close(end); if (e.target.closest('[data-go1]')) close(run); });
