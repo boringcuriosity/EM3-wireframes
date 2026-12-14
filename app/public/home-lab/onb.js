@@ -158,6 +158,28 @@
   .opg .rows span { color: #667085; flex: none; } .opg .rows b { font-weight: 500; text-align: right; }
   .opg .nt { margin: 14px 0 0; font-size: 13px; line-height: 18px; color: #667085; text-align: center; }
   .onb .ph .dt { margin-top: 4px; font: 400 13px/18px Roboto, sans-serif; color: #98A2B3; }
+  /* a step's options (three dots): a short action list in the sheet language */
+  .gsh .hd.mh { align-items: center; } .gsh .hd.mh img { width: 40px; height: 40px; } .gsh .hd.mh h3 { margin: 0; }
+  .gsh .acts { margin-top: 20px; border: 1px solid #EAECF0; border-radius: 16px; overflow: hidden; }
+  .gsh .acts button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; background: #fff; text-align: left; font-family: Roboto, sans-serif; cursor: pointer; transition: background-color .2s ease-out; }
+  .gsh .acts button + button { border-top: 1px solid #EAECF0; } .gsh .acts button:active { background: #F9FAFB; }
+  .gsh .acts .ai { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #F2F4F7; display: grid; place-items: center; } .gsh .acts .ai svg { width: 20px; height: 20px; }
+  .gsh .acts b { display: block; font: 500 16px/22px Roboto, sans-serif; color: #101828; } .gsh .acts small { display: block; margin-top: 2px; font: 400 13px/18px Roboto, sans-serif; color: #667085; }
+  .gsh .acts .cv { flex: none; width: 18px; height: 18px; margin-left: auto; }
+  /* skip a step: who should, a gentle note, an optional upload, then confirm */
+  .gsh.sw > * { animation: gsw .35s cubic-bezier(.2,.8,.2,1) both; } @keyframes gsw { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .gsh.sw > * { animation: none; } }
+  .gsh .chk { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .gsh .chk li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; border: 1px solid #EAECF0; }
+  .gsh .chk .ci { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #E6FAF1; display: grid; place-items: center; margin-top: 1px; } .gsh .chk .ci svg { width: 14px; height: 14px; }
+  .gsh .chk b { display: block; font: 600 15px/22px Roboto, sans-serif; color: #101828; } .gsh .chk span { display: block; margin-top: 2px; font: 400 14px/20px Roboto, sans-serif; color: #475467; }
+  .gsh .chk .or { display: block; margin: -2px 0; text-align: center; font: 500 12px/16px Roboto, sans-serif; color: #98A2B3; letter-spacing: .4px; }
+  .gsh .nb { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #FFFAEB; box-shadow: inset 0 0 0 1px #FEF0C7; font: 400 14px/20px Roboto, sans-serif; color: #344054; } .gsh .nb b { font-weight: 600; color: #101828; }
+  .gsh .upl { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 16px; padding: 12px 14px; border: 1px dashed #D0D5DD; border-radius: 12px; background: #fff; text-align: left; font-family: Roboto, sans-serif; cursor: pointer; transition: border-color .25s ease-out, background-color .25s ease-out; }
+  .gsh .upl .ai { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #EEF4FF; display: grid; place-items: center; transition: background-color .25s ease-out; } .gsh .upl .ai svg { width: 20px; height: 20px; }
+  .gsh .upl b { display: block; font: 500 15px/20px Roboto, sans-serif; color: #101828; } .gsh .upl small { display: block; margin-top: 2px; font: 400 13px/18px Roboto, sans-serif; color: #667085; }
+  .gsh .upl.ok { border-style: solid; border-color: #A6E3C4; background: #F3FCF8; cursor: default; } .gsh .upl.ok .ai { background: #E6FAF1; }
+  .gsh .bt2.sk .gh { flex: 1; } .gsh .bt2.sk .go { flex: 1.25; }
 `;
   const sty = document.createElement('style'); sty.textContent = css; document.head.append(sty);
 
@@ -209,7 +231,8 @@
   const tw = document.createElement('iframe'); tw.title = 'Step done'; tw.style.cssText = 'position:fixed;left:0;right:0;top:56px;z-index:2147483000;width:100%;max-width:390px;height:96px;margin:0 auto;border:0;display:none;background:transparent;pointer-events:none'; document.body.append(tw);
 
   let P = null, toastT = 0, open = null;
-  const fix = h => h.replace(/Priya/g, 'Md Shaheer').replace(/(\d) of 4 (steps )?done/g, (m, n, x) => `${Math.max(0, n - 1)} of ${N()} ${x || ''}done`);
+  const DOCI = 'a/onb/p/doctor-consult.png', LABI = 'a/onb/p/04adafdf97d8.png';   // GoodFlip's own doctor pictogram (qa-consult, white lifted to transparent)
+  const fix = h => h.replace(/a\/onb\/p\/07dcab4c428b\.png/g, DOCI).replace(/Priya/g, 'Md Shaheer').replace(/(\d) of 4 (steps )?done/g, (m, n, x) => `${Math.max(0, n - 1)} of ${N()} ${x || ''}done`);
   function ring(doc) {   // the prototype's ring, recounted for four steps (lab, habit coach, score, doctor)
     const ls = [...doc.querySelectorAll('.jl48 > li')].filter(l => l.dataset.k48 !== '1'), n = ls.filter(l => /zdone|zbook/.test(l.className)).length;
     const rg = doc.querySelector('.rg80'); if (rg) { rg.setAttribute('aria-label', `${n} of ${N()} steps done`); const c = 2 * Math.PI * 19.5;
@@ -225,8 +248,8 @@
       if (!n) { const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) if (t.nodeValue.trim() === 'Recommended next') t.nodeValue = t.nodeValue.replace('Recommended next', 'Start here'); }   // nothing done yet: the first step says Start here (GPO copy)
       fit(); setTimeout(fit, 300); setTimeout(fit, 1200);
       d.addEventListener('click', e => {
-        const det = e.target.closest('[data-det]'), oc = e.target.closest('[data-oc]');
-        if (det || oc) { e.preventDefault(); e.stopPropagation(); return det ? detail(det.dataset.det) : coachAct(oc.dataset.oc); }   // the green chevron on a booked step, and the coach step's own buttons
+        const mo = e.target.closest('[data-more]'), oc = e.target.closest('[data-oc]');
+        if (mo || oc) { e.preventDefault(); e.stopPropagation(); return mo ? more(mo.dataset.more) : coachAct(oc.dataset.oc); }   // a step's three dots, and the coach step's own buttons
         const b = e.target.closest('button'), li = b && b.closest('.jl48 > li');
         if (b && /Book coach sessions/.test(b.textContent)) { e.preventDefault(); (parent !== window ? parent.postMessage('onb:home', '*') : (location.href = HOME_TOUR)); return; }   // onboarding done: the Home lab with the coach tour
         if (!li) return; e.preventDefault(); e.stopPropagation();
@@ -260,7 +283,7 @@
       <p class="help">Need help? Come back here and ask Kaira.</p>
       <button class="go" data-gms>Take my score ${ARR}</button>`;
   NATIVE.tdc = () => `<button class="x" data-gx aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>
-      <div class="hd"><img src="a/onb/p/07dcab4c428b.png" alt=""><div><h3>Talk to your doctor</h3><p>Your doctor reviews your health and plans your program with you. It's free with your plan.</p></div></div>
+      <div class="hd"><img src="${DOCI}" alt=""><div><h3>Talk to your doctor</h3><p>Your doctor reviews your health and plans your program with you. It's free with your plan.</p></div></div>
       <div class="tr"><div class="lk"><img src="a/onb/gf-mark-2x.png" alt="GoodFlip"><span>×</span><img src="a/onb/lp-visit.png" alt="Visit Health"></div>
         <p>You'll book on <b>Visit Health</b>, our official partner. Their page looks a little different, but you're in the right place.</p></div>
       <div class="why"><div><b>Not sure which specialist to pick?</b><span>Choose <b style="display:inline;font-weight:600">Endocrinologist</b>. They're the best fit for your program.</span></div></div>
@@ -271,8 +294,8 @@
   NATIVE.fin = () => `<button class="x" data-gx aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>
       <div class="bdg"><img src="a/onb/care-program.png" alt=""></div><span class="cf" aria-hidden="true">${CONF()}</span>
       <p class="hi">Onboarding complete</p><h2>Yay! You're all set</h2>
-      <p class="sub">You've successfully completed your GoodFlip<br>program onboarding. Let's start your journey now.</p>
-      <button class="go" data-ghome>Let's start ${ARR}</button>`;
+      <p class="sub">You've successfully completed your GoodFlip<br>program onboarding. Here's what you can do next.</p>
+      <button class="go" data-ghome>Show me what's next ${ARR}</button>`;
   NATIVE.wel = () => `<button class="x" data-gx aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>
       <div class="bdg"><img src="a/onb/care-program.png" alt=""></div>
       <span class="cf" aria-hidden="true">${CONF()}</span>
@@ -356,8 +379,14 @@
   const when = () => `${CB.day[0]}, ${CB.day[1]} Dec, ${CB.slot}`;
   const OCSS = `.jl48 .tt48 b { font-weight: 600 !important; color: #1D2939 !important; }   /* step titles: semibold, a step off black */
     .jl48 > li .cd48 { position: relative; } .jl48 > li[data-k48="c"] .ca70 { margin-left: 0 !important; } .jl48 > li[data-k48="c"] .tt48 b { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }   /* the long title wraps to two lines */
-    .gch { position: absolute; right: 12px; top: 12px; z-index: 3; width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; } .gch img { display: block; width: 22px; height: 22px; }   /* Home's nav-arrow */
-    .jl48 > li:has(.gch) .tl70 { padding-right: 28px; }
+    .gdt { position: absolute; right: 6px; top: 6px; z-index: 3; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; color: #667085; transition: background-color .2s ease-out; }
+    .gdt:hover, .gdt:active { background: rgba(16,24,40,.05); } .gdt svg { display: block; width: 20px; height: 20px; }   /* a step's options: details, reschedule, already done */
+    .jl48 > li:has(.gdt) .tl70, .jl48 > li:has(.gdt) .tt48 > b { padding-right: 26px; }
+    /* skipped: a neutral tag and a grey tick on the rail, the card stays white */
+    html.nw66 .ph .e26.v253 .jl48 li.ux70 .pl70.pk80:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { box-sizing: border-box; height: auto; padding: 4px 8px; gap: 4px; border: 1px solid #D0D5DD; border-radius: 8px; background: #F9FAFB; box-shadow: none; color: #475467; font-size: 12px; line-height: 1.2; font-weight: 400; letter-spacing: .25px; }
+    html.nw66 .ph .jl48 li.ux70 .pl70.pk80 .ck70:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { display: block; width: 12px; height: 12px; color: #667085; flex: none; }
+    html.nw66 .ph .pl70.pk80:not(#_):not(#_):not(#_):not(#_):not(#_)::after { animation: none; display: none; }
+    .jl48 li.zskip .dt48:not(#_) { background-color: #98A2B3 !important; box-shadow: 0 0 0 1.5px #98A2B3 !important; } .jl48 li.zskip .cd48:not(#_) { background: #fff !important; }
     .msb { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: #EAECF0; overflow: hidden; } .msb i { display: block; height: 100%; background: #299D6B; }
     .oc-nd { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #FFFAEB; box-shadow: inset 0 0 0 1px #FEF0C7; font: 500 13px/18px Roboto, sans-serif; color: #344054; text-align: left; cursor: pointer; }
     .oc-nd img { width: 18px; height: 18px; flex: none; } .oc-nd span { margin-left: auto; color: #B54708; font-size: 18px; line-height: 1; }`;
@@ -372,7 +401,15 @@
   }
   const LI = {}, liOf = (st, k) => (LI[st] = LI[st] || new DOMParser().parseFromString(fix(P.states[st].site), 'text/html')).querySelector(`.jl48 > li[data-k48="${k}"]`).outerHTML;
   function compose(d) {   // each step's card from the prototype state that has it in the chosen state
-    [2, 3, 5].forEach(k => { const li = d.querySelector(`.jl48 > li[data-k48="${k}"]`), st = SRC[k][({ 2: ST.lab, 3: ST.ms, 5: ST.doc })[k]]; if (li && st) li.outerHTML = liOf(st, k); });
+    [2, 3, 5].forEach(k => { const li = d.querySelector(`.jl48 > li[data-k48="${k}"]`), s = ({ 2: ST.lab, 3: ST.ms, 5: ST.doc })[k], st = SRC[k][s];
+      if (li && s === 'skip') li.outerHTML = skipLi(k); else if (li && st) li.outerHTML = liOf(st, k); });
+  }
+  // a step the person skipped (own report or prescription, or support booked it): counts as done, neutral Skipped tag
+  const SKP = '<svg class="ck70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12m-4-5 5 5-5 5M20 6v12"/></svg>';
+  function skipLi(k) {
+    const x = new DOMParser().parseFromString(liOf('sx2', k), 'text/html').querySelector('li'), t = k === 2 ? 'lab' : 'doc';
+    const ln = UP[t] ? (t === 'lab' ? 'Your lab report is uploaded' : 'Your prescription is uploaded') : 'You marked this as already done';
+    return `<li class="zdone zskip ux70 dc74" data-k48="${k}" style="${x.getAttribute('style')}"><div class="cd48"><i class="dt48"></i><div class="ct48">${x.querySelector('.ic48').outerHTML}<div class="tt48"><span class="tl70"><b>${x.querySelector('.tt48 b').textContent}</b><span class="pl70 pk80">${SKP}Skipped</span></span><div class="gs74"><p>${ln}</p></div></div></div></div></li>`;
   }
   function recommend(d) {   // one tag: the first step not done, in order
     d.querySelectorAll('.jl48 .yh48').forEach(t => t.remove());
@@ -382,12 +419,13 @@
     nx.classList.replace('znext', 'znow'); nx.classList.add('rc70'); nx.querySelectorAll('.ca70 .sb.o').forEach(b => b.classList.replace('o', 'p'));
     nx.insertAdjacentHTML('afterbegin', '<span class="yh48">Recommended next</span>');
   }
-  function addCoach(d) {   // into the prototype's list, after the lab test; booked steps get Home's green chevron to their progress
+  const DOTS = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></svg>';
+  function addCoach(d) {   // into the prototype's list, after the lab test; lab, coach and doctor steps get three dots for their options
     const lab = d.querySelector('.jl48 > li[data-k48="2"]'); if (!lab) return;
     d.head.append(Object.assign(d.createElement('style'), { textContent: OCSS }));
     if (CS !== 'off') lab.insertAdjacentHTML('afterend', coachLi());
     d.querySelectorAll('.jl48 > li').forEach(li => { const t = { 2: 'lab', c: 'coach', 5: 'doc' }[li.dataset.k48];
-      if (t && /zbook|zdone/.test(li.className)) li.querySelector('.cd48').insertAdjacentHTML('beforeend', `<button class="gch" data-det="${t}" aria-label="See progress"><img src="../home-new/a/nav-arrow.svg" alt=""></button>`); });
+      if (t && (t !== 'coach' || /zbook|zdone/.test(li.className))) li.querySelector('.cd48').insertAdjacentHTML('beforeend', `<button class="gdt" data-more="${t}" aria-label="More options">${DOTS}</button>`); });
   }
   function coachAct(a) {
     if (a === 'book') return sheet('asm');
@@ -405,6 +443,33 @@
       <span class="fc"><img src="${COIN}" alt="">Complete it and earn 50 FlipCoins</span>
       <button class="go" data-gas>Take assessment ${ARR}</button>
       <button class="gh wide" data-gskip>Continue without assessment</button>`;
+  // three dots on a step: booked or done → details (and reschedule while booked); not done yet → I already have this; skipped → undo
+  let MT = 'lab'; const UP = {};
+  const STEPN = { lab: 'Lab test', coach: 'Habit coach consultation', doc: 'Doctor consultation' };
+  const XB = '<button class="x" data-gx aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>';
+  const SV = (d, c = '#475467') => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC = { det: '<path d="M4 6h16M4 12h16M4 18h10"/>', res: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', own: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>' };
+  const CV = SV('<path d="m9 6 6 6-6 6"/>', '#98A2B3').replace('<svg', '<svg class="cv"');
+  function more(t) { MT = t; sheet('more'); }
+  NATIVE.more = () => {
+    const s = MT === 'coach' ? CS : ST[MT], pic = { lab: LABI, coach: CPIC, doc: DOCI }[MT];
+    const row = (a, b, sm) => `<button data-gact="${a}"><span class="ai">${SV(IC[a])}</span><span><b>${b}</b><small>${sm}</small></span>${CV}</button>`;
+    const rows = s === 'none' ? row('own', 'I already have this', MT === 'lab' ? 'My own recent report, or support booked my test' : 'A valid prescription, or support booked my call')
+      : MT !== 'coach' && s === 'skip' ? row('undo', 'Undo skip', 'Bring this step back to your list')
+      : row('det', 'View more details', 'Progress, timing and what comes next') + ((MT === 'coach' ? /^(booked|skip)$/.test(s) : s === 'booked') ? row('res', 'Reschedule', 'Pick another day or time') : '');
+    return `${XB}<div class="hd mh"><img src="${pic}" alt=""><div><h3>${STEPN[MT]}</h3></div></div><div class="acts">${rows}</div>`;
+  };
+  const TK = SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>', '#299D6B').replace('stroke-width="1.8"', 'stroke-width="2.6"');
+  NATIVE.skp = () => {
+    const lab = MT === 'lab', it = (b, sm) => `<li><span class="ci">${TK}</span><div><b>${b}</b><span>${sm}</span></div></li>`;
+    return `${XB}<div class="hd"><img src="${lab ? LABI : DOCI}" alt=""><div><h3>Skip the ${lab ? 'lab test' : 'doctor consultation'}?</h3><p>Only skip it if one of these is true for you.</p></div></div>
+      <ul class="chk">${lab ? it('You have a recent lab report', 'Your own report, still valid and not expired') : it('You have a valid prescription', 'From your doctor, not expired, and handy to share')}
+        <span class="or">OR</span>${it('Support already booked it', `The GoodFlip support team booked your ${lab ? 'lab test' : 'consultation'} for you`)}</ul>
+      <p class="nb"><b>Not sure?</b> Keep this step. ${lab ? 'Your doctor and your Metabolic Score both use this report.' : "Your care plan is built on your doctor's advice."}</p>
+      ${UP[MT] ? upOk() : `<button class="upl" data-gup><span class="ai">${SV('<path d="M12 15V4m-4.5 4.5L12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', '#444CE7')}</span><span><b>Upload your ${lab ? 'report' : 'prescription'}</b><small>Optional. Your doctor and coach can see it.</small></span></button>`}
+      <div class="bt2 sk"><button class="gh" data-gx>Keep this step</button><button class="go" data-gskp>Yes, skip this step</button></div>`;
+  };
+  const upOk = () => `<div class="upl ok"><span class="ai">${TK}</span><span><b>${MT === 'lab' ? 'Lab report' : 'Prescription'} uploaded</b><small>${MT === 'lab' ? 'my-lab-report.pdf' : 'prescription.pdf'}</small></span></div>`;
   const BK = '<svg viewBox="0 0 24 24" fill="none" stroke="#101828" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>';
   function pageEl(html) { const el = document.createElement('div'); el.className = 'opg'; el.innerHTML = html; document.body.append(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on'))); return el; }
   const shut = el => { el.classList.remove('on'); setTimeout(() => el.remove(), 360); };
@@ -449,7 +514,7 @@
         ac: CS === 'live' ? `<button class="go" data-djoin>Join Zoom ${ARR}</button>` : CS === 'done' ? '' : '<button class="gh2" data-dx>Reschedule</button><p class="nt">Join Zoom shows here 10 min before the call.</p>' };
     } else {
       const n = ST.doc === 'done' ? 3 : 1;
-      h = { ti: 'Doctor consultation', pic: 'a/onb/p/07dcab4c428b.png', nm: 'Dr. Ananya Rao', tag: n === 3 ? 'Done' : 'Booked',
+      h = { ti: 'Doctor consultation', pic: DOCI, nm: 'Dr. Ananya Rao', tag: n === 3 ? 'Done' : 'Booked',
         st: steps([['Booked', 'Tue, 15 Dec, 4:30 PM'], ['Video call', 'On Visit Health, 15 min'], ['Your care plan', 'Your doctor shares it after the call']], n),
         rw: rows([['Doctor', 'Dr. Ananya Rao, Endocrinologist'], ['When', 'Tue, 15 Dec, 4:30 PM'], ['How', 'Video call on Visit Health']]),
         ac: n < 3 ? '<button class="gh2" data-dx>Reschedule</button>' : '' };
@@ -469,6 +534,14 @@
   gsh.addEventListener('click', e => {
     if (e.target.closest('[data-ghome]')) { (parent !== window ? parent.postMessage('onb:home', '*') : (location.href = HOME_TOUR)); return; }
     if (e.target.closest('[data-gx]')) return gclose();
+    const ga = e.target.closest('[data-gact]'); if (ga) { const a = ga.dataset.gact;
+      if (a === 'own') return sheet('skp');
+      gclose();
+      if (a === 'det') return setTimeout(() => detail(MT), 250);
+      if (a === 'undo') { ST[MT] = 'none'; return setTimeout(() => { page(); window.toast && toast(`${STEPN[MT]} is back in your steps`); }, 350); }
+      return window.toast && toast('Not built in the lab yet', 'info'); }
+    if (e.target.closest('[data-gup]')) { UP[MT] = 1; e.target.closest('[data-gup]').outerHTML = upOk(); return; }
+    if (e.target.closest('[data-gskp]')) { gclose(); ST[MT] = 'skip'; return setTimeout(() => page(`${STEPN[MT]} skipped`), 350); }
     if (e.target.closest('[data-gas]')) { gclose(); return setTimeout(() => openAssess(() => bookCoach(true)), 200); }
     if (e.target.closest('[data-gskip]')) { gclose(); return setTimeout(() => bookCoach(false), 200); }
     const nx = e.target.closest('[data-gnext]'); if (nx) { gfor = nx.dataset.for || 'lab'; return sheet(nx.dataset.gnext); }
@@ -478,7 +551,7 @@
     const step = g.dataset.ggo; ST[step] = { lab: 'booked', ms: 'done', doc: 'booked' }[step]; setTimeout(() => page(TITLE[step]), 350);
   });
   function sheet(k) {   // k: wel | labs | tms | tdc
-    if (NATIVE[k]) { gsh.classList.toggle('wl', k === 'wel' || k === 'fin'); gsh.innerHTML = NATIVE[k](); gsc.classList.add('on'); requestAnimationFrame(() => gsh.classList.add('on')); return; }
+    if (NATIVE[k]) { gsh.classList.toggle('wl', k === 'wel' || k === 'fin'); gsh.classList.remove('sw'); if (k === 'skp' && gsh.classList.contains('on')) { void gsh.offsetWidth; gsh.classList.add('sw'); }   /* options → skip: the content eases in place */ gsh.innerHTML = NATIVE[k](); gsc.classList.add('on'); requestAnimationFrame(() => gsh.classList.add('on')); return; }
     open = k; ox.style.display = 'block';
     ox.onload = () => ox.contentDocument.addEventListener('click', e => {
       const b = e.target.closest('button');

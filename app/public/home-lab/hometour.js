@@ -1,5 +1,5 @@
 /* Home tooltip tour: the top tabs, the Program section, Quick actions and the bottom nav, as a spotlight that glides between
-   them with a card. Started from the lab panel (postMessage {t:'htour', card, edge, intro}) or with ?htour=1&htc=&hte=&htin=1.
+   them with a card. Started from the lab panel (postMessage {t:'htour', card, edge, intro, steps}) or with ?htour=1&htc=&hte=&htin=1&hts=prog.
    Card: w white (default), g white with Milind as the guide, d dark, v visual on top, b visual below with 1 of N, m compact with a pictogram. Edge: h white hairline (default), g green glow.
    intro: a welcome bottom sheet first. Steps whose part this user does not have are skipped. Classes are ht* (Home owns .tab, .card…). */
 (function () {
@@ -9,7 +9,7 @@
     { sel: '#folders [data-go="dev"]', top: true, v: 'dev', t: 'Devices', b: 'Connect your smart devices and see their readings in one place.' },
     // the program section, one tab at a time (seg: the tab the tour opens first)
     { sel: '.psx', seg: 'p', top: true, tab: 'prog', v: 'psp', t: 'Your Program', b: 'Tap your program for all its information. Chat with your care team, or pause it from settings.' },
-    { sel: '.psx', seg: 'n', top: true, tab: 'prog', v: 'psn', t: 'Next Actions', b: 'The things waiting for you show up here. The red number tells you how many.' },
+    { sel: '.psx', seg: 'n', top: true, tab: 'prog', v: 'psn', t: 'Next Actions', b: 'Things waiting for you, like ordering your medicines, show up here. The red number tells you how many.' },
     { sel: '.psx', seg: 'u', top: true, tab: 'prog', v: 'psu', t: 'Upcoming Consultations', b: 'Once you book a session, it shows here with the date and time.' },
     // Quick actions, one tile at a time
     { sel: '[data-sec="quick"] .qt[data-qk="ap"]', tab: 'prog', v: 'qap', t: 'Appointments', b: 'Book a consultation and see all your calls, past and upcoming.' },
@@ -25,12 +25,12 @@
   const bars = (...w) => w.map(n => `<i style="width:${n}%"></i>`).join('');
   const row = (img, a, b2) => `<span class="hvr"><img src="${img}" alt=""><span class="hvb">${bars(a, b2)}</span></span>`;
   const VIS = {
-    today: ['m', `<span class="hvs">${row('a/pic-nutrition.png', 62, 38)}${row('a/pic-movement.png', 54, 30)}${row('a/pic-mind.png', 58, 34)}</span>`],
+    today: ['m', `<span class="hvs hq hq-td">${[['a/pic-nutrition.png', 'Morning snack', '6:00–7:00 AM', 'Done', 'ok'], ['a/pic-movement.png', 'Move', '6 AM to 12 PM', '4 of 7'], ['a/pic-mind.png', 'Mind', 'Suggested 7:00 AM', '2 of 3']].map(([i, t, w, n, k]) => `<span class="hq-tc"><img src="${i}" alt=""><span><b>${t}</b><small>${w}</small></span><em class="${k || ''}">${n}</em></span>`).join('')}</span>`],
     prog: ['g', `<span class="hvs"><span class="hvh"><img src="a/pic-care-programs.png" alt=""><span class="hvb">${bars(70, 40)}</span></span><span class="hvl">${bars(92, 76, 84)}</span></span>`],
     dev: ['i', `<span class="hvs">${row('a/dev-cgm.png', 60, 36)}${row(R + 'dev-ring.png', 52, 30)}${row('a/dev-bca.png', 56, 32)}</span>`],
     psx: ['g', `<span class="hvs"><span class="hvp"><i class="on"></i><i></i><i></i></span><span class="hvl">${bars(88, 70)}</span><span class="hvl">${bars(80, 56)}</span></span>`],
     psp: ['g', `<span class="hvs hq hq-pg"><small class="hq-k">Inside your program</small><span class="hq-ic"><i><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4" fill="#8098F9"/><path d="M2 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z" fill="#8098F9"/><circle cx="18" cy="17" r="4.2" fill="#444CE7" stroke="#fff" stroke-width="1.4"/><path d="m16.2 17 1.3 1.3 2.4-2.6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>Start a check-in</b><small>Share your latest health updates</small></span></span><span class="hq-ic"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6172F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M20 4l-4 4M15 6l3 3M14.5 7.5 6 16l-1 3 3-1 8.5-8.5M9 10l2 2M7 12l2 2M2 22l3-3"/></svg></i><span><b>Order Medicine</b><small>1 / 4 delivered</small><em class="hq-pb"><u></u></em></span></span></span>`],
-    psn: ['g', `<span class="hvs hq"><small class="hq-k">Things that can come up</small>${[['a/onb/p/07dcab4c428b.png', 'Your doctor consultation is due', 1], [R + 'coach-1.jpg', 'Your session with your nutritionist is due', 1]].map(([i, l, d]) => `<span class="hq-li${d ? ' due' : ''}"><img class="${i.endsWith('.jpg') ? 'hq-av' : ''}" src="${i}" alt="">${l}</span>`).join('')}</span>`],
+    psn: ['g', `<span class="hvs hq"><small class="hq-k">Things that can come up</small>${[['a/qa-medicine.png', 'Initiate your medicine order', 0], [R + 'coach-1.jpg', 'Your session with your nutritionist is due', 1]].map(([i, l, d]) => `<span class="hq-li${d ? ' due' : ''}"><img class="${i.endsWith('.jpg') ? 'hq-av' : ''}" src="${i}" alt="">${l}</span>`).join('')}</span>`],
     psu: ['g', `<span class="hvs hq hq-up2"><span class="hvr hq-row"><img class="hq-av" src="${R}coach-1.jpg" alt=""><span class="hq-who"><small>Your Nutritionist</small><b>Sahana Chandra</b></span></span><span class="hq-slot"><em><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm13 8H4v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9Z"/></svg>12 Jan, 2026</em><em><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.7-4-2.3V7Z"/></svg>03:00 PM</em></span><small class="hq-ln">Joining link will appear here when the session starts</small></span>`],
     qap: ['m', `<span class="hvs hq">${[['THU', '10', 'Habit coach'], ['TUE', '15', 'Doctor consultation']].map(([d, n, w]) => `<span class="hq-ap"><span class="hq-cal"><small>${d}</small><b>${n}</b></span><span class="hq-who"><b>${w}</b><span class="hvl">${bars(70)}</span></span></span>`).join('')}</span>`],
     qoh: ['g', `<span class="hvs hq">${[['a/dev-bca.png', 'GoodFlip Smart Scale', 'Arrives Tue, 16 Dec'], ['a/dev-cgm.png', 'GoodFlip CGM', 'Out for delivery']].map(([i, l, w]) => `<span class="hvr hq-row"><span class="hq-pic"><img src="${i}" alt=""></span><span class="hq-who"><b>${l}</b><small>${w}</small></span></span>`).join('')}</span>`],
@@ -93,7 +93,7 @@
   .hq-cl { display: flex; flex-wrap: wrap; gap: 5px; } .hq-cl span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border-radius: 999px; background: #F2F4F7; font: 500 10.5px/14px Roboto, sans-serif; color: #344054; } .hq-cl img { width: 16px; height: 16px; object-fit: contain; }
   .hq-li.due { color: #B42318; } .hq-li .hq-av { width: 22px !important; height: 22px !important; }
   .hq-up2 .hq-who small { color: #98A2B3 !important; font-weight: 400 !important; font-size: 10.5px; } .hq-up2 .hq-who b { font-size: 13px; color: #101828; }
-  .hq-slot { display: flex; gap: 6px; padding: 5px 6px 5px 8px; border: 1px solid #FEF0C7; border-left: 3px solid #E7C144; border-radius: 8px; } .hq-slot em { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; background: #FEF0C7; color: #93370D; font: 600 10.5px/14px Roboto, sans-serif; font-style: normal; } .hq-slot svg { width: 11px; height: 11px; }
+  .hq-slot { display: flex; gap: 6px; padding: 5px 6px 5px 8px; border: 1px solid #FEF0C7; border-left: 3px solid #E7C144; border-radius: 8px; } .hq-slot em { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; background: #FEF0C7; color: #826E2D; font: 600 10.5px/14px Roboto, sans-serif; font-style: normal; } .hq-slot svg { width: 11px; height: 11px; }
   .hq-ln { font: 400 10.5px/14px Roboto, sans-serif; color: #98A2B3; }
   .htws .htg { box-shadow: none !important; border: 0 !important; background: none !important; }   /* Maybe later: plain text */
   .hq-ph { align-items: center; gap: 4px; text-align: center; background: linear-gradient(180deg, #F3FCF8, #fff 85%) !important; }
@@ -104,6 +104,13 @@
   .hq-ic > i { flex: none; width: 28px; height: 28px; border-radius: 7px; background: #E0EAFF; display: grid; place-items: center; } .hq-ic > i svg { width: 18px; height: 18px; }
   .hq-ic > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .hq-ic b { font: 600 11.5px/15px Roboto, sans-serif; color: #101828; } .hq-ic small { font: 400 10.5px/13px Roboto, sans-serif; color: #667085; }
   .hq-pb { display: block; height: 3px; margin-top: 3px; border-radius: 2px; background: #EAECF0; overflow: hidden; } .hq-pb u { display: block; width: 25%; height: 100%; background: #299D6B; }
+  .hv:has(.hq-td), .htc-b .hv:has(.hq-td) { height: 156px; }
+  .hv > .hq-td { left: 32px; right: 32px; } .hq-td { gap: 6px; background: none !important; border: 0 !important; padding: 0 !important; }
+  .hq-tc { position: relative; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 12px; overflow: hidden; background: linear-gradient(100deg, #fff 55%, #F4F5FC); box-shadow: inset 0 0 0 1px #E4E7EC, 0 2px 0 #E4E7EC; }
+  .hq-tc::before { content: ''; position: absolute; left: 30%; right: 30%; top: 0; height: 1.5px; background: linear-gradient(90deg, transparent, #6172F3, transparent); }   /* the indigo glint on top, as the Today cards */
+  .hq-tc img { width: 22px; height: 22px; object-fit: contain; flex: none; }
+  .hq-tc > span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .hq-tc b { font: 600 12px/15px Roboto, sans-serif; color: #101828; } .hq-tc small { font: 400 10.5px/13px Roboto, sans-serif; color: #667085; }
+  .hq-tc em { flex: none; padding: 2px 8px; border-radius: 999px; background: #fff; font: 500 10.5px/14px Roboto, sans-serif; font-style: normal; color: #475467; } .hq-tc em.ok { color: #2A805A; font-weight: 600; }
   .hq-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .hq-lg { height: 20px; width: auto; }
   .hq-ok { display: inline-flex; align-items: center; gap: 5px; font: 500 11px/14px Roboto, sans-serif; color: #2A805A; } .hq-ok::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #2E9A6A; }
   .hq-t { font: 600 13px/17px Roboto, sans-serif; color: #344054; }
@@ -253,7 +260,8 @@
   function start(o) {
     end(); CARD = ['w', 'g', 'd', 'v', 'b', 'm'].includes(o.card) ? o.card : 'b'; i = 0;   // E, picture below the words, is the default
     const back = document.body.dataset.tab;
-    steps = STEPS.filter(S => { if (S.tab) tab(S.tab); const el = document.querySelector(S.sel); return el && el.getClientRects().length && (!S.seg || document.querySelector(`.psx .qtab[data-pt="${S.seg}"]`)); });
+    const only = { prog: S => S.tab === 'prog' }[o.steps];   // steps: 'prog' runs only the Program tab steps (section + Quick actions)
+    steps = STEPS.filter(S => { if (only && !only(S)) return false; if (S.tab) tab(S.tab); const el = document.querySelector(S.sel); return el && el.getClientRects().length && (!S.seg || document.querySelector(`.psx .qtab[data-pt="${S.seg}"]`)); });
     tab(back);
     if (!steps.length) return;
     document.body.classList.add('htouring', 'htc-' + CARD, 'hte-' + (o.edge === 'g' ? 'g' : 'h')); addEventListener('keydown', key);
@@ -280,5 +288,5 @@
   addEventListener('resize', () => c && place());
   addEventListener('message', e => { if (e.data && e.data.t === 'htour') start(e.data); });
   const q = new URLSearchParams(location.search);
-  if (q.get('htour')) addEventListener('load', () => setTimeout(() => start({ card: q.get('htc'), edge: q.get('hte'), intro: q.get('htin') === '1' }), 700));
+  if (q.get('htour')) addEventListener('load', () => setTimeout(() => start({ card: q.get('htc'), edge: q.get('hte'), intro: q.get('htin') === '1', steps: q.get('hts') }), 700));
 })();

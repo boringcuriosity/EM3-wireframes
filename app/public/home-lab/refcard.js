@@ -1,11 +1,11 @@
-/* Refer & Earn card looks (?refv=). Default (no refv) is the current wallet card in screen.html.
+/* Refer & Earn card looks (?refv=). Default is P (gift steps out); ?refv=a keeps the old wallet card in screen.html.
    Every look shares G's language: art sits on the white card (no panel), FlipCoins live in the subtext,
    and the go is the green round chevron top right (Home's nav-arrow). Dashed "Visual" boxes are blank art slots.
    Sample copy to confirm with product: 500 a friend (F), "their own coach and plan" (C), "gift" (G). */
 (function () {
-  const v = new URLSearchParams(location.search).get('refv');
+  const v = new URLSearchParams(location.search).get('refv') || 'p';   // P, the gift stepping out, is the default (15 Dec); ?refv=a is the old wallet card
   const card = document.querySelector('.ref');
-  if (!v || !card) return;
+  if (v === 'a' || !card) return;
   document.body.dataset.refv = v;
   const coin = '<img class="rc-coin" src="../home-new/a/flicoin-icon.png" alt="">';
   const go = '<img class="go" src="../home-new/a/nav-arrow.svg" alt="">';
@@ -120,7 +120,7 @@
   /* P, Q: the gift steps out of the card's top edge (round 2, "gift breaks the frame") */
   body[data-refv="p"] [data-sec="refer"] .sec-t + .ref, body[data-refv="q"] [data-sec="refer"] .sec-t + .ref { margin-top: 22px; }
   body[data-refv="p"] .rmeal .mh, body[data-refv="q"] .rmeal .mh { padding: 16px 16px 16px 104px; }
-  .rq-gift { position: absolute; left: 16px; top: -10px; width: 76px; height: 76px; filter: drop-shadow(0 8px 10px rgb(16 24 40 / .12)); }
+  .rq-gift { position: absolute; left: 16px; top: -10px; width: 76px; height: 76px; filter: drop-shadow(0 3px 4px rgb(16 24 40 / .07)); }   /* a soft contact shadow only */
   body[data-refv="p"] .rmeal .mh .n, body[data-refv="q"] .rmeal .mh .n { padding-right: 32px; }
   body[data-refv="p"] .rmeal .mh .s { max-width: none; white-space: nowrap; } body[data-refv="q"] .rmeal .mh .s { max-width: none; }
   `;

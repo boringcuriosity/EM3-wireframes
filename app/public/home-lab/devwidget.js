@@ -30,7 +30,7 @@
     // B. Widget tiles above Quick actions (iOS widget feel): the number big, a quiet trace under it
     b: `<section class="block dv-b" data-in="today prog"><h2 class="sec-t">Your readings</h2><button class="dvw dv-tw${both ? ' two' : ''}" aria-label="Open devices">${cgm ? tile('cgm') : ''}${ring ? tile('ring') : ''}</button></section>`,
     // C. Live card above the nav and Kaira, as wide as both (Swiggy's live order card); steps away while you scroll down
-    c: `<button class="dvw dv-c" aria-label="Open devices">${cgm ? val('cgm') : ''}${both ? '<i class="dv-sep"></i>' : ''}${ring ? val('ring') : ''}${chev}</button>`,
+    c: `<div class="dv-c">${cgm ? `<button class="dvw dv-pl" data-dv="cgm" aria-label="Glucose ${gv} mg/dL, open devices">${val('cgm')}${chev}</button>` : ''}${ring ? `<button class="dvw dv-pl" data-dv="ring" aria-label="Heart rate 104 bpm, open devices">${val('ring')}${chev}</button>` : ''}</div>`,   // one plain pill per device (14 Dec)
     // D. Round bubbles at the top of the page (Oura's rail), scrolls with the page
     d: `<section class="block dv-d" data-in="today prog"><button class="dvw dv-dr" aria-label="Open devices">${cgm ? `<span class="dv-bu"><i><b>${gv}</b>${arrow}</i><small>Glucose</small></span><span class="dv-bu"><i><b>78%</b></i><small>Time in range</small></span>` : ''}${ring ? `<span class="dv-bu rg"><i><b>104</b></i><small>Heart rate</small></span>` : ''}</button></section>`,
     // E. Round gauges floating left above the nav
@@ -91,10 +91,10 @@
   .dv-tw:not(.two) .dv-t.rg .dv-sl { position: absolute; right: 12px; bottom: 0; width: 45%; }
 
   /* C. live card above nav + Kaira */
-  .dv-c { position: fixed; z-index: 60; left: max(16px, calc((100vw - 390px) / 2 + 16px)); right: max(16px, calc((100vw - 390px) / 2 + 16px)); bottom: calc(78px + var(--gf-home-h, 0px)); display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 10px 0 8px; border-radius: 16px;
-    border: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 10px 30px -8px rgba(16,24,40,.22), 0 2px 6px rgba(16,24,40,.06), inset 0 1px 0 rgba(255,255,255,.9);
-    transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .3s ease; }
-  body.navhide .dv-c { transform: translateY(calc(100% + 80px)); opacity: 0; pointer-events: none; }
+  .dv-c { position: fixed; z-index: 49; left: max(16px, calc((100vw - 390px) / 2 + 16px)); bottom: calc(78px + var(--gf-home-h, 0px)); display: flex; gap: 8px; transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .3s ease; }
+  .dv-pl { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 6px 0 6px; border-radius: 999px; border: 1px solid #C7D7FE; background: #fff; box-shadow: 0 4px 12px -4px rgba(16,24,40,.16); }   /* soft indigo stroke so the pill reads over busy cards */
+  .dv-pl .dv-ch { margin-left: 0; width: 16px; height: 16px; }
+  body.navhide .dv-c { transform: translate(var(--dvx, 0px), 52px) scale(.8); opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.32,.72,0,1), opacity .2s ease .3s; }   /* slides down behind the nav, then goes once tucked */
 
   /* D. bubbles */
   .dv-d { padding-top: 12px; } .dv-dr { display: flex; gap: 10px; width: 100%; padding: 0 16px; overflow-x: auto; scrollbar-width: none; text-align: center; }
@@ -184,5 +184,22 @@
   else if (v === 'b') { const qa = document.querySelector('[data-sec="quick"]'); qa ? qa.before(el) : document.querySelector('main.scroll').prepend(el); }
   else if (v === 'd') document.querySelector('main.scroll').prepend(el);
   else document.querySelector('.col').append(el);
+  if (v === 'c') {   // where the shrunk nav's centre is, so the pills tuck in under its middle (nav shrink: translateX(8.5px) scale(.77) around its centre)
+    const nav = document.querySelector('.tabs');
+    const fit = () => { if (document.body.classList.contains('navhide')) return; const n = nav.getBoundingClientRect(), p = el.getBoundingClientRect(); el.style.left = (n.left + n.width / 2 - p.width / 2) + 'px'; el.style.setProperty('--dvx', '8.5px'); };   // centred over the nav (14 Dec), so the tuck is straight down
+    requestAnimationFrame(fit); addEventListener('resize', fit);
+  }
+  // C pills open their own detail page: the Figma screens as pictures (ponytail: static exports, rebuild in code if they need to be interactive)
+  //   Ring: GoodFlip ring designs 8773:74254 · CGM: CGM Integration 130:3753. Back: the screen's own Back (top left), or Escape.
+  const dd = document.createElement('style');
+  dd.textContent = `.dvd { position: fixed; inset: 0; z-index: 200; overflow-y: auto; background: #fff; scrollbar-width: none; transform: translateX(100%); transition: transform .4s cubic-bezier(.32,.72,0,1); }
+    .dvd.on { transform: none; } .dvd img { display: block; width: 100%; } .dvd .bk { position: absolute; left: 0; top: 40px; width: 96px; height: 48px; border: 0; background: none; cursor: pointer; }
+    .dvd .nv { position: sticky; bottom: 0; } .dvd .bk.end { top: 0; height: 100%; width: 72px; }   /* the ring screen's bottom bar stays put: its Back is there */`;
+  document.head.append(dd);
+  const page = document.createElement('div'); page.className = 'dvd'; document.body.append(page);
+  const openDev = k => { page.innerHTML = `<img src="a/dev-detail-${k}.jpg" alt="${k === 'cgm' ? 'Glucose' : 'Ring'} details"><button class="bk" aria-label="Back"></button>${k === 'ring' ? '<div class="nv"><img src="a/dev-detail-ring-nav.jpg" alt=""><button class="bk end" aria-label="Back"></button></div>' : ''}`; page.scrollTop = 0; requestAnimationFrame(() => page.classList.add('on')); };
+  page.addEventListener('click', e => { if (e.target.closest('.bk')) page.classList.remove('on'); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') page.classList.remove('on'); });
+  document.addEventListener('click', e => { const p = e.target.closest('.dv-pl[data-dv]'); if (!p) return; e.stopImmediatePropagation(); openDev(p.dataset.dv); }, true);
   document.addEventListener('click', e => { if (!e.target.closest('.dvw')) return; const t = document.querySelector('[data-go="dev"]'); t && t.click(); scrollTo({ top: 0, behavior: 'smooth' }); });
 })();

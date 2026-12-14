@@ -153,25 +153,25 @@
 <script>
 (() => {
   const CTL = [['onb', 'Welcome sheet', [['welcome', 'Show'], ['s0', 'Hide']]],
-    ['ol', 'Lab test', [['none', 'Not done'], ['booked', 'Booked'], ['sample', 'Sample collected'], ['report', 'Report ready']]],
+    ['ol', 'Lab test', [['none', 'Not done'], ['booked', 'Booked'], ['sample', 'Sample collected'], ['report', 'Report ready'], ['skip', 'Skipped']]],
     ['ocs', 'Habit coach', [['off', 'Step off'], ['todo', 'Not done'], ['booked', 'Booked'], ['skip', 'Booked, no assessment'], ['live', 'Call time'], ['done', 'Done']]],
     ['om', 'Metabolic Score', [['none', 'Not done'], ['done', 'Done']]],
-    ['od', 'Doctor consultation', [['none', 'Not done'], ['booked', 'Booked'], ['done', 'Done']]],
-    ['obar', 'Order tracking bar', [['', 'Off'], ['a', 'On']]],
-    ['obs', 'Order status', [['', 'Shipped'], ['ofd', 'Out for delivery'], ['lab', 'Lab test'], ['med', 'Medicine'], ['two', 'Two orders'], ['three', 'Three orders'], ['fail', 'Failed'], ['done', 'Delivered']]],
+    ['od', 'Doctor consultation', [['none', 'Not done'], ['booked', 'Booked'], ['done', 'Done'], ['skip', 'Skipped']]],
+    ['oor', 'Orders strip', [['e', 'Action tile'], ['a', 'Hairline row'], ['b', 'Soft pill'], ['d', 'Text link']]],   // onb-extras.js
+    ['oul', 'What unlocks after', [['d', 'Horizon'], ['a', 'Quiet centre'], ['b', 'Two by two'], ['c', 'One sentence']]],
     ['onb', 'After onboarding', [['home', 'Home']]],
     ['obp', 'Program', [['diabetes', 'Diabetes'], ['pcos', 'PCOS']]]];
-  const DV = { onb: 'welcome', ol: 'none', ocs: 'todo', om: 'none', od: 'none', obp: 'diabetes', obar: '', obs: '' };
-  const TR = [['1', 'From Your Program'], ['2', 'From Next Actions'], ['3', 'From Upcoming Consultations'], ['0', 'Off']];
+  const DV = { onb: 'welcome', ol: 'none', ocs: 'todo', om: 'none', od: 'none', obp: 'diabetes', oor: 'e', oul: 'd' };
+  const TR = [['1', 'Tour on'], ['0', 'Off']];   // the Home tour, Program steps only (Your Program, Next Actions, Upcoming Consultations, Quick actions)
   const glass = document.getElementById('glass'), fr = document.createElement('iframe'); fr.title = 'Home with onboarding'; glass.prepend(fr);
   const PATCH = `.gf-status{height:${getComputedStyle(document.documentElement).getPropertyValue('--status-h').trim()} !important} .gf-status>*{visibility:hidden !important} html{scrollbar-width:none !important} html::-webkit-scrollbar{display:none !important}`;
   fr.addEventListener('load', () => { const st = fr.contentDocument.createElement('style'); st.textContent = PATCH; fr.contentDocument.head.append(st); });
   const P = () => new URLSearchParams(location.search);
   function go() {
     const p = P(), v = k => p.get(k) || DV[k], sc = v('onb');
-    const tr = ['0', '2', '3'].includes(p.get('tour')) ? p.get('tour') : '1';
-    const src = sc === 'home' ? `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1${tr !== '0' ? '&tour=' + tr : ''}`   // onboarding done: plain Home, coaches pending
-      : `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&onb=${sc}&ol=${v('ol')}&ocs=${v('ocs')}&om=${v('om')}&od=${v('od')}${v('obp') === 'pcos' ? '&obp=pcos' : ''}${['obar', 'obs'].map(k => v(k) ? `&${k}=${v(k)}` : '').join('')}`;
+    const tr = p.get('tour') === '0' ? '0' : '1';
+    const src = sc === 'home' ? `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1${tr !== '0' ? '&htour=1&hts=prog' : ''}`   // onboarding done: plain Home, coaches pending
+      : `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&onb=${sc}&ol=${v('ol')}&ocs=${v('ocs')}&om=${v('om')}&od=${v('od')}${v('obp') === 'pcos' ? '&obp=pcos' : ''}${['oor', 'oul'].map(k => v(k) ? `&${k}=${v(k)}` : '').join('')}`;
     fr.src = src; document.getElementById('bare').href = src;
     document.getElementById('ctl').innerHTML = CTL.map(([k, t, cs]) => `<div class="grp"><h2>${t}</h2><div class="chips">${cs.map(([val, l]) => `<label class="chip"><input type="radio" name="${t}" data-k="${k}" value="${val}" ${v(k) === val ? 'checked' : ''}>${l}</label>`).join('')}</div></div>`).join('');
     document.getElementById('tours').innerHTML = TR.map(([k, l]) => `<label class="chip"><input type="radio" name="tr" value="${k}" ${sc === 'home' && k === tr ? 'checked' : ''}>${l}</label>`).join('');
