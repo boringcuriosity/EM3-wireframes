@@ -1,0 +1,230 @@
+/* Home tooltip tour: the top tabs, the Program section, Quick actions and the bottom nav, as a spotlight that glides between
+   them with a card. Started from the lab panel (postMessage {t:'htour', card, edge, intro}) or with ?htour=1&htc=&hte=&htin=1.
+   Card: w white (default), g white with Milind as the guide, d dark, v visual on top, b visual below with 1 of N, m compact with a pictogram. Edge: h white hairline (default), g green glow.
+   intro: a welcome bottom sheet first. Steps whose part this user does not have are skipped. Classes are ht* (Home owns .tab, .card…). */
+(function () {
+  const STEPS = [
+    { sel: '#folders [data-go="today"]', top: true, v: 'today', t: 'Today', b: 'Your day at a glance. See what to eat, how to move and how you feel, and log it as you go.' },
+    { sel: '#folders [data-go="prog"]', top: true, v: 'prog', t: 'Program', b: 'Your care plan lives here, with your next steps and upcoming consultations.' },
+    { sel: '#folders [data-go="dev"]', top: true, v: 'dev', t: 'Devices', b: 'Connect your smart devices and see their readings in one place.' },
+    { sel: '.psx', tab: 'prog', v: 'psx', t: 'Your program at a glance', b: 'See what to do next and your upcoming consultations, all in one spot.' },
+    { sel: '[data-sec="quick"]', tab: 'prog', v: 'quick', t: 'Shortcuts you use often', b: 'Book appointments, track orders, take assessments and log medicines in one tap.' },
+    // the bottom nav, one tab at a time (Home, Progress, More), each with a small picture of what it holds
+    { sel: '.tabs .tab:has(img[src*="tab-home"])', nav: true, v: 'home', t: 'Home', b: 'Where you start every day: Today, your Program and your Devices.' },
+    { sel: '.tabs .tab:has(img[src*="tab-progress"])', nav: true, v: 'progress', t: 'Progress', b: 'See how you are doing over time, from your scores to your trends.' },
+    { sel: '.tabs .tab[data-page="more"]', nav: true, v: 'more', t: 'More', b: 'Health scans, records, help and settings, all in one place.' }];
+  // pictures for each step: muted mini mocks on a soft tint, cropped at the edge, never pressable (no buttons, chevrons or lift)
+  const R = '../home-new/a/';
+  const bars = (...w) => w.map(n => `<i style="width:${n}%"></i>`).join('');
+  const row = (img, a, b2) => `<span class="hvr"><img src="${img}" alt=""><span class="hvb">${bars(a, b2)}</span></span>`;
+  const VIS = {
+    today: ['m', `<span class="hvs">${row('a/pic-nutrition.png', 62, 38)}${row('a/pic-movement.png', 54, 30)}${row('a/pic-mind.png', 58, 34)}</span>`],
+    prog: ['g', `<span class="hvs"><span class="hvh"><img src="a/pic-care-programs.png" alt=""><span class="hvb">${bars(70, 40)}</span></span><span class="hvl">${bars(92, 76, 84)}</span></span>`],
+    dev: ['i', `<span class="hvs">${row('a/dev-cgm.png', 60, 36)}${row(R + 'dev-ring.png', 52, 30)}${row('a/dev-bca.png', 56, 32)}</span>`],
+    psx: ['g', `<span class="hvs"><span class="hvp"><i class="on"></i><i></i><i></i></span><span class="hvl">${bars(88, 70)}</span><span class="hvl">${bars(80, 56)}</span></span>`],
+    // quick: no picture, the spotlight already shows the same four tiles
+    home: ['m', `<span class="hvs"><span class="hvf"><span><img src="a/pic-today-new.png" alt=""></span><span><img src="a/pic-care-programs.png" alt=""></span><span><img src="a/pic-devices.png" alt=""></span></span><span class="hvl">${bars(90, 64)}</span><span class="hvl">${bars(76, 50)}</span></span>`],
+    progress: ['i', `<span class="hvduo"><span class="hvcd hvms2"><small>Metabolic Score</small><span class="ring"><img src="${R}outerFrame.webp" alt=""><b>365</b></span><span class="sc"><i class="d">88</i><i class="h">89</i><i class="w">93</i><i class="p">95</i></span></span><span class="hvcd hvvi"><small>Vitals</small><span class="hvvt"><span class="ic"><img src="a/dev-cgm.png" alt=""></span><span class="tx">${bars(80, 50)}</span></span><span class="hvvt"><span class="ic"><img src="a/ic-heart-rate.svg" alt=""></span><span class="tx">${bars(70, 44)}</span></span><span class="hvvt"><span class="ic"><img src="a/ic-muscle.svg" alt=""></span><span class="tx">${bars(76, 40)}</span></span></span></span>`],
+    more: ['g', `<span class="hvduo hvmo2">${[['Virtual Health Scan', 'a/more/vhs-face.png', 'f'], ['Track your symptoms', R + 'symptom-home.webp', 's'], ['AI Lab Reports', 'a/more/lab-art.png', 'l']].map(([t, i, k]) => `<span class="hvcd hvmc2 k-${k}"><b>${t}</b><img src="${i}" alt=""></span>`).join('')}</span>`]
+  };
+  const PIC = { today: 'a/pic-today-new.png', prog: 'a/pic-care-programs.png', dev: 'a/pic-devices.png', psx: 'a/pic-care-programs.png', quick: 'a/qa-appointments.png', home: 'a/pic-today-new.png', progress: 'a/pic-steps-2.png', more: 'a/pic-measure.png' };
+  const vis = S => { const V = VIS[S.v]; return V ? `<div class="hv hv-${V[0]}" aria-hidden="true">${V[1]}</div>` : ''; };
+  const EASE = 'cubic-bezier(.32,.72,0,1)';
+  const st = document.createElement('style');
+  st.textContent = `
+  .htx { position: fixed; inset: 0; z-index: 2147482300; background: transparent; transition: background-color .4s ease; } .htx.dim { background: rgba(16,24,40,.55); }
+  .hts { position: fixed; left: 0; top: 0; z-index: 2147482301; border-radius: 22px; pointer-events: none; opacity: 0;
+    box-shadow: 0 0 0 9999px rgba(16,24,40,.6), 0 0 0 2px rgba(255,255,255,.9);
+    transition: transform .55s ${EASE}, width .55s ${EASE}, height .55s ${EASE}, border-radius .55s ${EASE}, opacity .4s ease; }
+  .hts.on { opacity: 1; }
+  .hte-g .hts { box-shadow: 0 0 0 9999px rgba(16,24,40,.6), 0 0 0 2px #6CE9A6, 0 0 18px 4px rgba(108,233,166,.55); }
+  .hte-g .hts.on { animation: htGlow 2.4s ease-in-out .6s infinite; }
+  @keyframes htGlow { 50% { box-shadow: 0 0 0 9999px rgba(16,24,40,.6), 0 0 0 2px #6CE9A6, 0 0 26px 8px rgba(108,233,166,.35); } }
+
+  .htc { position: fixed; left: 16px; right: 16px; z-index: 2147482302; max-width: 358px; margin: 0 auto; padding: 18px 18px 14px; border-radius: 20px; background: #fff;
+    box-shadow: 0 18px 40px -12px rgba(16,24,40,.35), 0 0 0 1px rgba(16,24,40,.04); font-family: Roboto, sans-serif; color: #101828;
+    opacity: 0; transform: translateY(8px) scale(.98); transition: opacity .28s ease, transform .45s ${EASE}; }
+  .htc.on { opacity: 1; transform: none; }
+  .htc::before { content: ''; position: absolute; left: var(--ax, 50%); width: 14px; height: 14px; background: inherit; border-radius: 3px; transform: translateX(-50%) rotate(45deg); }
+  .htc.dn::before { top: -6px; } .htc.up::before { bottom: -6px; }
+  .htc .htk { font: 500 12px/16px Roboto, sans-serif; letter-spacing: .4px; color: #299D6B; }
+  .htc h4 { margin: 4px 0 0; font: 600 17px/24px Roboto, sans-serif; } .htc p { margin: 6px 0 16px; font: 400 14px/20px Roboto, sans-serif; color: #475467; }
+  .htx2 { position: absolute; z-index: 3; right: 14px; top: 14px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #98A2B3; display: grid; place-items: center; cursor: pointer; } .htx2 svg { width: 14px; height: 14px; }
+  .htc .htk, .htc h4, .htgd { margin-right: 36px; } .htc-d .htx2 { background: #475467; }   /* the sheet's grey circle X closes the tour (no Skip) */
+  .htf { display: flex; align-items: center; gap: 8px; }
+  .htd { display: flex; gap: 6px; flex: 1; } .htd i { width: 6px; height: 6px; border-radius: 3px; background: #D0D5DD; transition: width .35s ${EASE}, background-color .35s ease; } .htd i.on { width: 18px; background: #299D6B; }
+  .htg { height: 36px; padding: 0 10px; border: 0; background: none; font: 500 14px Roboto, sans-serif; color: #667085; cursor: pointer; }
+  .htn { height: 38px; padding: 0 18px; border: 0; border-radius: 12px; background: #299D6B; box-shadow: 0 4px 0 #2A805A; color: #fff; font: 600 14px Roboto, sans-serif; cursor: pointer;
+    transition: transform .15s ease-out, box-shadow .15s ease-out; } .htn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2A805A; }
+  /* card g: Milind as the guide, his face in a ring beside the title */
+  .htgd { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; }
+  .htgd .av { width: 44px; height: 44px; flex: none; border-radius: 50%; background: #E6FAF1 url(a/milind-free-namaste.webp) 58% 6% / 190% no-repeat; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #A6F4C5; }
+  .htgd h4 { margin: 2px 0 0; }
+  /* card d: dark */
+  .htc-d .htc { background: #101828; color: #fff; box-shadow: 0 18px 40px -12px rgba(16,24,40,.6); }
+  .htc-d .htc .htk { color: #6CE9A6; } .htc-d .htc p { color: #D0D5DD; } .htc-d .htg { color: #98A2B3; } .htc-d .htd i { background: #475467; } .htc-d .htd i.on { background: #6CE9A6; }
+  .htc-d .htn { background: #fff; color: #101828; box-shadow: 0 4px 0 #D0D5DD; }
+
+  /* visuals: a tinted panel with a muted mini mock, cropped at the right and bottom (mint m, gold g, indigo i) */
+  .hv { position: relative; overflow: hidden; height: 128px; background: #ECFDF3; } .hv-g { background: #FFF8E6; } .hv-i { background: #EEF2FF; }
+  .hv > span { position: absolute; left: 22px; right: -18px; top: 20px; bottom: -14px; border-radius: 14px 14px 0 0; background: #fff; border: 1px solid rgba(16,24,40,.06); border-bottom: 0; padding: 14px 16px; }
+  .hvs { display: flex; flex-direction: column; gap: 10px; }
+  .hvr { display: flex; align-items: center; gap: 10px; } .hvr img { width: 26px; height: 26px; object-fit: contain; flex: none; }
+  .hvb, .hvl { display: flex; flex-direction: column; gap: 5px; flex: 1; } .hvb i, .hvl i, .hvp i { display: block; height: 6px; border-radius: 3px; background: #EAECF0; } .hvb i:first-child { background: #D0D5DD; }
+  .hvh { display: flex; align-items: center; gap: 10px; } .hvh img { width: 34px; height: 34px; }
+  .hvp { display: flex; gap: 6px; } .hvp i { width: 56px; height: 14px; border-radius: 7px; } .hvp i.on { background: #D1FADF; }
+  .hv > .hvq { display: grid; grid-template-columns: repeat(4, 56px); gap: 12px; align-content: start; }
+  .hvq span, .hvt span, .hvf span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 14px; background: #F2F4F7; } .hvq img { width: 38px; height: 38px; }
+  .hv > .hvt { display: grid; grid-template-columns: repeat(4, 52px); gap: 10px; align-content: start; } .hvt img { width: 34px; height: 34px; object-fit: contain; }
+  .hvf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .hvf span { aspect-ratio: auto; height: 34px; border-radius: 10px; } .hvf img { width: 24px; height: 24px; }
+  .hvg { flex-direction: row !important; align-items: center; gap: 14px !important; } .hvg svg { flex: 1; height: 64px; }
+  .hvr2 { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, #fff 76%, transparent 78%), conic-gradient(#6172F3 0 .78turn, #E0EAFF 0); } .hvr2 b { font: 700 16px/1 Manrope, Roboto, sans-serif; color: #344054; }
+  /* Home: the three folder pictures at one optical size (Today's art fills its frame more) */
+  .hvf span:first-child img { width: 20px; height: 20px; }
+  /* Progress: Metabolic Score ring and its four scores, then Vitals cards */
+  .hvpg { gap: 8px !important; } .hvms { display: flex; align-items: center; gap: 10px; }
+  .hvms .ring { position: relative; flex: none; width: 52px; height: 52px; display: grid; place-items: center; } .hvms .ring img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hvms .ring b { position: relative; font: 700 14px/1 'Playfair Display', Georgia, serif; color: #101828; }
+  .hvms .sc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: 1; } .hvms .sc span { height: 34px; border-radius: 8px; display: grid; place-items: center; font: 700 12px/1 'Playfair Display', Georgia, serif; color: #344054; }
+  .hvms .d { background: #ECFDF3; box-shadow: inset 0 0 0 1px #A6F4C5; } .hvms .d i { width: 8px; height: 8px; border-radius: 50%; background: #12B76A; }
+  .hvms .h { background: #FFFAEB; box-shadow: inset 0 0 0 1px #FEDF89; } .hvms .w { background: #ECFDFF; box-shadow: inset 0 0 0 1px #A5F0FC; } .hvms .p { background: #EEF4FF; box-shadow: inset 0 0 0 1px #C7D7FE; }
+  .hvvt { display: flex; align-items: center; gap: 8px; } .hvvt .ic { flex: none; width: 26px; height: 26px; border-radius: 7px; background: #D1FADF; display: grid; place-items: center; } .hvvt .ic img { width: 16px; height: 16px; object-fit: contain; }
+  .hvvt .tx, .hvmc .tx { flex: 1; display: grid; gap: 4px; } .hvvt b, .hvmc b { font: 600 11px/14px Roboto, sans-serif; color: #475467; } .hvvt .tx i, .hvmc .tx i { display: block; height: 5px; border-radius: 3px; background: #EAECF0; }
+  /* two-up mini cards on the tint, cropped at the right and bottom (Progress, More) */
+  .hv:has(.hvms2), .htc-b .hv:has(.hvms2) { height: 150px; }
+  .hv > .hvduo { left: 18px; right: auto; top: 16px; bottom: -16px; display: flex; gap: 10px; padding: 0; background: none; border: 0; border-radius: 0; }
+  .hvcd { flex: none; width: 138px; padding: 10px 12px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px rgba(16,24,40,.06); display: flex; flex-direction: column; }
+  .hvcd > small { font: 600 10px/14px Roboto, sans-serif; color: #667085; letter-spacing: .2px; }
+  .hvms2 { align-items: center; } .hvms2 > small { align-self: flex-start; }
+  .hvms2 .ring { position: relative; width: 58px; height: 58px; margin: 6px 0 10px; display: grid; place-items: center; } .hvms2 .ring img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hvms2 .ring b { position: relative; font: 700 16px/1 'Playfair Display', Georgia, serif; color: #101828; }
+  .hvms2 .sc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+  .hvms2 .sc i { height: 24px; border-radius: 6px; display: grid; place-items: center; font: 700 10px/1 'Playfair Display', Georgia, serif; font-style: normal; color: #344054; }
+  .hvms2 .sc .d { background: #ECFDF3; box-shadow: inset 0 0 0 1px #A6F4C5; } 
+  .hvms2 .sc .h { background: #FFFAEB; box-shadow: inset 0 0 0 1px #FEDF89; } .hvms2 .sc .w { background: #ECFDFF; box-shadow: inset 0 0 0 1px #A5F0FC; } .hvms2 .sc .p { background: #EEF4FF; box-shadow: inset 0 0 0 1px #C7D7FE; }
+  .hvvi { gap: 9px; } .hvvi .hvvt .tx { gap: 4px; } .hvvi .ic { width: 24px; height: 24px; }
+  .hvduo.hvmo2 { gap: 8px; } .hvmc2 { width: 92px; gap: 6px; padding: 9px 10px 0; overflow: hidden; } .hvmc2 b { font: 600 10.5px/13px Roboto, sans-serif; color: #344054; min-height: 26px; }
+  .hvmc2 img { display: block; width: calc(100% + 20px); height: 86px; margin: 0 -10px; object-fit: cover; object-position: center top; border-top: 1px solid #F2F4F7; } .hvmc2.k-s img { object-fit: contain; border: 0; padding: 4px 6px 10px; } .hvmc2.k-l img { object-position: left top; } .hvmc2.k-f img { object-position: center 22%; }
+  /* More: its cards, listed */
+  .hvmo { gap: 8px !important; } .hvmc { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 10px; border-radius: 10px; background: #F9FAFB; box-shadow: inset 0 0 0 1px #F2F4F7; }
+  .hvmc img { flex: none; width: 34px; height: 26px; object-fit: contain; }
+  .htc-d .hv > span { background: #1D2939; border-color: rgba(255,255,255,.06); }
+  /* card v: visual on top (Meet in Gmail, Front) */
+  .htc-v .htc { padding: 0; overflow: visible; } .htc-v .hv { border-radius: 20px 20px 0 0; }
+  .htc-v .htc.dn::before { background: var(--cb, #fff); } .htc-v .htin { padding: 16px 18px 14px; }
+  .htc-v .htx2 { background: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(16,24,40,.06); } .htc-v .htx2 svg { stroke: #475467; }
+  .htc-v .htc .htk, .htc-v .htc h4 { margin-right: 0; }
+  /* card b: visual below the text, steps as 1 of N with Skip / Back and Continue (Dribbble 1 of 4) */
+  .htc-b .htc { padding: 18px 18px 16px; } .htc-b .htc h4 { margin-top: 0; } .htc-b .hv { margin: 0 0 16px; border-radius: 14px; height: 120px; }
+  .htc-b .htx2 { background: #F2F4F7; } .htc-b .htx2 svg { stroke: #475467; }
+  .htc-b .htfn { flex: 1; font: 400 13px Roboto, sans-serif; color: #667085; }
+  .htc-b .htg { height: 38px; padding: 0 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px #D0D5DD; color: #344054; font-weight: 600; }
+  /* card m: compact, a small pictogram at the left of the words */
+  .htc-m .htc { padding: 14px 14px 12px; } .htc-m .htmw { display: flex; gap: 12px; align-items: flex-start; margin-right: 34px; }
+  .htc-m .htmw > img { width: 44px; height: 44px; flex: none; padding: 6px; border-radius: 14px; background: #ECFDF3; object-fit: contain; }
+  .htc-m .htc h4 { margin: 0; font-size: 16px; line-height: 22px; } .htc-m .htc p { margin: 2px 0 12px; font-size: 13px; line-height: 18px; } .htc-m .htc .htk, .htc-m .htc h4 { margin-right: 0; }
+  .htc-m .htx2 { width: 24px; height: 24px; right: 12px; top: 12px; } .htc-m .htx2 svg { width: 12px; height: 12px; }
+  .htc-m .htn { height: 34px; padding: 0 14px; font-size: 13px; }
+
+  /* the welcome bottom sheet (sheet rules: title top left, grey circle X top right, no handle, max 90% height) */
+  .htws { position: fixed; left: 50%; bottom: 0; z-index: 2147482303; width: 100%; max-width: 390px; max-height: 90vh; overflow-y: auto; padding: 22px 16px 26px; border-radius: 24px 24px 0 0;
+    background: #fff; font-family: Roboto, sans-serif; transform: translate(-50%, 100%); transition: transform .5s ${EASE}; }
+  .htws.on { transform: translate(-50%, 0); }
+  .htws .x { position: absolute; right: 16px; top: 20px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #98A2B3; display: grid; place-items: center; cursor: pointer; } .htws .x svg { width: 14px; height: 14px; }
+  .htws h3 { margin: 2px 48px 0 0; font: 600 22px/28px "Playfair Display", serif; color: #101828; }
+  .htws .sub { margin: 6px 0 16px; font: 400 14px/20px Roboto, sans-serif; color: #475467; }
+  /* the art recreates the app splash from real assets: a light stage, the peacock pattern low behind Milind (his splash photo),
+     and the four EM3 squircles in Milky Glass with their pictograms. Milind rises, then the squircles glide out from behind his head into their arc */
+  .htws .art { position: relative; height: 292px; margin-bottom: 18px; border-radius: 20px; overflow: hidden; isolation: isolate;
+    background: radial-gradient(90% 85% at 50% 100%, #DDF6E9 0%, #EEFBF4 50%, #F7FDFA 100%); }
+  .htws .art .pea { position: absolute; left: 50%; bottom: -96px; width: 300px; aspect-ratio: 390 / 420; transform: translateX(-50%); background: #79CCA8; opacity: .3; z-index: 0;
+    -webkit-mask: url(a/peacock-mask.svg) center / contain no-repeat, radial-gradient(ellipse closest-side, #000 55%, rgba(0,0,0,.55) 85%, transparent 100%); -webkit-mask-composite: source-in;
+    mask: url(a/peacock-mask.svg) center / contain no-repeat, radial-gradient(ellipse closest-side, #000 55%, rgba(0,0,0,.55) 85%, transparent 100%); mask-composite: intersect; }
+  .htws .art .mil { position: absolute; left: 50%; bottom: -70px; height: 300px; transform: translateX(-50%); z-index: 2; filter: drop-shadow(0 10px 18px rgba(16,24,40,.14)); }
+  .htws .art .sq { position: absolute; left: var(--x); top: var(--y); z-index: 1; width: 78px; height: 78px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: linear-gradient(160deg, rgba(255,255,255,.92), rgba(222,247,234,.78)); border: 1px solid rgba(255,255,255,.95);
+    box-shadow: 0 12px 24px -10px rgba(42,128,90,.35), inset 0 1px 0 #fff, inset 0 -6px 12px rgba(121,204,168,.18);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transform: rotate(var(--r)); }
+  .htws .art .sq img { width: 38px; height: 38px; object-fit: contain; } .htws .art .sq b { font: 500 11px/14px Roboto, sans-serif; color: #2A805A; }
+  .htws.on .art .mil { animation: htMil .7s ${EASE} .25s both; }
+  .htws.on .art .sq { animation: htSq .75s ${EASE} both; animation-delay: var(--d); }
+  @keyframes htMil { from { opacity: 0; transform: translate(-50%, 60px); } }
+  @keyframes htSq { from { opacity: 0; left: 140px; top: 70px; transform: rotate(0) scale(.5); } }
+  .htws .htn { display: block; width: 100%; height: 48px; font-size: 16px; box-shadow: 0 6px 0 #2A805A; } .htws .htg { display: block; width: 100%; margin-top: 8px; height: 44px; font-size: 15px; color: #299D6B; font-weight: 600; }
+  body.htouring .fab, body.htouring #kfab { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .hts, .htc, .htws { transition: opacity .2s linear !important; } .hts, .htws .art * { animation: none !important; } }`;
+  document.head.append(st);
+
+  let CARD = 'b', i = 0, steps = [], x, s, c;
+  const main = () => document.querySelector('main.scroll');
+  const tab = t => { if (!t || document.body.dataset.tab === t) return; const b = document.querySelector(`#folders [data-go="${t}"]`); b && b.click(); };
+  const end = () => { [x, s, c, document.querySelector('.htws')].forEach(e => e && e.remove()); x = s = c = null;
+    document.body.classList.remove('htouring', 'htc-w', 'htc-g', 'htc-d', 'htc-v', 'htc-b', 'htc-m', 'hte-h', 'hte-g'); removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') end(); if (!c) return; if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft' && i) go(i - 1); };
+  const CLOSE = '<button class="htx2" data-hs aria-label="Close tour"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>';
+  const foot = () => `<div class="htf"><span class="htd">${steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span>${i > 0 ? '<button class="htg" data-hb>Back</button>' : ''}<button class="htn" data-hn>${i < steps.length - 1 ? 'Next' : 'Got it'}</button></div>`;
+  const body = S => {
+    const n = `<span class="htk">${i + 1} of ${steps.length}</span>`;
+    if (CARD === 'g') return `<div class="htgd"><span class="av" aria-hidden="true"></span><div>${n}<h4>${S.t}</h4></div></div><p>${S.b}</p>`;
+    if (CARD === 'v') return `${vis(S)}<div class="htin">${n}<h4>${S.t}</h4><p>${S.b}</p>${foot()}</div>`;
+    if (CARD === 'b') return `<h4>${S.t}</h4><p>${S.b}</p>${vis(S)}${footB()}`;
+    if (CARD === 'm') return `<div class="htmw"><img src="${PIC[S.v] || PIC.today}" alt=""><div>${n}<h4>${S.t}</h4><p>${S.b}</p></div></div>`;
+    return `${n}<h4>${S.t}</h4><p>${S.b}</p>`;
+  };
+  const footB = () => `<div class="htf"><span class="htfn">${i + 1} of ${steps.length}</span>${i > 0 ? '<button class="htg" data-hb>Back</button>' : '<button class="htg" data-hs>Skip</button>'}<button class="htn" data-hn>${i < steps.length - 1 ? 'Continue' : 'Got it'}</button></div>`;
+  const card = S => CLOSE + body(S) + (CARD === 'v' || CARD === 'b' ? '' : foot());
+  const place = () => {
+    const S = steps[i], el = document.querySelector(S.sel); if (!el) return;
+    const r = el.getBoundingClientRect(), pad = S.nav ? 2 : 8, H = innerHeight, vh = Math.min(r.height, H * .46);
+    const L = r.left - pad, T = r.top - pad, Wd = r.width + pad * 2, Ht = vh + pad * 2;
+    Object.assign(s.style, { width: Wd + 'px', height: Ht + 'px', transform: `translate(${L}px, ${T}px)`, borderRadius: S.nav ? '999px' : '22px' }); s.classList.add('on');
+    const ch = Math.max(c.offsetHeight, 180), below = T + Ht + ch + 24 < H; c.className = 'htc ' + (below ? 'dn' : 'up');
+    const hv = c.querySelector('.hv'); if (hv) c.style.setProperty('--cb', getComputedStyle(hv).backgroundColor);
+    c.style.top = below ? T + Ht + 14 + 'px' : 'auto'; c.style.bottom = below ? 'auto' : H - T + 14 + 'px';
+    const cr = c.getBoundingClientRect(); c.style.setProperty('--ax', Math.max(26, Math.min(cr.width - 26, r.left + r.width / 2 - cr.left)) + 'px');
+    requestAnimationFrame(() => c.classList.add('on'));
+  };
+  const go = n => {
+    if (n >= steps.length) return end(); if (n < 0) return;
+    i = n; const S = steps[i];
+    if (S.nav) document.body.classList.remove('navhide');
+    tab(S.tab);
+    c.classList.remove('on'); setTimeout(() => { c.innerHTML = card(S); }, 180);
+    const el = document.querySelector(S.sel);
+    if (S.top) { const m = main(); m && m.scrollTo({ top: 0, behavior: 'smooth' }); scrollTo({ top: 0, behavior: 'smooth' }); }
+    else if (el && !S.nav) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    setTimeout(place, 480);
+  };
+  const click = e => { if (e.target.closest('[data-hn]')) go(i + 1); else if (e.target.closest('[data-hb]')) go(i - 1); else if (e.target.closest('[data-hs]')) end(); };
+  function start(o) {
+    end(); CARD = ['w', 'g', 'd', 'v', 'b', 'm'].includes(o.card) ? o.card : 'b'; i = 0;   // E, picture below the words, is the default
+    const back = document.body.dataset.tab;
+    steps = STEPS.filter(S => { if (S.tab) tab(S.tab); const el = document.querySelector(S.sel); return el && el.getClientRects().length; });
+    tab(back);
+    if (!steps.length) return;
+    document.body.classList.add('htouring', 'htc-' + CARD, 'hte-' + (o.edge === 'g' ? 'g' : 'h')); addEventListener('keydown', key);
+    x = Object.assign(document.createElement('div'), { className: 'htx' }); s = Object.assign(document.createElement('div'), { className: 'hts' });
+    document.body.append(x, s);
+    const run = () => { x.classList.remove('dim'); c = Object.assign(document.createElement('div'), { className: 'htc' }); c.setAttribute('role', 'dialog'); document.body.append(c); c.addEventListener('click', click); go(0); };
+    if (!o.intro) return run();
+    const X = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg>';
+    const w = Object.assign(document.createElement('div'), { className: 'htws', innerHTML: `<button class="x" data-skip0 aria-label="Close">${X}</button>
+      <h3>Welcome to your new Home</h3><p class="sub">Everything you need for your health, in one place.</p>
+      <div class="art" aria-hidden="true"><span class="pea"></span>
+        <span class="sq" style="--x:58px;--y:22px;--r:-10deg;--d:.75s"><img src="a/pic-movement.png" alt=""><b>Move</b></span>
+        <span class="sq" style="--x:222px;--y:18px;--r:9deg;--d:.85s"><img src="a/pic-mind.png" alt=""><b>Mind</b></span>
+        <span class="sq" style="--x:24px;--y:128px;--r:-13deg;--d:.95s"><img src="a/pic-nutrition.png" alt=""><b>Eat</b></span>
+        <span class="sq" style="--x:256px;--y:124px;--r:13deg;--d:1.05s"><img src="a/pic-measure.png" alt=""><b>Measure</b></span>
+        <img class="mil" src="a/milind-move.webp" alt=""></div>
+      <button class="htn" data-go1>Show me around</button><button class="htg" data-skip0>Maybe later</button>` });
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Welcome to your new Home');
+    x.classList.add('dim'); document.body.append(w); requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('on')));
+    const close = then => { w.classList.remove('on'); setTimeout(() => { w.remove(); then(); }, 420); };
+    w.addEventListener('click', e => { if (e.target.closest('[data-skip0]')) return close(end); if (e.target.closest('[data-go1]')) close(run); });
+    x.addEventListener('click', () => document.body.contains(w) && close(end));
+  }
+  addEventListener('resize', () => c && place());
+  addEventListener('message', e => { if (e.data && e.data.t === 'htour') start(e.data); });
+  const q = new URLSearchParams(location.search);
+  if (q.get('htour')) addEventListener('load', () => setTimeout(() => start({ card: q.get('htc'), edge: q.get('hte'), intro: q.get('htin') === '1' }), 700));
+})();

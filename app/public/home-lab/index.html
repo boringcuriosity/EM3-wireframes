@@ -124,6 +124,8 @@
   .acc summary:hover h2 { color: var(--ink); }
   .acc summary:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: 8px; }
   @media (max-width: 860px) { body { flex-direction: column; align-items: center; } .stage { position: static; } }
+  .htplay { width: 100%; height: 40px; margin-top: 12px; border: 0; border-radius: 12px; background: #299D6B; box-shadow: 0 4px 0 #2A805A; color: #fff; font: 600 14px Roboto, system-ui, sans-serif; cursor: pointer; transition: transform .15s ease-out, box-shadow .15s ease-out; }
+  .htplay:active { transform: translateY(3px); box-shadow: 0 1px 0 #2A805A; }
 </style>
 </head>
 <body>
@@ -148,6 +150,20 @@
       <div class="grp"><h2>Who is this</h2><div id="who"></div></div>
       <details class="grp acc"><summary><h2>Sections</h2></summary><div id="secs"></div></details>
       <details class="grp acc"><summary><h2>Variations</h2></summary><div id="vars"></div></details>
+      <div class="grp" id="htour"><h2>Home tour</h2>
+        <p class="vlabel">Card</p>
+        <label class="choice"><input type="radio" name="htc" value="w">A. White card</label>
+        <label class="choice"><input type="radio" name="htc" value="g">B. White card, Milind as your guide</label>
+        <label class="choice"><input type="radio" name="htc" value="d">C. Dark card</label>
+        <label class="choice"><input type="radio" name="htc" value="v">D. Picture on top</label>
+        <label class="choice"><input type="radio" name="htc" value="b" checked>E. Picture below the words, 1 of 8 (default)</label>
+        <label class="choice"><input type="radio" name="htc" value="m">F. Compact, pictogram at the left</label>
+        <p class="vlabel">Spotlight edge</p>
+        <label class="choice"><input type="radio" name="hte" value="h" checked>White hairline (default)</label>
+        <label class="choice"><input type="radio" name="hte" value="g">Soft green glow</label>
+        <label class="sw" style="margin-top:8px"><span>Start with the welcome sheet<small>Milind says hello first</small></span><input type="checkbox" id="htin" checked><span class="track"></span></label>
+        <button class="htplay" id="htplay">▶ Play tour</button>
+      </div>
       <details class="grp acc" open><summary><h2>Your Program section</h2></summary><div id="psec"></div></details>
       <div class="grp"><h2>View</h2>
         <label class="sw"><span>Black and white<small>See the hierarchy without colour</small></span><input type="checkbox" id="bw"><span class="track"></span></label>
@@ -296,6 +312,8 @@
     v.choices.forEach(([s]) => new URLSearchParams(s).forEach((_, k) => p.delete(k)));
     new URLSearchParams(e.target.value).forEach((val, k) => p.set(k, val)); load(p);
   };
+  // Home tour: play in the phone without a reload, with the chosen style
+  document.getElementById('htplay').addEventListener('click', () => fr.contentWindow.postMessage({ t: 'htour', card: document.querySelector('#htour [name=htc]:checked').value, edge: document.querySelector('#htour [name=hte]:checked').value, intro: document.getElementById('htin').checked }, '*'));
   document.getElementById('vars').addEventListener('change', onVar); document.getElementById('psec').addEventListener('change', onVar);
   document.getElementById('ver').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]'); if (!b) return;

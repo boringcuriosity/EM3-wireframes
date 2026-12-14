@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Health Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- The live app's Health Connect screen (caregiver sharing), opened from Friends & family on My Profile and the side menu.
+     Content as in the app (menu.html p-hc): My Patients empty "There is no patient mapped to you"; My Care Takers empty
+     "No Caregiver found" + Add Caregiver; people show as name + "Valid till" cards. ?ffs=1: one caregiver connected. -->
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #101828; font-family: Roboto, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .col { max-width: 390px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: #EFF4FF; }
+  .gf-status { height: 54px; background: #fff; }
+  .hd { display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 16px; background: #fff; border-bottom: 1px solid #EAECF0; font-size: 18px; }
+  .hd svg { width: 24px; height: 24px; }
+  .tb { display: flex; gap: 8px; padding: 8px 16px 0; background: #fff; box-shadow: 0 4px 6px rgba(16,24,40,.06); position: relative; z-index: 1; }
+  .tb button { position: relative; flex: 1; height: 36px; margin-bottom: 10px; border-radius: 999px; font-size: 14px; font-weight: 500; color: #667085; transition: background-color .25s ease, color .25s ease; }
+  .tb button[aria-selected="true"] { background: #E6FAF1; color: #1F4D3A; }
+  .tb button[aria-selected="true"]::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px 4px 0 0; background: #299D6B; }
+  .pn { flex: 1; position: relative; padding-bottom: 110px; } .pn[hidden] { display: none; }
+  .em { margin: 40px 16px 0; text-align: center; font-size: 15px; color: #344054; }
+  .card { display: block; width: calc(100% - 32px); margin: 12px 16px 0; padding: 16px; border: 1px solid #299D6B; border-radius: 12px; background: #fff; text-align: left; }
+  .card b { display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; } .card b i { font-style: normal; color: #299D6B; }
+  .card small { display: block; margin-top: 6px; font-size: 12px; color: #475467; }
+  .add { position: fixed; right: max(16px, calc((100vw - 390px) / 2 + 16px)); bottom: 30px; height: 52px; padding: 0 24px; border-radius: 8px; background: #299D6B; box-shadow: 0 6px 0 #2A805A; color: #fff; font: 700 14px/18px Roboto, sans-serif; letter-spacing: .25px; transition: transform .2s ease-out, box-shadow .2s ease-out; }
+  .add:active { transform: translateY(4px); box-shadow: 0 2px 0 #2A805A; }
+  [hidden] { display: none !important; }
+</style>
+<script src="slide.js"></script>
+</head>
+<body>
+<div class="col">
+  <div class="gf-status"></div>
+  <div class="hd"><button data-back aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#1D1B20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>Health Connect</div>
+  <div class="tb" role="tablist">
+    <button role="tab" aria-selected="true" data-t="p">My Patients</button>
+    <button role="tab" aria-selected="false" data-t="c">My Care Takers</button>
+  </div>
+  <div class="pn" id="p"><p class="em">There is no patient mapped to you</p></div>
+  <div class="pn" id="c" hidden>
+    <p class="em" id="cEm">No Caregiver found</p>
+    <button class="card" id="cOne" hidden><b>Sunita Patel <i>›</i></b><small>Valid till: 14 Dec 2026</small></button>
+  </div>
+  <button class="add" id="add" hidden>Add Caregiver</button>
+</div>
+<script>
+  const q = new URLSearchParams(location.search), one = q.get('ffs') === '1';
+  document.getElementById('cEm').hidden = one; document.getElementById('cOne').hidden = !one;
+  const show = t => { document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+    document.getElementById('p').hidden = t !== 'p'; document.getElementById('c').hidden = t !== 'c'; document.getElementById('add').hidden = t !== 'c'; };
+  show(one ? 'c' : 'p');   // with a caregiver connected, open on My Care Takers so they show
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-t]'); if (t) return show(t.dataset.t);
+    if (e.target.closest('[data-back]')) return history.length > 1 ? history.back() : (location.href = 'profile.html' + location.search);
+    if (e.target.closest('#add, #cOne')) toast('Not built in the lab yet', 'info');   // ponytail: Share Health Data sheet and caregiver detail are in menu.html, not wired here
+  });
+</script>
+<script src="toast.js"></script>
+</body>
+</html>
