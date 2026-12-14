@@ -9,10 +9,15 @@
   const q = new URLSearchParams(location.search), SC = q.get('onb');
   if (!SC || q.get('ver') === 'old') return;
   const B = document.body; B.dataset.onb = '1';
-  const MAP = { welcome: 'sx2', s0: 'sx2', lab: 'booked', ms: 'scored', sample: 'smp', report: 'rweb', docb: 'dweb', done: 'dc80' };
-  const NEXT = { lab: { sx2: 'booked' }, ms: { sx2: 'scored', booked: 'scored' }, doc: { rweb: 'dweb', smp: 'dweb', scored: 'dweb', booked: 'dweb', sx2: 'dweb' } };
-  const TITLE = { lab: 'Lab test booked', ms: 'Metabolic Score completed', doc: 'Consultation booked' };
-  let cur = MAP[SC] || 'sx2';
+  const TITLE = { lab: 'Lab test booked', ms: 'Metabolic Score completed', doc: 'Consultation booked', coach: 'Coach consultation booked' };
+  // each step's state on its own (panel: ?ol= ?ocs= ?om= ?od=); old ?onb= moments still set them
+  const DEF = { lab: ['booked', 'none', 'none'], ms: ['booked', 'done', 'none'], sample: ['sample', 'done', 'none'], report: ['report', 'done', 'none'], docb: ['report', 'done', 'booked'], done: ['report', 'done', 'done'] }[SC] || ['none', 'none', 'none'];
+  const ST = { lab: q.get('ol') || DEF[0], ms: q.get('om') || DEF[1], doc: q.get('od') || DEF[2] };   // lab: none|booked|sample|report  ms: none|done  doc: none|booked|done
+  const SRC = { 2: { none: 'sx2', booked: 'booked', sample: 'smp', report: 'rweb' }, 3: { none: 'sx2', done: 'scored' }, 5: { none: 'sx2', booked: 'dweb', done: 'dc80' } };
+  // step 2, the habit coach call (?ocs=): todo | booked (assessment done) | skip (booked, assessment skipped) | live (call time) | done
+  let CS = q.get('ocs') || (SC === 'done' ? 'done' : SC === 'docb' ? 'booked' : 'todo');   // off hides the step
+  const N = () => CS === 'off' ? 3 : 4;
+  let CB = { coach: 'Ritika Menon', day: ['Thu', 10], slot: '10:30 AM' };
   const PROG = q.get('obp') === 'pcos'
     ? { icon: 'a/onb/pcos-ribbon.png', name: 'PCOS Management', color: '#F178B6', plan: 'GoodFlip Lite 6+1 Months - PCOS Management', dates: '9 Dec - 9 Jul' }
     : { logo: '../home-new/a/program-diabetes.png', name: 'Diabetes Management', plan: 'GoodFlip Lite 3 Months - Diabetes Care', dates: '9 Dec - 9 Mar' };
@@ -118,6 +123,40 @@
   .onb .ph .nm { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 4px; height: 28px; font: 600 20px/26px Roboto, sans-serif; }
   .onb .ph .nm img { height: 24px; width: auto; } .onb .ph .nm img.lg { height: 26px; }
   .onb .ph .pl { margin-top: 4px; font: 600 15px/20px Roboto, sans-serif; color: #101828; padding: 0 16px; }
+
+  /* habit coach: the assessment sheet (live app's "Get an earlier coach appointment", in our sheet rules) */
+  .gsh .fc { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 5px 12px 5px 6px; border-radius: 999px; background: linear-gradient(90deg, #FFF8E0, #FEF1C7); box-shadow: inset 0 0 0 1px #FDE8A4; font: 600 13px/18px Roboto, sans-serif; color: #7A5A00; } .gsh .fc img { width: 20px; height: 20px; }
+  .gsh .gh.wide { display: block; width: 100%; flex: none; margin-top: 20px; }
+  /* full-screen pages: the assessment and a step's progress, GoodFlip header, white page */
+  .opg { position: fixed; inset: 0; z-index: 2147482500; max-width: 390px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; padding-top: 54px; font-family: Roboto, sans-serif; color: #101828;
+    transform: translateX(100%); transition: transform .34s cubic-bezier(.2,.8,.2,1); } .opg.on { transform: none; }
+  .opg button { font-family: inherit; cursor: pointer; }
+  .opg .oh { flex: none; display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 16px; border-bottom: 1px solid #EAECF0; font-size: 18px; } .opg .oh button { border: 0; background: none; padding: 2px; display: grid; } .opg .oh svg { width: 24px; height: 24px; }
+  .opg .oh em { margin-left: auto; font: 500 14px Roboto, sans-serif; font-style: normal; color: #667085; }
+  .opg .ob2 { flex: 1; overflow-y: auto; padding: 20px 16px 28px; }
+  .opg .bar { height: 4px; border-radius: 2px; background: #EAECF0; overflow: hidden; } .opg .bar i { display: block; height: 100%; background: #299D6B; transition: width .4s cubic-bezier(.2,.8,.2,1); }
+  .opg h2 { margin: 24px 0 6px; font: 600 22px/28px "Playfair Display", serif; } .opg .qs { margin: 0 0 20px; font-size: 14px; color: #667085; }
+  .opg .op { display: block; width: 100%; margin-bottom: 10px; padding: 14px 16px; border: 1px solid #EAECF0; border-radius: 12px; background: #fff; text-align: left; font-size: 16px; color: #101828; transition: border-color .2s, background .2s; }
+  .opg .op:active, .opg .op.sel { border-color: #299D6B; background: #E6FAF1; }
+  .opg .dn { text-align: center; padding-top: 48px; } .opg .dn .ck { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; background: #E6FAF1; display: grid; place-items: center; } .opg .dn .ck svg { width: 30px; height: 30px; }
+  .opg .dn p { margin: 8px 0 0; color: #475467; font-size: 15px; line-height: 22px; }
+  .opg .go { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; margin-top: 24px; border: 0; border-radius: 12px; background: #299D6B; box-shadow: 0 6px 0 #2A805A; color: #fff; font: 600 16px Roboto, sans-serif; } .opg .go svg { width: 18px; height: 18px; }
+  .opg .gh2 { display: block; width: 100%; height: 46px; margin-top: 16px; border: 1px solid #299D6B; border-radius: 12px; background: #fff; box-shadow: 0 5px 0 #D1FADF; color: #299D6B; font: 600 15px Roboto, sans-serif; }
+  .opg .hero { display: flex; align-items: center; gap: 12px; } .opg .hero img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+  .opg .hero b { display: block; font: 600 17px/22px Roboto, sans-serif; } .opg .hero span { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 2px 9px; border-radius: 999px; background: #E6FAF1; color: #2A805A; font: 600 12px/18px Roboto, sans-serif; }
+ 
+  .opg .stp { margin: 24px 0 8px; }
+  .opg .s { position: relative; display: grid; grid-template-columns: 20px 1fr; gap: 12px; padding-bottom: 18px; }
+  .opg .s::before { content: ''; position: absolute; left: 9px; top: 22px; bottom: 2px; width: 2px; background: #EAECF0; } .opg .s:last-child::before { display: none; } .opg .s.done::before { background: #299D6B; }
+  .opg .s .d { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #D0D5DD; background: #fff; display: grid; place-items: center; position: relative; z-index: 1; }
+  .opg .s.done .d { background: #299D6B; border-color: #299D6B; } .opg .s.done .d svg { width: 12px; height: 12px; }
+  .opg .s.cur .d { border-color: #299D6B; } .opg .s.cur .d::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #299D6B; }
+  .opg .s b { display: block; font: 600 15px/20px Roboto, sans-serif; color: #98A2B3; } .opg .s.done b, .opg .s.cur b { color: #101828; }
+  .opg .s small { display: block; margin-top: 2px; font: 400 13px/18px Roboto, sans-serif; color: #667085; } .opg .s.cur small { color: #2A805A; }
+  .opg .s .in { margin-top: 10px; padding: 8px 14px; border: 1px solid #299D6B; border-radius: 10px; background: #fff; color: #299D6B; font: 600 13px Roboto, sans-serif; }
+  .opg .rows { border: 1px solid #EAECF0; border-radius: 12px; } .opg .rows div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 14px; font-size: 14px; } .opg .rows div + div { border-top: 1px solid #EAECF0; }
+  .opg .rows span { color: #667085; flex: none; } .opg .rows b { font-weight: 500; text-align: right; }
+  .opg .nt { margin: 14px 0 0; font-size: 13px; line-height: 18px; color: #667085; text-align: center; }
   .onb .ph .dt { margin-top: 4px; font: 400 13px/18px Roboto, sans-serif; color: #98A2B3; }
 `;
   const sty = document.createElement('style'); sty.textContent = css; document.head.append(sty);
@@ -152,15 +191,15 @@
 
   const arc = i => { const r = 27, c = 32, a0 = (i * 120 + 6) * Math.PI / 180, a1 = ((i + 1) * 120 - 6) * Math.PI / 180;
     return `M ${c + r * Math.cos(a0)} ${c + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${c + r * Math.cos(a1)} ${c + r * Math.sin(a1)}`; };
-  const prog = n => { const sp = sec.querySelector('.sp'); if (!sp) return; sp.setAttribute('aria-label', `${n} of 3 steps done`);
-    sp.querySelector('.pg').style.strokeDasharray = `${n / 3 * 169.6} 170`; sp.querySelector('b').innerHTML = `<span>${n}<small>/3</small></span>`; sp.classList.toggle('all', n === 3); };
+  const prog = n => { const sp = sec.querySelector('.sp'); if (!sp) return; sp.setAttribute('aria-label', `${n} of ${N()} steps done`);
+    sp.querySelector('.pg').style.strokeDasharray = `${n / N() * 169.6} 170`; sp.querySelector('b').innerHTML = `<span>${n}<small>/${N()}</small></span>`; sp.classList.toggle('all', n === N()); };
   const sec = document.createElement('section');
   sec.className = 'onb'; sec.dataset.in = 'prog'; sec.dataset.sec = 'onb'; sec.dataset.label = 'Onboarding';
   document.querySelector('main.scroll').prepend(sec);
   const nameRow = PROG.logo ? `<img class="lg" src="${PROG.logo}" alt="${PROG.name}">` : `<img src="${PROG.icon}" alt=""><span style="color:${PROG.color}">${PROG.name}</span>`;
   sec.innerHTML = `<div class="ph"><span class="act"><i></i>Active</span><div class="nm">${nameRow}</div><div class="pl">${PROG.plan}</div><div class="dt">${PROG.dates}</div></div>
     <div class="nh"><div><h2>Your next steps</h2><p>Start with the recommended step, or pick the one that suits you.</p></div>
-      <div class="sp" role="img" aria-label="0 of 3 steps done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="pg" cx="32" cy="32" r="27"/></svg><b><span>0<small>/3</small></span></b></div></div>`;
+      <div class="sp" role="img" aria-label="0 of ${N()} steps done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="pg" cx="32" cy="32" r="27"/></svg><b><span>0<small>/${N()}</small></span></b></div></div>`;
   const fr = document.createElement('iframe'); fr.title = 'Your next steps'; fr.style.cssText = 'display:block;width:100%;border:0;height:600px;background:transparent'; fr.setAttribute('allowtransparency', 'true'); sec.append(fr);
   const ox = document.createElement('iframe'); ox.title = 'Step sheet'; ox.className = 'obx'; ox.style.cssText = 'position:fixed;inset:0;z-index:2147482000;width:100%;height:100%;border:0;max-width:390px;margin:0 auto;display:none;background:transparent'; document.body.append(ox);
   // the toast in the prototype's own markup and look, drawn in Home's layer so it sits at the top of the screen
@@ -170,30 +209,33 @@
   const tw = document.createElement('iframe'); tw.title = 'Step done'; tw.style.cssText = 'position:fixed;left:0;right:0;top:56px;z-index:2147483000;width:100%;max-width:390px;height:96px;margin:0 auto;border:0;display:none;background:transparent;pointer-events:none'; document.body.append(tw);
 
   let P = null, toastT = 0, open = null;
-  const fix = h => h.replace(/Priya/g, 'Md Shaheer').replace(/(\d) of 4 (steps )?done/g, (m, n, x) => `${Math.max(0, n - 1)} of 3 ${x || ''}done`);
-  function ring(doc) {   // the prototype's ring, recounted for three steps
+  const fix = h => h.replace(/Priya/g, 'Md Shaheer').replace(/(\d) of 4 (steps )?done/g, (m, n, x) => `${Math.max(0, n - 1)} of ${N()} ${x || ''}done`);
+  function ring(doc) {   // the prototype's ring, recounted for four steps (lab, habit coach, score, doctor)
     const ls = [...doc.querySelectorAll('.jl48 > li')].filter(l => l.dataset.k48 !== '1'), n = ls.filter(l => /zdone|zbook/.test(l.className)).length;
-    const rg = doc.querySelector('.rg80'); if (rg) { rg.setAttribute('aria-label', `${n} of 3 steps done`); const c = 2 * Math.PI * 19.5;
-      rg.querySelectorAll('circle[stroke-dasharray]').forEach(x => x.setAttribute('stroke-dasharray', `${(c * n / 3).toFixed(2)} ${c.toFixed(2)}`));
-      [...rg.querySelectorAll('*')].forEach(t => { if (!t.children.length && /^\d\/4$/.test(t.textContent.trim())) t.textContent = `${n}/3`; }); }
-    doc.querySelectorAll('.pg70').forEach(p => { if (p.lastChild && p.lastChild.nodeType === 3) p.lastChild.textContent = `${n} of 3 done`; });
+    const rg = doc.querySelector('.rg80'); if (rg) { rg.setAttribute('aria-label', `${n} of ${N()} steps done`); const c = 2 * Math.PI * 19.5;
+      rg.querySelectorAll('circle[stroke-dasharray]').forEach(x => x.setAttribute('stroke-dasharray', `${(c * n / N()).toFixed(2)} ${c.toFixed(2)}`));
+      [...rg.querySelectorAll('*')].forEach(t => { if (!t.children.length && /^\d\/4$/.test(t.textContent.trim())) t.textContent = `${n}/${N()}`; }); }
+    doc.querySelectorAll('.pg70').forEach(p => { if (p.lastChild && p.lastChild.nodeType === 3) p.lastChild.textContent = `${n} of ${N()} done`; });
     return n;
   }
   const fit = () => { try { const d = fr.contentDocument; const jl = d.querySelector('.jl48'), dt = jl && [...jl.querySelectorAll('.dt48')].find(e => e.offsetHeight); if (dt) { const r = dt.getBoundingClientRect(), z = r.height / dt.offsetHeight; jl.style.setProperty('--rt', ((r.top - jl.getBoundingClientRect().top + r.height / 2) / z | 0) + 'px'); }   // the rail starts at the first dot, not under a tag that may not be there
       fr.style.height = Math.ceil(d.querySelector('.jw48').getBoundingClientRect().height * 1) + 16 + 'px'; } catch (e) {} };
   function page(toast) {
-    fr.onload = () => { const d = fr.contentDocument, n = ring(d); prog(n);
+    fr.onload = () => { const d = fr.contentDocument; compose(d); addCoach(d); recommend(d); const n = ring(d); prog(n);
       if (!n) { const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) if (t.nodeValue.trim() === 'Recommended next') t.nodeValue = t.nodeValue.replace('Recommended next', 'Start here'); }   // nothing done yet: the first step says Start here (GPO copy)
       fit(); setTimeout(fit, 300); setTimeout(fit, 1200);
-      d.addEventListener('click', e => { const b = e.target.closest('button'), li = b && b.closest('.jl48 > li');
+      d.addEventListener('click', e => {
+        const det = e.target.closest('[data-det]'), oc = e.target.closest('[data-oc]');
+        if (det || oc) { e.preventDefault(); e.stopPropagation(); return det ? detail(det.dataset.det) : coachAct(oc.dataset.oc); }   // the green chevron on a booked step, and the coach step's own buttons
+        const b = e.target.closest('button'), li = b && b.closest('.jl48 > li');
         if (b && /Book coach sessions/.test(b.textContent)) { e.preventDefault(); (parent !== window ? parent.postMessage('onb:home', '*') : (location.href = HOME_TOUR)); return; }   // onboarding done: the Home lab with the coach tour
         if (!li) return; e.preventDefault(); e.stopPropagation();
         const k = { 2: 'labs', 3: 'tms', 5: 'tdc' }[li.dataset.k48]; if (k) sheet(k); }, true);
       if (toast) showToast(toast, n);
-      if (n === 3) setTimeout(() => sheet('fin'), toast ? 1800 : 700); };   // all three steps done: the completion sheet
-    fr.srcdoc = shell(fix(P.states[cur].site), 'dk54', CUT);
+      if (n === N()) setTimeout(() => sheet('fin'), toast ? 1800 : 700); };   // every step done: the completion sheet
+    fr.srcdoc = shell(fix(P.states.sx2.site), 'dk54', CUT);   // the frame; compose() swaps each step in
   }
-  function showToast(t, n) { window.toast && toast(`${t}. ${n} of 3 steps done`); }   // the standard top toast (toast.js)
+  function showToast(t, n) { window.toast && toast(`${t}. ${n} of ${N()} steps done`); }   // the standard top toast (toast.js)
   // refined in Home's language (9 Dec): the lab test sheet. The other sheets are still the prototype's, until each is redone
   const gsc = document.createElement('div'); gsc.className = 'gsc'; const gsh = document.createElement('div'); gsh.className = 'gsh'; gsh.setAttribute('role', 'dialog');
   document.body.append(gsc, gsh);
@@ -263,7 +305,7 @@
       <div class="vbk"><button data-vb>Book Now</button></div>`;
     document.body.append(vh); requestAnimationFrame(() => requestAnimationFrame(() => vh.classList.add('on')));
     vh.addEventListener('click', e => {
-      if (e.target.closest('[data-vb]')) { vh.classList.remove('on'); setTimeout(() => vh.remove(), 360); cur = NEXT.lab[cur] || 'booked'; setTimeout(() => page(TITLE.lab), 380); return; }
+      if (e.target.closest('[data-vb]')) { vh.classList.remove('on'); setTimeout(() => vh.remove(), 360); ST.lab = 'booked'; setTimeout(() => page(TITLE.lab), 380); return; }
       const sl = e.target.closest('.vsl'), opt = e.target.closest('.vmn button');
       if (opt) { sl.classList.remove('vop'); sl.firstElementChild.textContent = opt.dataset.v; vh.classList.add(sl.dataset.sl === 'm' ? 'vpk2' : 'vpk3'); if (sl.dataset.sl === 'p') vh.querySelector('.vdt').hidden = false; return; }
       vh.querySelectorAll('.vsl.vop').forEach(o => o !== sl && o.classList.remove('vop')); if (sl) sl.classList.toggle('vop');
@@ -306,16 +348,134 @@
     const bye = () => { [dim, glo, b].forEach(e => e.classList.remove('on')); setTimeout(() => [dim, glo, b].forEach(e => e.remove()), 600); };
     b.onclick = bye; f.addEventListener('click', bye, { once: true }); setTimeout(bye, 10000);
   }
+
+  // ---- step 2: habit coach consultation (14 Dec). Book → assessment sheet → (assessment) → slots → booked; call time → Join Zoom; done.
+  const CK = '<svg class="ck70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
+  const CLK = '<svg class="ck70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';   // our pill, a clock for the call time
+  const COIN = '../home-new/a/flicoin-icon.png', CPIC = 'a/coach-video.png';
+  const when = () => `${CB.day[0]}, ${CB.day[1]} Dec, ${CB.slot}`;
+  const OCSS = `.jl48 .tt48 b { font-weight: 600 !important; color: #1D2939 !important; }   /* step titles: semibold, a step off black */
+    .jl48 > li .cd48 { position: relative; } .jl48 > li[data-k48="c"] .ca70 { margin-left: 0 !important; } .jl48 > li[data-k48="c"] .tt48 b { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }   /* the long title wraps to two lines */
+    .gch { position: absolute; right: 12px; top: 12px; z-index: 3; width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; } .gch img { display: block; width: 22px; height: 22px; }   /* Home's nav-arrow */
+    .jl48 > li:has(.gch) .tl70 { padding-right: 28px; }
+    .msb { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: #EAECF0; overflow: hidden; } .msb i { display: block; height: 100%; background: #299D6B; }
+    .oc-nd { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #FFFAEB; box-shadow: inset 0 0 0 1px #FEF0C7; font: 500 13px/18px Roboto, sans-serif; color: #344054; text-align: left; cursor: pointer; }
+    .oc-nd img { width: 18px; height: 18px; flex: none; } .oc-nd span { margin-left: auto; color: #B54708; font-size: 18px; line-height: 1; }`;
+  function coachLi() {
+    const ic = `<span class="ic48"><img decoding="sync" class="il" src="${CPIC}" alt=""></span>`, sty = 'style="--ti:#FEF0C7;--tx:#7A2E0E"';
+    if (CS === 'todo') return `<li class="znext ux70" data-k48="c" ${sty}><div class="cd48"><i class="dt48"></i><div class="ct48">${ic}<div class="tt48"><b>Book your habit coach consultation</b><span class="su48">Your coach helps you turn your plan into small daily habits.</span><span class="dl70">Free with your plan · 30 min video call</span></div></div><div class="ca70"><button class="sb o" data-oc="book">Book consultation</button></div></div></li>`;
+    const tag = CS === 'done' ? `<span class="pl70 pd80">${CK}Done</span>` : CS === 'live' ? `<span class="pl70 pb80">${CLK}Starts in 5 min</span>` : `<span class="pl70 pb80">${CK}Booked</span>`;
+    const lines = CS === 'done' ? `<p>Talked to ${CB.coach} on ${CB.day[0]}, ${CB.day[1]} Dec</p>` : `<p>${when()}</p><p class="s2">Video call with ${CB.coach}</p>`;
+    const more = CS === 'skip' ? `<button class="oc-nd" data-oc="assess"><img src="${COIN}" alt="">Take the assessment so your coach can prepare. Earn 50 FlipCoins<span>›</span></button>`
+      : CS === 'live' ? '<div class="ca70"><button class="sb p" data-oc="join">Join Zoom</button></div>' : '';
+    return `<li class="${CS === 'done' ? 'zdone' : 'zbook'} ux70 dc74" data-k48="c" ${sty}><div class="cd48"><i class="dt48"></i><div class="ct48">${ic}<div class="tt48"><span class="tl70"><b>Book your habit coach consultation</b>${tag}</span><div class="gs74">${lines}</div></div></div>${more}</div></li>`;
+  }
+  const LI = {}, liOf = (st, k) => (LI[st] = LI[st] || new DOMParser().parseFromString(fix(P.states[st].site), 'text/html')).querySelector(`.jl48 > li[data-k48="${k}"]`).outerHTML;
+  function compose(d) {   // each step's card from the prototype state that has it in the chosen state
+    [2, 3, 5].forEach(k => { const li = d.querySelector(`.jl48 > li[data-k48="${k}"]`), st = SRC[k][({ 2: ST.lab, 3: ST.ms, 5: ST.doc })[k]]; if (li && st) li.outerHTML = liOf(st, k); });
+  }
+  function recommend(d) {   // one tag: the first step not done, in order
+    d.querySelectorAll('.jl48 .yh48').forEach(t => t.remove());
+    const ls = [...d.querySelectorAll('.jl48 > li')].filter(l => l.dataset.k48 !== '1');
+    ls.forEach(l => { if (l.classList.contains('znow')) { l.classList.replace('znow', 'znext'); l.classList.remove('rc70'); l.querySelectorAll('.ca70 .sb.p').forEach(b => b.classList.replace('p', 'o')); } });
+    const nx = ls.find(l => !/zdone|zbook/.test(l.className)); if (!nx) return;
+    nx.classList.replace('znext', 'znow'); nx.classList.add('rc70'); nx.querySelectorAll('.ca70 .sb.o').forEach(b => b.classList.replace('o', 'p'));
+    nx.insertAdjacentHTML('afterbegin', '<span class="yh48">Recommended next</span>');
+  }
+  function addCoach(d) {   // into the prototype's list, after the lab test; booked steps get Home's green chevron to their progress
+    const lab = d.querySelector('.jl48 > li[data-k48="2"]'); if (!lab) return;
+    d.head.append(Object.assign(d.createElement('style'), { textContent: OCSS }));
+    if (CS !== 'off') lab.insertAdjacentHTML('afterend', coachLi());
+    d.querySelectorAll('.jl48 > li').forEach(li => { const t = { 2: 'lab', c: 'coach', 5: 'doc' }[li.dataset.k48];
+      if (t && /zbook|zdone/.test(li.className)) li.querySelector('.cd48').insertAdjacentHTML('beforeend', `<button class="gch" data-det="${t}" aria-label="See progress"><img src="../home-new/a/nav-arrow.svg" alt=""></button>`); });
+  }
+  function coachAct(a) {
+    if (a === 'book') return sheet('asm');
+    if (a === 'assess') return openAssess(() => { CS = 'booked'; page(); window.toast && toast('Assessment done. 50 FlipCoins added'); });
+    if (a === 'join') return window.toast && toast('Opening Zoom', 'info');   // ponytail: the call itself is outside the lab
+  }
+  function bookCoach(assessed) {
+    if (assessed && window.toast) toast('Assessment done. 50 FlipCoins added');
+    const go = () => window.openCoachBook('hab', b => { CB = b; CS = assessed ? 'booked' : 'skip'; page(TITLE.coach); });
+    window.openCoachBook ? go() : setTimeout(go, 300);
+  }
+  NATIVE.asm = () => `<button class="x" data-gx aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>
+      <h3 class="ct">Get an earlier coach appointment</h3>
+      <p class="cd">Take a short assessment first. Your coach gets to know your health and goals before the call, and you may get an earlier slot. Takes about 2 min.</p>
+      <span class="fc"><img src="${COIN}" alt="">Complete it and earn 50 FlipCoins</span>
+      <button class="go" data-gas>Take assessment ${ARR}</button>
+      <button class="gh wide" data-gskip>Continue without assessment</button>`;
+  const BK = '<svg viewBox="0 0 24 24" fill="none" stroke="#101828" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>';
+  function pageEl(html) { const el = document.createElement('div'); el.className = 'opg'; el.innerHTML = html; document.body.append(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on'))); return el; }
+  const shut = el => { el.classList.remove('on'); setTimeout(() => el.remove(), 360); };
+  // the Success Assessment, one question at a time (the live app's is longer; three stand in for it)
+  const QS = [['What do you most want help with?', 'Your coach starts here.', ['Eating at the right times', 'Moving more each day', 'Sleeping better', 'Managing stress']],
+    ['How active are you on most days?', 'No right answer, just where you are today.', ['Mostly sitting', 'Some walking', 'Active most days', 'I work out often']],
+    ['What gets in the way most?', 'Your coach plans around it.', ['Busy work days', 'Late nights', 'Eating out', 'Low motivation']]];
+  function openAssess(cb) {
+    let i = 0; const el = pageEl('');
+    const draw = () => { el.innerHTML = i < QS.length
+      ? `<div class="oh"><button data-ob aria-label="Back">${BK}</button>Success Assessment<em>${i + 1}/${QS.length}</em></div><div class="ob2"><div class="bar"><i style="width:${i / QS.length * 100}%"></i></div>
+          <h2>${QS[i][0]}</h2><p class="qs">${QS[i][1]}</p>${QS[i][2].map(o => `<button class="op" data-op>${o}</button>`).join('')}</div>`
+      : `<div class="oh"><button data-ob aria-label="Back">${BK}</button>Success Assessment</div><div class="ob2"><div class="bar"><i style="width:100%"></i></div>
+          <div class="dn"><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#299D6B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h2>All done</h2><p>Your coach will read this before your call.</p><span class="fc" style="display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:5px 12px 5px 6px;border-radius:999px;background:linear-gradient(90deg,#FFF8E0,#FEF1C7);box-shadow:inset 0 0 0 1px #FDE8A4;font:600 13px/18px Roboto;color:#7A5A00"><img src="${COIN}" alt="" style="width:20px;height:20px">+50 FlipCoins</span></div>
+          <button class="go" data-odone>${CS === 'todo' ? 'Pick a time' : 'Done'} ${ARR}</button></div>`; };
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-ob]')) { if (i > 0 && i < QS.length) { i--; return draw(); } return shut(el); }
+      const o = e.target.closest('[data-op]'); if (o) { o.classList.add('sel'); setTimeout(() => { i++; draw(); }, 220); return; }
+      if (e.target.closest('[data-odone]')) { shut(el); setTimeout(cb, 300); }
+    });
+    draw();
+  }
+  // a booked step's progress: what happened, what is next, the details; back returns to the steps
+  function detail(t) {
+    const S = (b, sm, st, extra = '') => `<div class="s ${st}"><span class="d">${st === 'done' ? '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span><div><b>${b}</b><small>${sm}</small>${extra}</div></div>`;
+    const steps = (list, n) => list.map((x, i) => S(x[0], x[1], i < n ? 'done' : i === n ? 'cur' : '', i === n ? x[2] || '' : '')).join('');
+    const rows = r => `<div class="rows">${r.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+    let h;
+    if (t === 'lab') {
+      const n = { booked: 1, sample: 3 }[ST.lab] ?? 4;
+      h = { ti: 'Lab test', pic: 'a/onb/p/04adafdf97d8.png', nm: 'GoodFlip Onboarding Package', tag: n === 4 ? 'Report ready' : n === 3 ? 'Sample collected' : 'Booked',
+        st: steps([['Booked', 'Sat, 12 Dec, 11 AM–12 PM'], ['Phlebotomist assigned', 'We share their name and number a day before'], ['Sample collected', 'At home on Sat, 12 Dec'], ['Report ready', n === 4 ? 'Ready in the GoodFlip app' : 'Report by Mon, 14 Dec']], n),
+        rw: rows([['Lab', 'Thyrocare'], ['Where', 'Home collection'], ['Tests', '12 tests'], ['Before the test', 'No food for 8 to 12 hours, water is fine']]),
+        ac: n < 4 ? '<button class="gh2" data-dx>Reschedule</button>' : `<button class="go" data-dx>View report ${ARR}</button>` };
+    } else if (t === 'coach') {
+      const n = CS === 'done' ? 4 : CS === 'skip' ? 1 : 2;
+      h = { ti: 'Habit coach consultation', pic: CPIC, nm: CB.coach, tag: CS === 'done' ? 'Done' : CS === 'live' ? 'Starts in 5 min' : 'Booked',
+        st: steps([['Booked', when()], ['Success Assessment', CS === 'skip' ? 'Not taken yet. It helps your coach prepare.' : 'Done · 50 FlipCoins earned', `<button class="in" data-dass>Take assessment · earn 50 FlipCoins</button>`],
+          ['Video call', `${when()} · 30 min on Zoom`, CS === 'live' ? '<button class="in" data-djoin>Join Zoom</button>' : ''], ['Habit plan from your coach', 'Shared in the app after the call']], n),
+        rw: rows([['Coach', `${CB.coach}, Habit Coach`], ['When', when()], ['How', 'Zoom video call, 30 min'], ['Language', 'English, Hindi']]),
+        ac: CS === 'live' ? `<button class="go" data-djoin>Join Zoom ${ARR}</button>` : CS === 'done' ? '' : '<button class="gh2" data-dx>Reschedule</button><p class="nt">Join Zoom shows here 10 min before the call.</p>' };
+    } else {
+      const n = ST.doc === 'done' ? 3 : 1;
+      h = { ti: 'Doctor consultation', pic: 'a/onb/p/07dcab4c428b.png', nm: 'Dr. Ananya Rao', tag: n === 3 ? 'Done' : 'Booked',
+        st: steps([['Booked', 'Tue, 15 Dec, 4:30 PM'], ['Video call', 'On Visit Health, 15 min'], ['Your care plan', 'Your doctor shares it after the call']], n),
+        rw: rows([['Doctor', 'Dr. Ananya Rao, Endocrinologist'], ['When', 'Tue, 15 Dec, 4:30 PM'], ['How', 'Video call on Visit Health']]),
+        ac: n < 3 ? '<button class="gh2" data-dx>Reschedule</button>' : '' };
+    }
+    const el = pageEl(`<div class="oh"><button data-ob aria-label="Back">${BK}</button>${h.ti}</div><div class="ob2">
+      <div class="hero"><img src="${h.pic}" alt=""><div><b>${h.nm}</b><span>${h.tag}</span></div></div>
+      <div class="stp">${h.st}</div>${h.rw}${h.ac}</div>`);
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-ob]')) return shut(el);
+      if (e.target.closest('[data-djoin]')) return window.toast && toast('Opening Zoom', 'info');
+      if (e.target.closest('[data-dass]')) { shut(el); return setTimeout(() => coachAct('assess'), 300); }
+      if (e.target.closest('[data-dx]')) return window.toast && toast('Not built in the lab yet', 'info');
+    });
+  }
   const gclose = () => { gsh.classList.remove('on'); gsc.classList.remove('on'); };
   gsc.addEventListener('click', gclose);
   gsh.addEventListener('click', e => {
     if (e.target.closest('[data-ghome]')) { (parent !== window ? parent.postMessage('onb:home', '*') : (location.href = HOME_TOUR)); return; }
     if (e.target.closest('[data-gx]')) return gclose();
+    if (e.target.closest('[data-gas]')) { gclose(); return setTimeout(() => openAssess(() => bookCoach(true)), 200); }
+    if (e.target.closest('[data-gskip]')) { gclose(); return setTimeout(() => bookCoach(false), 200); }
     const nx = e.target.closest('[data-gnext]'); if (nx) { gfor = nx.dataset.for || 'lab'; return sheet(nx.dataset.gnext); }
-    if (e.target.closest('[data-gms]')) { gclose(); return setTimeout(() => window.openMS && openMS(() => { cur = NEXT.ms[cur] || 'scored'; page(TITLE.ms); }), 200); }
-    if (e.target.closest('[data-gvh]')) { gclose(); return setTimeout(gfor === 'doc' ? () => window.openDoc && openDoc(() => { cur = NEXT.doc[cur] || 'dweb'; page(TITLE.doc); }) : openVH, 200); }
+    if (e.target.closest('[data-gms]')) { gclose(); return setTimeout(() => window.openMS && openMS(() => { ST.ms = 'done'; page(TITLE.ms); }), 200); }
+    if (e.target.closest('[data-gvh]')) { gclose(); return setTimeout(gfor === 'doc' ? () => window.openDoc && openDoc(() => { ST.doc = 'booked'; page(TITLE.doc); }) : openVH, 200); }
     const g = e.target.closest('[data-ggo]'); if (!g) return; gclose();
-    const step = g.dataset.ggo; cur = NEXT[step][cur] || ({ lab: 'booked', ms: 'scored', doc: 'dweb' })[step]; setTimeout(() => page(TITLE[step]), 350);
+    const step = g.dataset.ggo; ST[step] = { lab: 'booked', ms: 'done', doc: 'booked' }[step]; setTimeout(() => page(TITLE[step]), 350);
   });
   function sheet(k) {   // k: wel | labs | tms | tdc
     if (NATIVE[k]) { gsh.classList.toggle('wl', k === 'wel' || k === 'fin'); gsh.innerHTML = NATIVE[k](); gsc.classList.add('on'); requestAnimationFrame(() => gsh.classList.add('on')); return; }
@@ -324,7 +484,7 @@
       const b = e.target.closest('button');
       if (b && /See my steps|Book on Visit Health|Take my score/.test(b.textContent)) {
         const s = open; close(); const step = { labs: 'lab', tms: 'ms', tdc: 'doc' }[s]; if (!step) return;
-        cur = NEXT[step][cur] || (step === 'lab' ? 'booked' : step === 'ms' ? 'scored' : 'dweb'); setTimeout(() => page(TITLE[step]), 350); return;
+        ST[step] = { lab: 'booked', ms: 'done', doc: 'booked' }[step]; setTimeout(() => page(TITLE[step]), 350); return;
       }
       if (!e.target.closest('.dlg') || (b && b.querySelector('svg') && !b.textContent.trim())) close();
     }, true);
@@ -336,6 +496,6 @@
     P = d; page();
     const pg = document.querySelector('[data-go="prog"]'); if (pg && B.dataset.tab !== 'prog') pg.click();
     if (SC === 'welcome') setTimeout(() => sheet('wel'), 500);
-    setTimeout(kbub, 4000);   // Kaira offers help a few seconds in
+    // setTimeout(kbub, 4000);   // Kaira offers help a few seconds in: paused 14 Dec, on request
   });
 })();

@@ -135,12 +135,7 @@
 <body class="onbl">
   <aside class="panel" aria-label="Onboarding">
     <header><h1>Onboarding lab</h1><button id="replay">Replay</button><button id="copy">Copy link</button><a id="bare" target="_blank">Open screen</a></header>
-    <p class="lead">First days after buying a program: a welcome, then three steps on the Program tab. Tap a moment to see it; in the phone, tap the buttons to move through it.</p>
-    <div class="body">
-      <div class="grp"><h2>Journey</h2><div id="scs"></div></div>
-      <div class="grp"><h2>Program</h2><div class="chips" id="progs"></div>
-        <p class="note">Steps, sheets and toast: the onboarding prototype as it is (9 Dec). Header: Figma Program Overview. Bookings are simulated.</p></div>
-    </div>
+    <div class="body" id="ctl"></div>
   </aside>
   <div class="stage" id="stage">
     <div class="phone">
@@ -152,33 +147,40 @@
     <header><h1>Home after onboarding</h1></header>
     <div class="body">
       <div class="grp"><h2>Tooltip tour</h2><div class="chips" id="tours"></div>
-        <p class="note">Plays on Home once onboarding is done (Let's start on the completion sheet). Home is the latest one: Your Program, Next Actions, Upcoming Consultations.</p></div>
+        </div>
     </div>
   </aside>
 <script>
 (() => {
-  const SC = [['welcome', 'Welcome sheet', 'First open: greeting, language, program, See my steps'], ['s0', 'Steps, nothing done', 'Start here on the lab test; tap a button to open its sheet'],
-    ['lab', 'Lab test booked', 'Booked card; Metabolic Score is recommended next'], ['ms', 'Lab booked, score done', 'Score done, report still pending'],
-    ['sample', 'Sample collected', 'Waiting for the report'], ['report', 'Report ready', 'Doctor consultation recommended next'],
-    ['docb', 'Doctor booked', 'All three done: the completion sheet'], ['done', 'After the doctor call', 'Doctor call done'],
-    ['home', 'Home, onboarding done', 'The latest Home; a short tour explains Your Program, Next Actions and Upcoming Consultations']];
-  const PR = [['diabetes', 'Diabetes'], ['pcos', 'PCOS']], TR = [['1', 'From Your Program'], ['2', 'From Next Actions'], ['3', 'From Upcoming Consultations'], ['0', 'Off']];
+  const CTL = [['onb', 'Welcome sheet', [['welcome', 'Show'], ['s0', 'Hide']]],
+    ['ol', 'Lab test', [['none', 'Not done'], ['booked', 'Booked'], ['sample', 'Sample collected'], ['report', 'Report ready']]],
+    ['ocs', 'Habit coach', [['off', 'Step off'], ['todo', 'Not done'], ['booked', 'Booked'], ['skip', 'Booked, no assessment'], ['live', 'Call time'], ['done', 'Done']]],
+    ['om', 'Metabolic Score', [['none', 'Not done'], ['done', 'Done']]],
+    ['od', 'Doctor consultation', [['none', 'Not done'], ['booked', 'Booked'], ['done', 'Done']]],
+    ['obar', 'Order tracking bar', [['', 'Off'], ['a', 'On']]],
+    ['obs', 'Order status', [['', 'Shipped'], ['ofd', 'Out for delivery'], ['lab', 'Lab test'], ['med', 'Medicine'], ['two', 'Two orders'], ['three', 'Three orders'], ['fail', 'Failed'], ['done', 'Delivered']]],
+    ['onb', 'After onboarding', [['home', 'Home']]],
+    ['obp', 'Program', [['diabetes', 'Diabetes'], ['pcos', 'PCOS']]]];
+  const DV = { onb: 'welcome', ol: 'none', ocs: 'todo', om: 'none', od: 'none', obp: 'diabetes', obar: '', obs: '' };
+  const TR = [['1', 'From Your Program'], ['2', 'From Next Actions'], ['3', 'From Upcoming Consultations'], ['0', 'Off']];
   const glass = document.getElementById('glass'), fr = document.createElement('iframe'); fr.title = 'Home with onboarding'; glass.prepend(fr);
   const PATCH = `.gf-status{height:${getComputedStyle(document.documentElement).getPropertyValue('--status-h').trim()} !important} .gf-status>*{visibility:hidden !important} html{scrollbar-width:none !important} html::-webkit-scrollbar{display:none !important}`;
   fr.addEventListener('load', () => { const st = fr.contentDocument.createElement('style'); st.textContent = PATCH; fr.contentDocument.head.append(st); });
   const P = () => new URLSearchParams(location.search);
   function go() {
-    const p = P(), sc = p.get('onb') || 'welcome', pr = p.get('obp') || 'diabetes';
+    const p = P(), v = k => p.get(k) || DV[k], sc = v('onb');
     const tr = ['0', '2', '3'].includes(p.get('tour')) ? p.get('tour') : '1';
     const src = sc === 'home' ? `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1${tr !== '0' ? '&tour=' + tr : ''}`   // onboarding done: plain Home, coaches pending
-      : `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&onb=${sc}${pr === 'pcos' ? '&obp=pcos' : ''}`;
+      : `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&onb=${sc}&ol=${v('ol')}&ocs=${v('ocs')}&om=${v('om')}&od=${v('od')}${v('obp') === 'pcos' ? '&obp=pcos' : ''}${['obar', 'obs'].map(k => v(k) ? `&${k}=${v(k)}` : '').join('')}`;
     fr.src = src; document.getElementById('bare').href = src;
-    document.getElementById('scs').innerHTML = SC.map(([k, t, d], i) => `<label class="sc"><input type="radio" name="sc" value="${k}" ${k === sc ? 'checked' : ''}><span class="n">${i + 1}</span><span><b>${t}</b><small>${d}</small></span></label>`).join('');
+    document.getElementById('ctl').innerHTML = CTL.map(([k, t, cs]) => `<div class="grp"><h2>${t}</h2><div class="chips">${cs.map(([val, l]) => `<label class="chip"><input type="radio" name="${t}" data-k="${k}" value="${val}" ${v(k) === val ? 'checked' : ''}>${l}</label>`).join('')}</div></div>`).join('');
     document.getElementById('tours').innerHTML = TR.map(([k, l]) => `<label class="chip"><input type="radio" name="tr" value="${k}" ${sc === 'home' && k === tr ? 'checked' : ''}>${l}</label>`).join('');
-    document.getElementById('progs').innerHTML = PR.map(([k, l]) => `<label class="chip"><input type="radio" name="pr" value="${k}" ${k === pr ? 'checked' : ''}>${l}</label>`).join('');
   }
-  const set = (k, v) => { const p = P(); p.set(k, v); history.replaceState(null, '', '?' + p); go(); };
-  document.addEventListener('change', e => { if (e.target.name === 'sc') set('onb', e.target.value); if (e.target.name === 'pr') set('obp', e.target.value); if (e.target.name === 'tr') { const p = P(); p.set('onb', 'home'); p.set('tour', e.target.value); history.replaceState(null, '', '?' + p); go(); } });
+  document.addEventListener('change', e => { const t = e.target, p = P();
+    if (t.dataset.k) { t.value ? p.set(t.dataset.k, t.value) : p.delete(t.dataset.k); if (['ol', 'ocs', 'om', 'od'].includes(t.dataset.k) && v0(p) !== 's0') p.set('onb', 's0'); }   // a step change shows the steps
+    else if (t.name === 'tr') { p.set('onb', 'home'); p.set('tour', t.value); } else return;
+    history.replaceState(null, '', '?' + p); go(); });
+  const v0 = p => p.get('onb') || DV.onb;
   addEventListener('message', e => { if (e.data === 'onb:home') { const p = P(); p.set('onb', 'home'); p.delete('tour'); history.replaceState(null, '', '?' + p); go(); } });   // Let's start in the phone
   document.getElementById('replay').onclick = () => go();
   document.getElementById('copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText(location.href);

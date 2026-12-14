@@ -2,10 +2,10 @@
    slots → Confirm your appointment sheet → Appointments with "Appointment booked". Back to Home: the card turns Booked, slides out,
    and Home reloads with that coach under Upcoming, where the new card glows once. Bookings live in sessionStorage for the visit. */
 (function () {
-  const q = new URLSearchParams(location.search); if (!q.get('cbk')) return;
+  const q = new URLSearchParams(location.search); if (!q.get('cbk') && !q.get('onb')) return;   // onboarding books its habit coach here too (openCoachBook)
   if (!window.toast) document.head.append(Object.assign(document.createElement('script'), { src: 'toast.js' }));
   const KEY = { 'Diet coach': 'nut', 'Exercise coach': 'phy', 'Success coach': 'psy' };
-  const C = { nut: ['Diet Coach', 'Sahana Chandra'], phy: ['Exercise Coach', 'Siddharth Rao'], psy: ['Success Coach', 'Ananya Iyer'] };
+  const C = { nut: ['Diet Coach', 'Sahana Chandra'], phy: ['Exercise Coach', 'Siddharth Rao'], psy: ['Success Coach', 'Ananya Iyer'], hab: ['Habit Coach', 'Ritika Menon'] };
   const DAYS = [['Wed', 9], ['Thu', 10], ['Fri', 11], ['Sat', 12], ['Sun', 13], ['Mon', 14], ['Tue', 15]];   // ponytail: today is Wed 9 Dec 2026
   const SL = { MORNING: ['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM'], AFTERNOON: ['12:30 PM', '2:00 PM', '3:30 PM'], EVENING: ['5:00 PM', '5:30 PM', '6:00 PM', '7:30 PM'] };
   const st = document.createElement('style');
@@ -57,7 +57,7 @@
   const ARR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-left:8px"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
   const store = () => { try { return JSON.parse(sessionStorage.getItem('gfCoachBooked') || '{}'); } catch (e) { return {}; } };
 
-  function open(k, row) {
+  function open(k, row, cb) {
     const [role, coach] = C[k]; let day = 1, slot = null, scr = 'slots', sheet = false;
     const el = document.createElement('div'); el.className = 'cb'; document.body.append(el);
     const draw = () => {
@@ -82,7 +82,7 @@
     const close = () => { el.classList.remove('cbon'); setTimeout(() => el.remove(), 360); };
     el.addEventListener('click', e => {
       const t = e.target, c = s => t.closest(s);
-      if (c('[data-cbx]')) { close(); if (scr === 'done') setTimeout(() => moved(k, row), 380); return; }
+      if (c('[data-cbx]')) { close(); if (scr === 'done') setTimeout(() => cb ? cb({ coach, role, day: DAYS[day], slot }) : moved(k, row), 380); return; }
       const d = c('[data-day]'); if (d) { day = +d.dataset.day; slot = null; return draw(); }
       const s = c('[data-slot]'); if (s) { slot = s.dataset.slot; sheet = true; return draw(); }
       if (c('[data-cbno]') || t.matches('[data-cbsc]')) { sheet = false; return draw(); }
@@ -91,6 +91,7 @@
     });
     draw(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('cbon')));
   }
+  window.openCoachBook = (k, cb) => open(k, null, cb);   // onboarding's habit coach step: cb gets what was booked
   // back on Home: the card says Booked, slides away, and Home comes back with it under Upcoming
   function moved(k, row) {
     const tag = row.querySelector('.gf-verdict.warn'); if (tag) tag.lastChild.textContent = 'Booked';

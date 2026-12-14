@@ -137,7 +137,7 @@
     transform: translateX(46px) rotate(-8deg); transform-origin: 100% 100%; transition: transform .6s cubic-bezier(.32,.72,0,1); }
   .dv-q .pk { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 0 0 0 12px; border-radius: 22px;
     background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(245,248,255,.9)); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6);
-    box-shadow: 0 12px 28px -10px rgba(16,24,40,.35), inset 0 0 0 1px rgba(255,255,255,.9), inset 0 0 0 1.5px #E0EAFF; }
+    box-shadow: 0 12px 28px -10px rgba(16,24,40,.35), inset 0 0 0 1px #C7D7FE, inset 0 0 0 2px rgba(255,255,255,.9); }
   .dv-q img { width: 22px; height: 22px; object-fit: contain; margin-bottom: 2px; }
   .dv-q b { font: 800 17px/1 Manrope, Roboto, sans-serif; color: #101828; letter-spacing: -.3px; font-variant-numeric: tabular-nums; } .dv-q small { font: 500 9px/1 Roboto, sans-serif; color: #98A2B3; }
   /* two devices: the back card sits higher and tilts a little more, its top half (picture and number) clear of the front card */

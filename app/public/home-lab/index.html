@@ -273,6 +273,12 @@
         <div class="chips">${U.programs.map(([k, l]) => `<label class="chip"><input type="radio" name="prog" value="${k}" ${prog === k ? 'checked' : ''}>${l}</label>`).join('')}</div>
         <p class="mlabel">Plans assigned by the coach</p>
         <div class="chips">${U.plans.map(([k, l]) => `<label class="chip"><input type="checkbox" name="plans" value="${k}" ${plans.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>
+        <p class="mlabel">Order tracking bar <small>on the Program tab</small></p>
+        <div class="chips">${[['1', 'On'], ['', 'Off']].map(([k, l]) => `<label class="chip"><input type="radio" name="obon" value="${k}" ${!!p.get('obar') === !!k ? 'checked' : ''}>${l}</label>`).join('')}</div>
+      </div>
+      <div class="mods">
+        <p class="mlabel">Instants: live device peek <small>CGM or Ring, on Today and Program</small></p>
+        <div class="chips">${[['1', 'On'], ['', 'Off']].map(([k, l]) => `<label class="chip"><input type="radio" name="dvon" value="${k}" ${(p.get('dvw') === 'q') === !!k ? 'checked' : ''}>${l}</label>`).join('')}</div>
       </div>
         <p class="tgrp">Devices only <small>8</small></p>${all.filter(c => c.length).map(c => type(false, c)).join('')}${type(false, ['bpm'])}
         <p class="tgrp">Free <small>1</small></p>${type(false, [])}
@@ -288,6 +294,8 @@
       c ? p.set('devs', c) : p.delete('devs');
     }
     if (el.name === 'prog') p.set('prog', el.value);
+    if (el.name === 'dvon') { const devs = list(p, 'devs'); if (el.value) { p.set('dvw', 'q'); if (!devs.some(d => d === 'cgm' || d === 'ring')) p.set('devs', [...devs, 'cgm']); } else p.delete('dvw'); }   // the peek needs a CGM or Ring, so On adds a CGM if there is none
+    if (el.name === 'obon') el.value ? (p.get('obar') || p.set('obar', 'a'), p.set('tab', 'prog')) : p.delete('obar');   // on shows look A on the Program tab; the look itself is under Variations
     if (el.name === 'plans') { const s = [...document.querySelectorAll('#who [name=plans]:checked')].map(i => i.value); s.length ? p.set('plans', s) : p.set('plans', ''); }
     load(p);
   });
