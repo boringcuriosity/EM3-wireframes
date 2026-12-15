@@ -9,12 +9,12 @@
   const q = new URLSearchParams(location.search), SC = q.get('onb');
   if (!SC || q.get('ver') === 'old') return;
   const B = document.body; B.dataset.onb = '1';
-  const TITLE = { lab: 'Lab test booked', ms: 'Metabolic Score completed', doc: 'Consultation booked', coach: 'Coach consultation booked' };
+  const TITLE = { lab: 'Diagnostic test booked', ms: 'Metabolic Score completed', doc: 'Consultation booked', coach: 'Coach consultation booked' };
   // each step's state on its own (panel: ?ol= ?ocs= ?om= ?od=); old ?onb= moments still set them
   const DEF = { lab: ['booked', 'none', 'none'], ms: ['booked', 'done', 'none'], sample: ['sample', 'done', 'none'], report: ['report', 'done', 'none'], docb: ['report', 'done', 'booked'], done: ['report', 'done', 'done'] }[SC] || ['none', 'none', 'none'];
   const ST = { lab: q.get('ol') || DEF[0], ms: q.get('om') || DEF[1], doc: q.get('od') || DEF[2] };   // lab: none|booked|sample|report  ms: none|done  doc: none|booked|done
   const SRC = { 2: { none: 'sx2', booked: 'booked', sample: 'smp', report: 'rweb' }, 3: { none: 'sx2', done: 'scored' }, 5: { none: 'sx2', booked: 'dweb', done: 'dc80' } };
-  // step 2, the habit coach call (?ocs=): todo | booked (assessment done) | skip (booked, assessment skipped) | live (call time) | done
+  // step 2, the mind coach call (?ocs=): todo | booked (assessment done) | skip (booked, assessment skipped) | live (call time) | done
   let CS = q.get('ocs') || (SC === 'done' ? 'done' : SC === 'docb' ? 'booked' : 'todo');   // off hides the step
   const N = () => CS === 'off' ? 3 : 4;
   let CB = { coach: 'Himval Pandya', day: ['Thu', 10], slot: '10:30 AM' };
@@ -24,7 +24,7 @@
 
   const css = `
   body[data-onb][data-tab="prog"] main > :not([data-sec="onb"]) { display: none !important; }   /* while onboarding, the Program tab is only the steps */
-  /* refined sheets, GoodFlip language: title top left, circle X top right, no handle, max 90%; one sheet at a time is rebuilt here (lab test first) */
+  /* refined sheets, GoodFlip language: title top left, circle X top right, no handle, max 90%; one sheet at a time is rebuilt here (diagnostic test first) */
   .gsc { position: fixed; inset: 0; z-index: 2147481000; background: rgba(16,24,40,.45); opacity: 0; pointer-events: none; transition: opacity .3s; }
   .gsc.on { opacity: 1; pointer-events: auto; }
   .gsh { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147481001; max-width: 390px; margin: 0 auto; max-height: 90%; overflow-y: auto; padding: 24px 16px 30px; border-radius: 24px 24px 0 0;
@@ -124,7 +124,7 @@
   .onb .ph .nm img { height: 24px; width: auto; } .onb .ph .nm img.lg { height: 26px; }
   .onb .ph .pl { margin-top: 4px; font: 600 15px/20px Roboto, sans-serif; color: #101828; padding: 0 16px; }
 
-  /* habit coach: the assessment sheet (live app's "Get an earlier coach appointment", in our sheet rules) */
+  /* mind coach: the assessment sheet (live app's "Get an earlier coach appointment", in our sheet rules) */
   .gsh .fc { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 5px 12px 5px 6px; border-radius: 999px; background: linear-gradient(90deg, #FFF8E0, #FEF1C7); box-shadow: inset 0 0 0 1px #FDE8A4; font: 600 13px/18px Roboto, sans-serif; color: #7A5A00; } .gsh .fc img { width: 20px; height: 20px; }
   .gsh .gh.wide { display: block; width: 100%; flex: none; margin-top: 20px; }
   /* full-screen pages: the assessment and a step's progress, GoodFlip header, white page */
@@ -154,7 +154,7 @@
   .opg .s b { display: block; font: 600 15px/20px Roboto, sans-serif; color: #98A2B3; } .opg .s.done b, .opg .s.cur b { color: #101828; }
   .opg .s small { display: block; margin-top: 2px; font: 400 13px/18px Roboto, sans-serif; color: #667085; } .opg .s.cur small { color: #2A805A; }
   .opg .s .in { margin-top: 10px; padding: 8px 14px; border: 1px solid #299D6B; border-radius: 10px; background: #fff; color: #299D6B; font: 600 13px Roboto, sans-serif; }
-  /* lab test and doctor details, as the live app draws them (15 Dec, from the real screens) */
+  /* diagnostic test and doctor details, as the live app draws them (15 Dec, from the real screens) */
   .opg.rd { background: #F6F7F8; } .opg.rd .oh { background: #fff; font: 400 20px Roboto, sans-serif; color: #101828; } .opg.rd .ob2 { padding: 20px 20px 28px; }
   .rd .rc { position: relative; overflow: hidden; display: grid; grid-template-columns: 28px 1fr; gap: 16px; padding: 18px 20px 20px; border: 1px solid #EAECF0; border-radius: 16px; background: #fff; }
   .rd .rc::after { content: ''; position: absolute; right: -70px; bottom: -70px; width: 190px; height: 190px; background: var(--wm); opacity: .12; -webkit-mask: url(a/onb/assets/web/peacock-card.svg) center/contain no-repeat; mask: url(a/onb/assets/web/peacock-card.svg) center/contain no-repeat; pointer-events: none; }
@@ -162,6 +162,8 @@
   .rd .rk { font: 600 12px/16px Roboto, sans-serif; letter-spacing: .3px; color: #98A2B3; } .rd .rk i { font-style: normal; color: var(--ac); }
   .rd .rn { margin: 8px 0 12px; font: 700 19px/25px Roboto, sans-serif; color: #101828; }
   .rd .rw { display: flex; align-items: center; gap: 22px; font: 600 15px/20px Roboto, sans-serif; color: #344054; } .rd .rw span, .rd .rp { display: inline-flex; align-items: center; gap: 6px; } .rd .rw svg, .rd .rp svg { width: 16px; height: 16px; flex: none; }
+  .rd .rav { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #F04438; margin-top: 2px; }
+  .rd .rs { margin: -8px 0 10px; font: 400 15px/20px Roboto, sans-serif; color: #667085; }
   .rd .rp { display: flex; margin-top: 8px; font: 400 15px/20px Roboto, sans-serif; color: #667085; } .rd .rp.np { padding-left: 22px; }
   .rd .rt { display: table; margin-top: 12px; padding: 5px 12px; border-radius: 8px; background: #E6FAF1; font: 600 13px/18px Roboto, sans-serif; color: #2A805A; }
   .rd .sc { margin-top: 16px; padding: 20px 22px 8px; border-radius: 20px; background: #fff; box-shadow: 0 2px 8px rgba(16,24,40,.06); } .rd .sc h4 { margin: 0 0 18px; font: 700 18px/24px Roboto, sans-serif; color: #101828; }
@@ -268,7 +270,7 @@
   let P = null, toastT = 0, open = null;
   const DOCI = 'a/onb/p/doctor-consult.png', LABI = 'a/onb/p/04adafdf97d8.png';   // GoodFlip's own doctor pictogram (qa-consult, white lifted to transparent)
   const fix = h => h.replace(/a\/onb\/p\/07dcab4c428b\.png/g, DOCI).replace(/Priya/g, 'Md Shaheer').replace(/(\d) of 4 (steps )?done/g, (m, n, x) => `${Math.max(0, n - 1)} of ${N()} ${x || ''}done`);
-  function ring(doc) {   // the prototype's ring, recounted for four steps (lab, habit coach, score, doctor)
+  function ring(doc) {   // the prototype's ring, recounted for four steps (lab, mind coach, score, doctor)
     const ls = [...doc.querySelectorAll('.jl48 > li')].filter(l => l.dataset.k48 !== '1'), n = ls.filter(l => /zdone|zbook/.test(l.className)).length;
     const rg = doc.querySelector('.rg80'); if (rg) { rg.setAttribute('aria-label', `${n} of ${N()} steps done`); const c = 2 * Math.PI * 19.5;
       rg.querySelectorAll('circle[stroke-dasharray]').forEach(x => x.setAttribute('stroke-dasharray', `${(c * n / N()).toFixed(2)} ${c.toFixed(2)}`));
@@ -294,14 +296,14 @@
     fr.srcdoc = shell(fix(P.states.sx2.site), 'dk54', CUT);   // the frame; compose() swaps each step in
   }
   function showToast(t, n) { window.toast && toast(`${t}. ${n} of ${N()} steps done`); }   // the standard top toast (toast.js)
-  // refined in Home's language (9 Dec): the lab test sheet. The other sheets are still the prototype's, until each is redone
+  // refined in Home's language (9 Dec): the diagnostic test sheet. The other sheets are still the prototype's, until each is redone
   const gsc = document.createElement('div'); gsc.className = 'gsc'; const gsh = document.createElement('div'); gsh.className = 'gsh'; gsh.setAttribute('role', 'dialog');
   document.body.append(gsc, gsh);
   const ARR = '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const HOME_TOUR = 'index.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1&tour=1';   // onboarding done: Home lab, coach tour
   const NATIVE = {
     labs: () => `<button class="x" data-gx aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>
-      <div class="hd"><img src="a/onb/p/04adafdf97d8.png" alt=""><div><h3>Book your lab test</h3><p>Your doctor needs this report. It's free with your plan.</p></div></div>
+      <div class="hd"><img src="a/onb/p/04adafdf97d8.png" alt=""><div><h3>Book your diagnostic test</h3><p>Your doctor needs this report. It's free with your plan.</p></div></div>
       <div class="tr"><div class="lk"><img src="a/onb/gf-mark-2x.png" alt="GoodFlip"><span>×</span><img src="a/onb/lp-visit.png" alt="Visit Health"></div>
         <p>You'll book on <b>Visit Health</b>, our official partner. Their page looks a little different, but you're in the right place.</p></div>
       <p class="cap">While booking, you'll pick from top labs like these.</p>
@@ -321,7 +323,6 @@
       <div class="hd"><img src="${DOCI}" alt=""><div><h3>Talk to your doctor</h3><p>Your doctor reviews your health and plans your program with you. It's free with your plan.</p></div></div>
       <div class="tr"><div class="lk"><img src="a/onb/gf-mark-2x.png" alt="GoodFlip"><span>×</span><img src="a/onb/lp-visit.png" alt="Visit Health"></div>
         <p>You'll book on <b>Visit Health</b>, our official partner. Their page looks a little different, but you're in the right place.</p></div>
-      <div class="why"><div><b>Not sure which specialist to pick?</b><span>Choose <b style="display:inline;font-weight:600">Endocrinologist</b>. They're the best fit for your program.</span></div></div>
       <p class="help">Need help? Come back here and ask Kaira.</p>
       <button class="go" data-gnext="conf" data-for="doc">Book on Visit Health ${ARR}</button>`;
   const CONF = () => Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2 + Math.random() * .3, d = 90 + Math.random() * 90;
@@ -347,10 +348,10 @@
       <span class="fl">Date of Birth</span><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01" stroke-width="2.4"/></svg>07/12/1996</div>
       <span class="fl">Gender</span><div class="gd"><label><input type="radio" name="gg" checked>Male</label><label><input type="radio" name="gg">Female</label></div>
       <div class="bt2"><button class="gh" data-gx>Cancel</button><button class="go" data-gvh>Confirm &amp; Continue</button></div>`;
-  // Visit Health's lab booking page, as their app draws it. Back (or Book Now) marks the lab test booked for the demo.
+  // Visit Health's lab booking page, as their app draws it. Back (or Book Now) marks the diagnostic test booked for the demo.
   let vh, gfor = 'lab';   // gfor: which Visit Health flow the Confirm details sheet leads into
   function openVH() {
-    vh = document.createElement('div'); vh.className = 'vh'; vh.innerHTML = `<div class="vtb"><button data-vb aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#1D1B3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>Lab Tests</div>
+    vh = document.createElement('div'); vh.className = 'vh'; vh.innerHTML = `<div class="vtb"><button data-vb aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#1D1B3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>Diagnostic Tests</div>
       <div class="vbn">Book Your Health Checkup<span>My Orders</span></div>
       <div class="vbd"><div class="vlb">Select Member</div><div class="vsl" data-sl="m"><button></button><div class="vmn"><button data-v="Md Shaheer">Md Shaheer</button></div></div>
         <div class="vpk"><div class="vlb">Select Package</div><div class="vsl" data-sl="p"><button></button><div class="vmn"><button data-v="GOODFLIP GLP Onboarding Package">GOODFLIP GLP Onboarding Package</button><button data-v="GOODFLIP GLP Mid Assessment Package">GOODFLIP GLP Mid Assessment Package</button></div></div></div>
@@ -407,7 +408,7 @@
     b.onclick = bye; f.addEventListener('click', bye, { once: true }); setTimeout(bye, 10000);
   }
 
-  // ---- step 2: habit coach consultation (14 Dec). Book → assessment sheet → (assessment) → slots → booked; call time → Join Zoom; done.
+  // ---- step 2: mind coach consultation (14 Dec). Book → assessment sheet → (assessment) → slots → booked; call time → Join Zoom; done.
   const CK = '<svg class="ck70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
   const CLK = '<svg class="ck70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';   // our pill, a clock for the call time
   const COIN = '../home-new/a/flicoin-icon.png', CPIC = 'a/coach-video.png';
@@ -429,12 +430,11 @@
     .oc-nd img { width: 18px; height: 18px; flex: none; } .oc-nd span { margin-left: auto; color: #B54708; font-size: 18px; line-height: 1; }`;
   function coachLi() {
     const ic = `<span class="ic48"><img decoding="sync" class="il" src="${CPIC}" alt=""></span>`, sty = 'style="--ti:#FEF0C7;--tx:#7A2E0E"';
-    if (CS === 'todo') return `<li class="znext ux70" data-k48="c" ${sty}><div class="cd48"><i class="dt48"></i><div class="ct48">${ic}<div class="tt48"><b>Book your habit coach consultation</b><span class="su48">Your coach helps you turn your plan into small daily habits.</span><span class="dl70">Free with your plan · 30 min video call</span></div></div><div class="ca70"><button class="sb o" data-oc="book">Book consultation</button></div></div></li>`;
-    const tag = CS === 'done' ? `<span class="pl70 pd80">${CK}Done</span>` : CS === 'live' ? `<span class="pl70 pb80">${CLK}Starts in 5 min</span>` : `<span class="pl70 pb80">${CK}Booked</span>`;
+    if (CS === 'todo') return `<li class="znext ux70" data-k48="c" ${sty}><div class="cd48"><i class="dt48"></i><div class="ct48">${ic}<div class="tt48"><b>Book your mind coach consultation</b><span class="su48">Your coach helps you turn your plan into small daily habits.</span><span class="dl70">Free with your plan · 30 min video call</span></div></div><div class="ca70"><button class="sb o" data-oc="book">Book consultation</button></div></div></li>`;
+    const tag = CS === 'done' ? `<span class="pl70 pd80">${CK}Done</span>` : `<span class="pl70 pb80">${CK}Booked</span>`;   // call time keeps Booked; there is no Starts in 5 min tag (15 Dec)
     const lines = CS === 'done' ? `<p>Talked to ${CB.coach} on ${CB.day[0]}, ${CB.day[1]} Dec</p>` : `<p>${when()}</p><p class="s2">Video call with ${CB.coach}</p>`;
-    const more = CS === 'skip' ? `<button class="oc-nd" data-oc="assess"><img src="${COIN}" alt="">Take the assessment so your coach can prepare. Earn 50 FlipCoins<span>›</span></button>`
-      : CS === 'live' ? '<div class="ca70"><button class="sb p" data-oc="join">Join Zoom</button></div>' : '';
-    return `<li class="${CS === 'done' ? 'zdone' : 'zbook'} ux70 dc74" data-k48="c" ${sty}><div class="cd48"><i class="dt48"></i><div class="ct48">${ic}<div class="tt48"><span class="tl70"><b>Book your habit coach consultation</b>${tag}</span><div class="gs74">${lines}</div></div></div>${more}</div></li>`;
+    const more = CS === 'live' ? '<div class="ca70"><button class="sb p" data-oc="join">Join Zoom</button></div>' : '';
+    return `<li class="${CS === 'done' ? 'zdone' : 'zbook'} ux70 dc74" data-k48="c" ${sty}><div class="cd48"><i class="dt48"></i><div class="ct48">${ic}<div class="tt48"><span class="tl70"><b>Book your mind coach consultation</b>${tag}</span><div class="gs74">${lines}</div></div></div>${more}</div></li>`;
   }
   const LI = {}, liOf = (st, k) => (LI[st] = LI[st] || new DOMParser().parseFromString(fix(P.states[st].site), 'text/html')).querySelector(`.jl48 > li[data-k48="${k}"]`).outerHTML;
   function compose(d) {   // each step's card from the prototype state that has it in the chosen state
@@ -457,7 +457,7 @@
     nx.insertAdjacentHTML('afterbegin', '<span class="yh48">Recommended next</span>');
   }
   const DOTS = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></svg>';
-  function addCoach(d) {   // into the prototype's list, after the lab test; lab, coach and doctor steps get three dots for their options
+  function addCoach(d) {   // into the prototype's list, after the diagnostic test; lab, coach and doctor steps get three dots for their options
     const lab = d.querySelector('.jl48 > li[data-k48="2"]'); if (!lab) return;
     d.head.append(Object.assign(d.createElement('style'), { textContent: OCSS }));
     if (CS !== 'off') lab.insertAdjacentHTML('afterend', coachLi());
@@ -476,13 +476,13 @@
   }
   NATIVE.asm = () => `<button class="x" data-gx aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>
       <h3 class="ct">Get an earlier coach appointment</h3>
-      <p class="cd">Take a short assessment first. Your coach gets to know your health and goals before the call, and you may get an earlier slot. Takes about 2 min.</p>
+      <p class="cd">Take a short assessment first. Your coach gets to know your health and goals before the call, and you may get an earlier slot. Takes about 7 min.</p>
       <span class="fc"><img src="${COIN}" alt="">Complete it and earn 50 FlipCoins</span>
       <button class="go" data-gas>Take assessment ${ARR}</button>
       <button class="gh wide" data-gskip>Continue without assessment</button>`;
   // three dots on a step: booked or done → details (and reschedule while booked); not done yet → I already have this; skipped → undo
   let MT = 'lab'; const UP = {};
-  const STEPN = { lab: 'Lab test', coach: 'Habit coach consultation', doc: 'Doctor consultation' };
+  const STEPN = { lab: 'Diagnostic test', coach: 'Mind coach consultation', doc: 'Doctor consultation' };
   const XB = '<button class="x" data-gx aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>';
   const SV = (d, c = '#475467') => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const IC = { det: '<path d="M4 6h16M4 12h16M4 18h10"/>', res: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', own: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>' };
@@ -493,8 +493,7 @@
     const row = (a, b, sm) => `<button data-gact="${a}"><span class="ai">${SV(IC[a], '#475467')}</span><span><b>${b}</b><small>${sm}</small></span>${CV}</button>`;
     const rows = s === 'none' ? row('own', 'I already have this', MT === 'lab' ? 'My own recent report, or support booked my test' : 'A valid prescription, or support booked my call')
       : MT !== 'coach' && s === 'skip' ? row('undo', 'Undo skip', 'Bring this step back to your list')
-      : MT !== 'coach' ? row('det', 'View more details', s === 'booked' ? 'Status, timing, reschedule or cancel' : 'Status, timing and what comes next')   /* lab and doctor: one row, the rest lives on the details page (15 Dec) */
-      : row('det', 'View more details', 'Progress, timing and what comes next') + (/^(booked|skip)$/.test(s) ? row('res', 'Reschedule', 'Pick another day or time') : '');
+      : row('det', 'View more details', /^(booked|skip)$/.test(s) ? 'Status, timing, reschedule or cancel' : 'Status, timing and what comes next');   /* one row, the rest lives on the details page (15 Dec) */
     /* the step's pictogram beside its name and a friendly question; options in one white card, neutral icons (15 Dec) */
     return `${XB}<div class="hd mh"><span class="mpic"><img src="${pic}" alt=""></span><div><h3>${STEPN[MT]}</h3><p>What would you like to do?</p></div></div><div class="acts">${rows}</div>`;
   };
@@ -503,9 +502,9 @@
   NATIVE.skp = () => {
     const lab = MT === 'lab', it = (b, sm) => `<li><span class="ci">${TK}</span><div><b>${b}</b><span>${sm}</span></div></li>`;
     const BULB = SV('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/>', '#B54708');
-    return `${XB}<div class="skw"><h3>Skip the ${lab ? 'lab test' : 'doctor consultation'}?</h3><p class="sk-sub">You can skip it if either of these is true for you.</p>
+    return `${XB}<div class="skw"><h3>Skip the ${lab ? 'diagnostic test' : 'doctor consultation'}?</h3><p class="sk-sub">You can skip it if either of these is true for you.</p>
       <ul class="sk-list">${lab ? it('You have a recent lab report', 'Your own report, still valid') : it('You have a valid prescription', 'From your doctor and not expired')}
-        <li class="sk-or" aria-hidden="true"><span>or</span></li>${it('Support already booked it', `GoodFlip support booked your ${lab ? 'lab test' : 'consultation'} for you`)}</ul>
+        <li class="sk-or" aria-hidden="true"><span>or</span></li>${it('Support already booked it', `GoodFlip support booked your ${lab ? 'diagnostic test' : 'consultation'} for you`)}</ul>
       <p class="sk-nb"><span class="sk-bi">${BULB}</span><span><b>Not sure?</b> Keep this step. ${lab ? 'Your doctor and your Metabolic Score both use this report.' : "Your care plan is built on your doctor's advice."}</span></p>
       <div class="bt2 sk"><button class="gh" data-gx>Keep this step</button><button class="go" data-gskp>Yes, skip it</button></div></div>`;
   };
@@ -513,69 +512,53 @@
   const BK = '<svg viewBox="0 0 24 24" fill="none" stroke="#101828" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>';
   function pageEl(html) { const el = document.createElement('div'); el.className = 'opg'; el.innerHTML = html; document.body.append(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on'))); return el; }
   const shut = el => { el.classList.remove('on'); setTimeout(() => el.remove(), 360); };
-  // the Success Assessment, one question at a time (the live app's is longer; three stand in for it)
-  const QS = [['What do you most want help with?', 'Your coach starts here.', ['Eating at the right times', 'Moving more each day', 'Sleeping better', 'Managing stress']],
-    ['How active are you on most days?', 'No right answer, just where you are today.', ['Mostly sitting', 'Some walking', 'Active most days', 'I work out often']],
-    ['What gets in the way most?', 'Your coach plans around it.', ['Busy work days', 'Late nights', 'Eating out', 'Low motivation']]];
-  function openAssess(cb) {
-    let i = 0; const el = pageEl('');
-    const draw = () => { el.innerHTML = i < QS.length
-      ? `<div class="oh"><button data-ob aria-label="Back">${BK}</button>Success Assessment<em>${i + 1}/${QS.length}</em></div><div class="ob2"><div class="bar"><i style="width:${i / QS.length * 100}%"></i></div>
-          <h2>${QS[i][0]}</h2><p class="qs">${QS[i][1]}</p>${QS[i][2].map(o => `<button class="op" data-op>${o}</button>`).join('')}</div>`
-      : `<div class="oh"><button data-ob aria-label="Back">${BK}</button>Success Assessment</div><div class="ob2"><div class="bar"><i style="width:100%"></i></div>
-          <div class="dn"><div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#299D6B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-          <h2>All done</h2><p>Your coach will read this before your call.</p><span class="fc" style="display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:5px 12px 5px 6px;border-radius:999px;background:linear-gradient(90deg,#FFF8E0,#FEF1C7);box-shadow:inset 0 0 0 1px #FDE8A4;font:600 13px/18px Roboto;color:#7A5A00"><img src="${COIN}" alt="" style="width:20px;height:20px">+50 FlipCoins</span></div>
-          <button class="go" data-odone>${CS === 'todo' ? 'Pick a time' : 'Done'} ${ARR}</button></div>`; };
-    el.addEventListener('click', e => {
-      if (e.target.closest('[data-ob]')) { if (i > 0 && i < QS.length) { i--; return draw(); } return shut(el); }
-      const o = e.target.closest('[data-op]'); if (o) { o.classList.add('sel'); setTimeout(() => { i++; draw(); }, 220); return; }
-      if (e.target.closest('[data-odone]')) { shut(el); setTimeout(cb, 300); }
-    });
-    draw();
-  }
+  // the Mind & Behaviour assessment (assess.js, the live app's screen, 15 Dec): before booking it ends in Pick a time, after booking in Done
+  function openAssess(cb) { (CS === 'todo' ? window.openAssessThenBook : window.openAssessOnly)('mind', cb); }
   // a booked step's progress: what happened, what is next, the details; back returns to the steps
-  /* lab test and doctor: the live app's detail screen, exactly (15 Dec). Today in the lab is 7 Dec */
+  /* diagnostic test and doctor: the live app's detail screen, exactly (15 Dec). Today in the lab is 7 Dec */
   function rdetail(t) {
-    const lab = t === 'lab', I = (d, c, w = 1.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const lab = t === 'lab', co = t === 'coach', I = (d, c, w = 1.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const CAL = I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 14h.01"/>', '#344054', 1.8), CLK = I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', '#344054', 1.8);
     const HOUSE = I('<path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5Z"/>', '#98A2B3', 1.6), TICK = I('<path d="M5 12.5l4.5 4.5L19 7.5"/>', '#fff', 3);
-    const n = lab ? ({ booked: 0, sample: 2, report: 4 }[ST.lab] ?? 0) : ST.doc === 'done' ? 1 : 0;
-    const list = lab ? ['Booked', 'Confirmed', 'Sample collected', 'Report in progress', 'Report ready'] : ['Requested', 'Consultation completed'];
-    const at = lab ? ['7 Dec 2026, 4:06 PM', '7 Dec 2026, 6:30 PM', '12 Dec 2026, 11:20 AM', '12 Dec 2026, 4:00 PM', '14 Dec 2026, 10:15 AM'] : ['7 Dec 2026, 4:18 PM', '15 Dec 2026, 4:50 PM'];
-    const done = n === list.length - 1 && (lab ? ST.lab === 'report' : ST.doc === 'done');
-    const tl = list.map((x, i) => i < n || (i === n && done) ? `<div class="tl ok"><span class="d">${TICK}</span><div><b>${x}</b><small>${at[i]}</small></div></div>`
+    const n = co ? (CS === 'done' ? 1 : 0) : lab ? ({ booked: 0, sample: 2, report: 4 }[ST.lab] ?? 0) : ST.doc === 'done' ? 1 : 0;
+    const list = co ? ['Confirmed', 'Consultation completed'] : lab ? ['Booked', 'Confirmed', 'Sample collected', 'Report in progress', 'Report ready'] : ['Requested', 'Consultation completed'];
+    const at = co ? ['7 Dec 2026, 4:12 PM', `${when()}`] : lab ? ['7 Dec 2026, 4:06 PM', '7 Dec 2026, 6:30 PM', '12 Dec 2026, 11:20 AM', '12 Dec 2026, 4:00 PM', '14 Dec 2026, 10:15 AM'] : ['7 Dec 2026, 4:18 PM', '15 Dec 2026, 4:50 PM'];
+    const done = co ? CS === 'done' : n === list.length - 1 && (lab ? ST.lab === 'report' : ST.doc === 'done');
+    const tl = list.map((x, i) => i < n || (i === n && done) || (co && i === 0) ? `<div class="tl ok"><span class="d">${TICK}</span><div><b>${x}</b><small>${at[i]}</small></div></div>`
       : i === n ? `<div class="tl on"><span class="d"></span><div><b>${x}</b><em>In progress</em><small>${at[i]}</small></div></div>` : `<div class="tl"><span class="d"></span><div><b>${x}</b></div></div>`).join('');
-    const c = lab ? { ac: '#F5A524', dt: '#FDB022', wm: '#FDB022', k: 'DIAGNOSTIC', d: 'IN 5 DAYS', nm: 'Diagnostic test', day: 'Sat, 12 Dec', tm: '11:00 AM', pl: `<div class="rp">${HOUSE}Home collection</div>`, tag: list[n],
+    const c = co ? { ac: '#299D6B', dt: '#299D6B', wm: '#3FB884', k: 'MIND COACH', d: '', nm: CB.coach, sub: 'Mind Coach', day: `${CB.day[0]}, ${CB.day[1]} Dec`, tm: CB.slot, pl: '<div class="rp np">Video consult</div>',
+        tag: CS === 'done' ? 'Completed' : 'Confirmed', ic: '<img class="rav" src="../home-new/a/coach-hab.jpg" alt="">' }
+      : lab ? { ac: '#F5A524', dt: '#FDB022', wm: '#FDB022', k: 'DIAGNOSTIC', d: 'IN 5 DAYS', nm: 'Diagnostic test', day: 'Sat, 12 Dec', tm: '11:00 AM', pl: `<div class="rp">${HOUSE}Home collection</div>`, tag: list[n],
         ic: I('<path d="M9 3h6M10 3v6.5L4.8 18.2A1.8 1.8 0 0 0 6.3 21h11.4a1.8 1.8 0 0 0 1.5-2.8L14 9.5V3"/><path d="M6.5 15h11"/><circle cx="10" cy="17.5" r=".6" fill="#F5A524"/><circle cx="13.5" cy="16.8" r=".6" fill="#F5A524"/>', '#F5A524', 1.6) }
       : { ac: '#8098F9', dt: '#8098F9', wm: '#A4BCFD', k: 'DOCTOR', d: 'IN 8 DAYS', nm: 'Dr. Ananya Rao', day: 'Tue, 15 Dec', tm: '4:30 PM', pl: '<div class="rp np">Video consult</div>', tag: done ? 'Completed' : 'Requested',
         ic: I('<path d="M6 3.5v5a4.5 4.5 0 0 0 9 0v-5"/><circle cx="6" cy="3.5" r="1.3"/><circle cx="15" cy="3.5" r="1.3"/><path d="M10.5 13v2.5a4.5 4.5 0 0 0 9 0V14"/><circle cx="19.5" cy="12.3" r="1.8"/>', '#7A5AF8', 1.6) };
-    const open = !done && (lab ? n < 2 : true);   // reschedule and cancel while the test or call is still ahead
-    const el = pageEl(`<div class="oh"><button data-ob aria-label="Back">${BK}</button>${lab ? 'Diagnostic Test' : 'Doctor Consultation'}</div><div class="ob2">
-      <div class="rc" style="--ac:${c.ac};--wm:${c.wm}">${c.ic}<div><div class="rk"><i>${c.k}</i>· ${c.d}</div><div class="rn">${c.nm}</div>
+    const open = !done && CS !== 'live' && (lab ? n < 2 : true);   // reschedule and cancel while the test or call is still ahead
+    const el = pageEl(`<div class="oh"><button data-ob aria-label="Back">${BK}</button>${co ? 'Mind Coach' : lab ? 'Diagnostic Test' : 'Doctor Consultation'}</div><div class="ob2">
+      <div class="rc" style="--ac:${c.ac};--wm:${c.wm}">${c.ic}<div><div class="rk"><i>${c.k}</i>${c.d ? '· ' + c.d : ''}</div><div class="rn">${c.nm}</div>${c.sub ? `<div class="rs">${c.sub}</div>` : ''}
         <div class="rw"><span>${CAL}${c.day}</span><span>${CLK}${c.tm}</span></div>${c.pl}<span class="rt">${c.tag}</span></div></div>
       <div class="sc" style="--dt:${c.dt}"><h4>Status</h4>${tl}</div>
-      ${open ? '<button class="gh2" data-dx>Reschedule</button><button class="cx" data-dx>Cancel appointment</button><p class="nt2">Cancellations are only allowed more than 4 hours before the scheduled appointment time.</p>' : ''}</div>`);
+      ${co && CS === 'live' ? `<button class="go" data-djoin>Join Zoom ${ARR}</button>` : ''}${open ? '<button class="gh2" data-dx>Reschedule</button><button class="cx" data-dx>Cancel appointment</button><p class="nt2">Cancellations are only allowed more than 4 hours before the scheduled appointment time.</p>' : ''}</div>`);
     el.classList.add('rd');
-    el.addEventListener('click', e => { if (e.target.closest('[data-ob]')) return shut(el); if (e.target.closest('[data-dx]')) return window.toast && toast('Not built in the lab yet', 'info'); });
+    el.addEventListener('click', e => { if (e.target.closest('[data-ob]')) return shut(el); if (e.target.closest('[data-djoin]')) return window.toast && toast('Opening Zoom', 'info'); if (e.target.closest('[data-dx]')) return window.toast && toast('Not built in the lab yet', 'info'); });
   }
   function detail(t) {
-    if (t !== 'coach') return rdetail(t);
+    return rdetail(t);
     const S = (b, sm, st, extra = '') => `<div class="s ${st}"><span class="d">${st === 'done' ? '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span><div><b>${b}</b><small>${sm}</small>${extra}</div></div>`;
     const steps = (list, n) => list.map((x, i) => S(x[0], x[1], i < n ? 'done' : i === n ? 'cur' : '', i === n ? x[2] || '' : '')).join('');
     const rows = r => `<div class="rows">${r.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
     let h;
     if (t === 'lab') {
       const n = { booked: 1, sample: 3 }[ST.lab] ?? 4;
-      h = { ti: 'Lab test', pic: 'a/onb/p/04adafdf97d8.png', nm: 'GoodFlip Onboarding Package', tag: n === 4 ? 'Report ready' : n === 3 ? 'Sample collected' : 'Booked',
+      h = { ti: 'Diagnostic test', pic: 'a/onb/p/04adafdf97d8.png', nm: 'GoodFlip Onboarding Package', tag: n === 4 ? 'Report ready' : n === 3 ? 'Sample collected' : 'Booked',
         st: steps([['Booked', 'Sat, 12 Dec, 11 AM–12 PM'], ['Phlebotomist assigned', 'We share their name and number a day before'], ['Sample collected', 'At home on Sat, 12 Dec'], ['Report ready', n === 4 ? 'Ready in the GoodFlip app' : 'Report by Mon, 14 Dec']], n),
         rw: rows([['Lab', 'Thyrocare'], ['Where', 'Home collection'], ['Tests', '12 tests'], ['Before the test', 'No food for 8 to 12 hours, water is fine']]),
         ac: n < 4 ? '<button class="gh2" data-dx>Reschedule</button>' : `<button class="go" data-dx>View report ${ARR}</button>` };
     } else if (t === 'coach') {
       const n = CS === 'done' ? 4 : CS === 'skip' ? 1 : 2;
-      h = { ti: 'Habit coach consultation', pic: CPIC, nm: CB.coach, tag: CS === 'done' ? 'Done' : CS === 'live' ? 'Starts in 5 min' : 'Booked',
+      h = { ti: 'Mind coach consultation', pic: CPIC, nm: CB.coach, tag: CS === 'done' ? 'Done' : 'Booked',
         st: steps([['Booked', when()], ['Success Assessment', CS === 'skip' ? 'Not taken yet. It helps your coach prepare.' : 'Done · 50 FlipCoins earned', `<button class="in" data-dass>Take assessment · earn 50 FlipCoins</button>`],
           ['Video call', `${when()} · 30 min on Zoom`, CS === 'live' ? '<button class="in" data-djoin>Join Zoom</button>' : ''], ['Habit plan from your coach', 'Shared in the app after the call']], n),
-        rw: rows([['Coach', `${CB.coach}, Habit Coach`], ['When', when()], ['How', 'Zoom video call, 30 min'], ['Language', 'English, Hindi']]),
+        rw: rows([['Coach', `${CB.coach}, Mind Coach`], ['When', when()], ['How', 'Zoom video call, 30 min'], ['Language', 'English, Hindi']]),
         ac: CS === 'live' ? `<button class="go" data-djoin>Join Zoom ${ARR}</button>` : CS === 'done' ? '' : '<button class="gh2" data-dx>Reschedule</button><p class="nt">Join Zoom shows here 10 min before the call.</p>' };
     } else {
       const n = ST.doc === 'done' ? 3 : 1;
@@ -609,7 +592,9 @@
     if (e.target.closest('[data-gskp]')) { gclose(); ST[MT] = 'skip'; return setTimeout(() => page(`${STEPN[MT]} skipped`), 350); }
     if (e.target.closest('[data-gas]')) { gclose(); return setTimeout(() => openAssess(() => bookCoach(true)), 200); }
     if (e.target.closest('[data-gskip]')) { gclose(); return setTimeout(() => bookCoach(false), 200); }
-    const nx = e.target.closest('[data-gnext]'); if (nx) { gfor = nx.dataset.for || 'lab'; return sheet(nx.dataset.gnext); }
+    const nx = e.target.closest('[data-gnext]'); if (nx) { gfor = nx.dataset.for || 'lab';
+      if (gfor === 'doc') { gclose(); return setTimeout(() => window.openDoc && openDoc(() => { ST.doc = 'booked'; page(TITLE.doc); }), 200); }   // Confirm your details is for the diagnostic test only (15 Dec)
+      return sheet(nx.dataset.gnext); }
     if (e.target.closest('[data-gms]')) { gclose(); return setTimeout(() => window.openMS && openMS(() => { ST.ms = 'done'; page(TITLE.ms); }), 200); }
     if (e.target.closest('[data-gvh]')) { gclose(); return setTimeout(gfor === 'doc' ? () => window.openDoc && openDoc(() => { ST.doc = 'booked'; page(TITLE.doc); }) : openVH, 200); }
     const g = e.target.closest('[data-ggo]'); if (!g) return; gclose();

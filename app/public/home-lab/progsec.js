@@ -39,13 +39,18 @@
   .psx .qsec .qft { font: 400 13.16px/15.80px Roboto, sans-serif; color: #667085; } .psx .qsec .qsh { font: 700 17.55px/21.06px Roboto, sans-serif; color: #101828; margin-bottom: 4.78px; }
   .psx .qsec .qd { font: 400 13.16px/19.75px Roboto, sans-serif; color: #101828; opacity: .55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .psx .qsec .qcta { align-self: flex-start; margin-top: 16.71px; display: inline-flex; align-items: center; gap: 4.29px; background: #299D6B; padding: 4.78px 12.86px; border-radius: 19.11px; font: 700 13.16px/15.80px Roboto, sans-serif; color: #fff; white-space: nowrap; cursor: pointer; } .psx .qsec .qcta img { width: 14px; height: 14px; }
-  /* booked lab test and doctor consultation (home-lab/next-actions-states.html, 15 Dec): today's card, pictogram and name, green chevron, date strip, a step tag */
+  /* booked diagnostic test and doctor consultation (home-lab/next-actions-states.html, 15 Dec): today's card, pictogram and name, green chevron, date strip, a step tag */
   .psx .qsec .qts.nx { justify-content: flex-start; gap: 14px; padding: 14px 17px; }
   .psx .nx .nxr { display: flex; align-items: center; gap: 9px; } .psx .nx .nxp { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #F9FAFB; box-shadow: inset 0 0 0 1px #F2F4F7; display: grid; place-items: center; } .psx .nx .nxp img { width: 24px; height: 24px; object-fit: contain; mix-blend-mode: multiply; }
   .psx .nx .nxt { flex: 1; min-width: 0; } .psx .nx .nxl { font: 400 13px/16px Roboto, sans-serif; color: #667085; } .psx .nx .nxn { font: 600 16px/21px Roboto, sans-serif; color: #344054; }
   .psx .nx .nxg { flex: none; align-self: flex-start; width: 22px; height: 22px; border-radius: 50%; background: #299D6B; display: grid; place-items: center; } .psx .nx .nxg svg { width: 13px; height: 13px; }
   .psx .nx .nxf { display: flex; align-items: center; gap: 8px; font: 400 13px/16px Roboto, sans-serif; color: #667085; }
   .psx .nx .nxtag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; font: 500 12px/14.4px Roboto, sans-serif; color: #039855; border: .6px solid #039855; background: linear-gradient(112.6deg, #D1FADF 3%, #ECFDF3 20%, #ECFDF3 80%, #D1FADF 97%); } .psx .nx .nxtag svg { width: 11px; height: 11px; }
+  .psx .qslot[data-t="n"] .qwm2 { -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 15%, transparent 72%); mask-image: radial-gradient(circle at 100% 100%, #000 15%, transparent 72%); }   /* Next Actions: the peacock fades out from its corner (15 Dec) */
+  .psx .qslot[data-t="n"] .qts { padding-bottom: 16px; }   /* Next Actions: the button sits a little higher (15 Dec) */
+  .psx [data-cbk] { cursor: pointer; } .psx [data-cbk] .qcb { gap: 0; } .psx [data-cbk] .qh { max-width: 240px; margin-bottom: 15px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 19px; } .psx [data-cbk] .qd { margin-top: 8px; } .psx [data-cbk] .qcta { margin-top: auto; } .psx [data-cbk] .qts { justify-content: flex-start; }
+  .psx .qpic { width: 34.29px; height: 34.29px; flex: none; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #D1FADF; display: grid; place-items: center; } .psx .qsec .qcr .qpic img { width: 24px; height: 24px; border-radius: 0; background: none; object-fit: contain; }
+  .psx .un .qcl { font-weight: 700; font-size: 15px; color: #101828; } .psx .un .qcn { font: 400 13px/16px Roboto, sans-serif; color: #98A2B3; margin-top: 2px; }   /* not assigned: role first, 'Assigned after booking' small below (doc option 3, 15 Dec) */
   .psx .qsbar { display: flex; align-items: stretch; border-radius: 12px; border: 1px solid #FEF1C7; background: #fff; align-self: stretch; } .psx .qsbar > i { width: 12px; flex: none; border-radius: 10px 0 0 10px; background: #E7C144; }
   .psx .qsbar .qct { flex: 1; padding: 8.57px; } .psx .qsbar .qbds { display: flex; gap: 8px; flex-wrap: wrap; }
   .psx .qsbar .qbd { display: flex; align-items: center; gap: 6px; padding: 2.14px 6.43px; border-radius: 8px; background: #FEF1C7; color: #826E2D; font: 700 13.16px/15.80px Roboto, sans-serif; } .psx .qsbar .qbd svg { width: 15px; height: 15px; }
@@ -69,20 +74,26 @@
   const nx = o => `<div class="qslot" data-t="u"><div class="qcard qsec" style="border-color:#FEF1C7" role="button" aria-label="${o.n}, ${o.tag}"><div class="qin" style="background:#fff"><img class="qwm2" src="${REF}GoodflipSecondaryCard.svg" alt=""><div class="qts nx">` +
     `<div class="nxr"><span class="nxp"><img src="${o.pic}" alt=""></span><span class="nxt">${o.l ? `<div class="nxl">${o.l}</div>` : ''}<div class="nxn qone-line">${o.n}</div></span><span class="nxg" aria-hidden="true">${NXGO}</span></div>` +
     sbar(o.dt, o.tm) + `<div class="nxf"><span class="nxtag">${NXCK}${o.tag}</span>${o.ft}</div></div></div></div></div>`;
+  const COA = q.get('coa') !== '0';
+  const firstC = (k, p, img, n, pic) => sec({ t: 'n', c: 'grn', h: `Book your first ${p} Coach consultation`, tc: '#101828', coach: { img: COA ? face(img) : `<span class="qpic"><img src="${pic}" alt=""></span>`, l: `Your ${p} Coach`, n: COA ? n : 'Assigned after booking' }, cta: 'Book consultation' }).replace('<div class="qcard qsec"', `<div class="qcard qsec${COA ? '' : ' un'}" data-cbk="${k}" role="button"`);
   const sbar = (dt, tm) => `<div class="qsbar"><i></i><div class="qct"><div class="qbds"><span class="qbd">${CAL}${dt}</span><span class="qbd">${CLK}${tm}</span></div></div></div>`;
   // cards, by tab (u upcoming, n next actions, l live), copy as the backend sends it
   const K = {
-    upZoom: sec({ t: 'u', c: 'up', coach: { img: face(1), l: 'Your Nutritionist', n: 'Sahana Chandra' }, sb: sbar('12 Dec, 2026', '03:00 PM'), cta: 'Join Your Zoom Session' }),
-    upNoLink: sec({ t: 'u', c: 'up', coach: { img: face(4), l: 'Your Physiotherapist', n: 'Rahul Mehta' }, sb: sbar('14 Dec, 2026', '11:00 AM'), ft: 'Joining link will appear here when the session starts' }),
-    // after onboarding: the habit coach call booked during onboarding, same coach and time as onb.js CB (Figma Program Overview 1557:28818, 15 Dec)
-    upHab: sec({ t: 'u', c: 'up', coach: { img: '<img src="../home-new/a/coach-hab.jpg" alt="">', l: 'Your Habit Coach', n: 'Himval Pandya' }, sb: sbar('10 Dec, 2026', '10:30 AM'), ft: 'Joining link will appear here when the session starts' }),
+    upZoom: sec({ t: 'u', c: 'up', coach: { img: face(1), l: 'Your Eat Coach', n: 'Vrushali Atavale' }, sb: sbar('12 Dec, 2026', '03:00 PM'), cta: 'Join Your Zoom Session' }),
+    upNoLink: sec({ t: 'u', c: 'up', coach: { img: face(4), l: 'Your Move Coach', n: 'Bhavan Bhavsar' }, sb: sbar('14 Dec, 2026', '11:00 AM'), ft: 'Joining link will appear here when the session starts' }),
+    // after onboarding: the mind coach call booked during onboarding, same coach and time as onb.js CB (Figma Program Overview 1557:28818, 15 Dec)
+    upHab: sec({ t: 'u', c: 'up', coach: { img: '<img src="../home-new/a/coach-hab.jpg" alt="">', l: 'Your Mind Coach', n: 'Himval Pandya' }, sb: sbar('10 Dec, 2026', '10:30 AM'), ft: 'Joining link will appear here when the session starts' }),
     upLab: nx({ pic: 'a/onb/p/04adafdf97d8.png', n: 'Diagnostic test', dt: '12 Dec, 2026', tm: '8:00 AM', tag: 'Booked', ft: 'Home collection' }),   // labelled like the coach and doctor cards (15 Dec)
+    // variation B of next-actions-coach-booking.html (15 Dec): today's green journey card, heading, coach row, one line of why, Book session
+    // ?coa=0: no coach yet, the pillar pictogram stands in and 'Assigned after booking' sits under the role
+    firstNut: firstC('nut', 'Eat', 1, 'Vrushali Atavale', 'a/pic-nutrition.png'),
+    firstPhy: firstC('phy', 'Move', 4, 'Bhavan Bhavsar', 'a/pic-movement.png'),
     upDoc: nx({ pic: 'a/onb/p/doctor-consult.png', l: 'Your doctor', n: 'Dr. Mohammed Afzal', dt: '16 Dec, 2026', tm: '11:15 AM', tag: 'Requested', ft: 'Video consult' }),
     upEmpty: sec({ t: 'u', c: 'grey', coach: { img: `<img class="qwide" src="${IMG}noUpcomingSession.webp" alt="" onerror="this.style.visibility='hidden'">` }, sh: 'No upcoming sessions', d: 'It is recommended to connect with your coaches every 15 days for your assessments', cta: 'Book Your Session Now' }),
     due: (img, l, n) => sec({ t: 'n', c: 'red', h: 'Consultation due', tc: '#D92D20', coach: { img: face(img), l, n, d: 'Last Session: 14 days ago' }, cta: 'Your next session is due' }),
     expired: sec({ t: 'n', c: 'grey', h: 'Your program has expired!', tc: '#101828', d: 'Your program has expired. Tap to chat with our team to renew your program', cta: 'Renew Program' }),
     hold: sec({ t: 'n', c: 'yel', h: 'Your Program is on Hold', tc: '#DC6803', d: 'Your Plan will be activated post completion of payment.', cta: 'Complete Payment' }),
-    lab: sec({ t: 'n', c: 'grn', h: 'Book Your Lab Test', tc: '#101828', d: 'Your lab results help us understand your current health and create a personalized care plan tailored to you.', cta: 'Book Lab Test' }),
+    lab: sec({ t: 'n', c: 'grn', h: 'Book Your Diagnostic Test', tc: '#101828', d: 'Your lab results help us understand your current health and create a personalized care plan tailored to you.', cta: 'Book Diagnostic Test' }),
     docReports: sec({ t: 'n', c: 'grn', h: 'Book Your Doctor Consultation', tc: '#101828', d: 'Your doctor will review your reports, explain the findings, and recommend the next steps for your treatment.', cta: 'Book Consultation' }),
     docOnly: sec({ t: 'n', c: 'grn', h: 'Book Your Doctor Consultation', tc: '#101828', d: 'Meet with your doctor to discuss your health, assess your condition, and receive a treatment plan designed for your goals.', cta: 'Book Consultation' }),
     med: sec({ t: 'n', c: 'grn', h: 'Initiate Your Medicine Order', tc: '#101828', d: 'Submit your prescription to order the medication included in your doctor led care program and continue your personalised treatment.', cta: 'Initiate Medicine Order' }),
@@ -93,18 +104,23 @@
   const SC = {
     a: { main: {}, cards: [K.upEmpty, K.med, K.liveNow, K.liveNext] },   // first visit, lab and doctor booked: book a coach (No upcoming sessions) and start the medicine order; only cards the app has today
     j: { main: {}, cards: [K.upEmpty, K.lab] },
-    k: { main: {}, cards: [K.upHab, K.upLab, K.upDoc, K.med] },   // after onboarding: coach, lab and doctor all booked, in that order   // right after onboarding: the habit coach call is booked, the medicine order is next   // new member, lab to book
+    k: { main: {}, cards: [K.med, K.firstNut, K.firstPhy, K.upHab, K.upLab, K.upDoc] },   // after onboarding: medicine order, first Eat and Move coach sessions; Upcoming holds the mind coach, diagnostic test and doctor (15 Dec)   // after onboarding: coach, lab and doctor all booked, in that order   // right after onboarding: the mind coach call is booked, the medicine order is next   // new member, lab to book
     b: { main: {}, cards: [K.upEmpty] },   // lab booked, report not ready: the quiet gap
-    c: { main: {}, cards: [K.upEmpty, K.due(1, 'Your Nutritionist', 'Sahana Chandra'), K.docReports, K.liveNext] },
-    d: { main: { st: 'Active · Pause Scheduled' }, cards: [K.upZoom, K.upNoLink, K.due(2, 'Your Success Coach', 'Ananya Iyer'), K.liveNow, K.liveNext] },
+    c: { main: {}, cards: [K.upEmpty, K.due(1, 'Your Eat Coach', 'Vrushali Atavale'), K.docReports, K.liveNext] },
+    d: { main: { st: 'Active · Pause Scheduled' }, cards: [K.upZoom, K.upNoLink, K.due(2, 'Your Mind Coach', 'Ananya Iyer'), K.liveNow, K.liveNext] },
     e: { main: { st: 'Active · Renewal scheduled' }, cards: [K.upZoom, K.med, K.liveNext] },
     f: { main: {}, cards: [K.upEmpty, K.docOnly] },   // doctor-only plan
-    g: { main: { st: 'Paused', col: '#DC6803' }, cards: [K.due(1, 'Your Nutritionist', 'Sahana Chandra')] },   // the app still shows due coaches when paused
+    g: { main: { st: 'Paused', col: '#DC6803' }, cards: [K.due(1, 'Your Eat Coach', 'Vrushali Atavale')] },   // the app still shows due coaches when paused
     h: { main: { st: 'On Hold', col: '#DC6803' }, cards: [K.upEmpty, K.hold] },
     i: { main: { st: 'Expired', col: '#98A2B3' }, cards: [K.expired] } };
+  /* a first session booked here (assess.js → coachflow.js, kept for the visit): its card leaves Next Actions and the coach joins Upcoming */
+  const BK = (q.get('bk') || '').split(','), BKD = (() => { try { return JSON.parse(sessionStorage.getItem('gfCoachBooked') || '{}'); } catch (e) { return {}; } })();
+  if (S === 'k') [['nut', 'firstNut', 1, 'Your Eat Coach'], ['phy', 'firstPhy', 4, 'Your Move Coach']].forEach(([k, key, img, l]) => { const b = BK.includes(k) && BKD[k]; if (!b) return;
+    const c = SC.k.cards; c.splice(c.indexOf(K[key]), 1); c.push(sec({ t: 'u', c: 'up', coach: { img: face(img), l, n: b.coach }, sb: sbar(`${b.day[1]} Dec, 2026`, b.slot), ft: 'Joining link will appear here when the session starts' })); });
+  if (S === 'k' && BK.includes('med')) SC.k.cards.splice(SC.k.cards.indexOf(K.med), 1);   // order sent: no dose is AVAILABLE, so the card goes (as E2's rule)
   const sc0 = SC[S], hasNow = sc0.cards.includes(K.liveNow), hasNext = sc0.cards.includes(K.liveNext);
   const ORD = { n: 0, u: 1 }, tOf = c => (c.match(/data-t="(\w)"/) || [])[1];
-  const sc = { main: sc0.main, cards: sc0.cards.filter(c => tOf(c) !== 'l').sort((x, y) => ORD[tOf(x)] - ORD[tOf(y)]) }, TABS = [['p', 'Your Program'], ['n', 'Next Actions'], ['u', S === 'k' ? 'Upcoming Appointments' : 'Upcoming Consultations']];   // after onboarding it holds the lab test too   // order: Your Program, Next Actions, Upcoming Consultations   // Live Sessions moved below Your Metabolic Score
+  const sc = { main: sc0.main, cards: sc0.cards.filter(c => tOf(c) !== 'l').sort((x, y) => ORD[tOf(x)] - ORD[tOf(y)]) }, TABS = [['p', 'Your Program'], ['n', 'Next Actions'], ['u', S === 'k' ? 'Upcoming Appointments' : 'Upcoming Consultations']];   // after onboarding it holds the diagnostic test too   // order: Your Program, Next Actions, Upcoming Consultations   // Live Sessions moved below Your Metabolic Score
   const tcount = t => sc.cards.filter(c => c.includes(`data-t="${t}"`)).length;
   const badge = t => t === 'p' ? 0 : t === 'u' ? sc.cards.filter(c => c.includes('data-t="u"') && !c.includes('No upcoming sessions')).length : tcount(t);
   const tabs = TABS.filter(([t]) => t === 'p' || tcount(t));
@@ -112,6 +128,9 @@
   wrap.innerHTML = `<div class="qtabs" role="tablist">${tabs.map(([t, l], i) => `<button class="qtab ${i ? '' : 'qon'}" role="tab" data-pt="${t}">${badge(t) ? `<span class="qbg"><b>${badge(t)}</b></span>` : ''}${l}</button>`).join('')}</div>
     <div class="qlist">${main(sc.main)}${sc.cards.join('')}</div>`;
   band.querySelector('.hi').after(wrap); document.body.dataset.psx = '1';
+  const mark = k => { const u = new URLSearchParams(location.search); u.set('bk', [...new Set([...BK.filter(Boolean), k])].join(',')); location.replace('?' + u); };   // Home comes back with that card moved on
+  wrap.addEventListener('click', e => { const c = e.target.closest('[data-cbk]'); if (c && window.openCoachAssess) { e.stopPropagation(); openCoachAssess(c.dataset.cbk, () => mark(c.dataset.cbk)); return; }
+    const m = e.target.closest('.qslot'); if (m && m.querySelector('[data-say="Initiate Medicine Order"]') && window.openMedOrder) { e.stopPropagation(); openMedOrder(() => mark('med')); } }, true);
   // Live Sessions: a slim card below Your Metabolic Score, with only what the app's live cards carry (status, coach photo, role, name,
   // session title, Join or View). ?plv=a slim rows (default) | b title first | c photo tiles | d sideways rail.
   if (hasNow || hasNext) {

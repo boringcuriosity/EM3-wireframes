@@ -9,11 +9,11 @@
     { sel: '#folders [data-go="dev"]', top: true, v: 'dev', t: 'Devices', b: 'Connect your smart devices and see their readings in one place.' },
     // the program section, one tab at a time (seg: the tab the tour opens first)
     { sel: '.psx', seg: 'p', top: true, tab: 'prog', v: 'psp', t: 'Your Program', b: 'Everything about your program lives here: what it includes, your care team and all its details.' },
-    { sel: '.psx', seg: 'n', top: true, tab: 'prog', v: 'psn', t: 'Next Actions', b: 'Things waiting for you, like ordering your medicines, show up here. The red number tells you how many.' },
+    { sel: '.psx', seg: 'n', top: true, tab: 'prog', v: 'psn', t: 'Next Actions', b: 'Things waiting for you show up here, like ordering medicines and due consultations.' },
     { sel: '.psx', seg: 'u', top: true, tab: 'prog', v: 'psu', t: 'Upcoming Consultations', b: 'Once you book a coach consultation, it shows here.' },
     // Quick actions, one tile at a time
-    { sel: '[data-sec="quick"] .qt[data-qk="ap"]', tab: 'prog', v: 'qap', t: 'Appointments', b: 'See your lab tests and doctor consultations, past and upcoming.' },
-    { sel: '[data-sec="quick"] .qt[data-qk="oh"]', tab: 'prog', v: 'qoh', t: 'Orders', b: 'Track your devices, lab tests and medicines from order to delivery.' },
+    { sel: '[data-sec="quick"] .qt[data-qk="ap"]', tab: 'prog', v: 'qap', t: 'Appointments', b: 'See your diagnostic tests and doctor consultations, past and upcoming.' },
+    { sel: '[data-sec="quick"] .qt[data-qk="oh"]', tab: 'prog', v: 'qoh', t: 'Orders', b: 'Track your devices, diagnostic tests and medicines from order to delivery.' },
     { sel: '[data-sec="quick"] .qt:has(img.as)', tab: 'prog', v: 'qas', t: 'Assessments', b: 'Short check-ins that help your coach understand you better.' },
     { sel: '[data-sec="quick"] .qt[data-href="meds.html"]', tab: 'prog', v: 'qmd', t: 'Log medicines', b: 'Set reminders for your medicines and mark each dose as you take it.' },
     // the bottom nav, one tab at a time (Home, Progress, More), each with a small picture of what it holds
@@ -30,9 +30,10 @@
     dev: ['i', `<span class="hvs">${row('a/dev-cgm.png', 60, 36)}${row(R + 'dev-ring.png', 52, 30)}${row('a/dev-bca.png', 56, 32)}</span>`],
     psx: ['g', `<span class="hvs"><span class="hvp"><i class="on"></i><i></i><i></i></span><span class="hvl">${bars(88, 70)}</span><span class="hvl">${bars(80, 56)}</span></span>`],
     psp: ['g', `<span class="hvs hq hq-pg"><small class="hq-k">Inside your program</small><span class="hq-ic"><i><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4" fill="#8098F9"/><path d="M2 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z" fill="#8098F9"/><circle cx="18" cy="17" r="4.2" fill="#444CE7" stroke="#fff" stroke-width="1.4"/><path d="m16.2 17 1.3 1.3 2.4-2.6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>Start a check-in</b><small>Share your latest health updates</small></span></span><span class="hq-ic"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6172F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M20 4l-4 4M15 6l3 3M14.5 7.5 6 16l-1 3 3-1 8.5-8.5M9 10l2 2M7 12l2 2M2 22l3-3"/></svg></i><span><b>Order Medicine</b><small>1 / 4 delivered</small><em class="hq-pb"><u></u></em></span></span></span>`],
-    psn: ['g', `<span class="hvs hq"><small class="hq-k">Things that can come up</small>${[['a/qa-medicine.png', 'Initiate your medicine order', 0]].map(([i, l, d]) => `<span class="hq-li${d ? ' due' : ''}"><img class="${i.endsWith('.jpg') ? 'hq-av' : ''}" src="${i}" alt="">${l}</span>`).join('')}</span>`],
-    psu: ['g', `<span class="hvs hq hq-up2"><span class="hvr hq-row"><img class="hq-av" src="${R}coach-1.jpg" alt=""><span class="hq-who"><small>Your Nutritionist</small><b>Sahana Chandra</b></span></span><span class="hq-slot"><em><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm13 8H4v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9Z"/></svg>12 Jan, 2026</em><em><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.7-4-2.3V7Z"/></svg>03:00 PM</em></span><small class="hq-ln">Joining link will appear here when the session starts</small></span>`],
-    qap: ['m', `<span class="hvs hq">${[['THU', '10', 'Lab test'], ['TUE', '15', 'Doctor consultation']].map(([d, n, w]) => `<span class="hq-ap"><span class="hq-cal"><small>${d}</small><b>${n}</b></span><span class="hq-who"><b>${w}</b><span class="hvl">${bars(70)}</span></span></span>`).join('')}</span>`],
+    // Next Actions, drawn like the Upcoming picture (15 Dec): a stack of cards, the front one today's green medicine order card
+    psn: ['g', `<span class="hvs hq hq-na"><b class="hq-h">Initiate Your Medicine Order</b><small class="hq-d">Submit your prescription to order your medicines.</small><span class="hq-cta" aria-hidden="true"></span></span>`],
+    psu: ['g', `<span class="hvs hq hq-up2"><span class="hvr hq-row"><img class="hq-av" src="${R}coach-1.jpg" alt=""><span class="hq-who"><small>Your Eat Coach</small><b>Vrushali Atavale</b></span></span><span class="hq-slot"><em><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm13 8H4v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9Z"/></svg>12 Jan, 2026</em><em><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.7-4-2.3V7Z"/></svg>03:00 PM</em></span><small class="hq-ln">Joining link will appear here when the session starts</small></span>`],
+    qap: ['m', `<span class="hvs hq">${[['THU', '10', 'Diagnostic test'], ['TUE', '15', 'Doctor consultation']].map(([d, n, w]) => `<span class="hq-ap"><span class="hq-cal"><small>${d}</small><b>${n}</b></span><span class="hq-who"><b>${w}</b><span class="hvl">${bars(70)}</span></span></span>`).join('')}</span>`],
     qoh: ['g', `<span class="hvs hq">${[['a/dev-bca.png', 'GoodFlip Smart Scale', 'Arrives Tue, 16 Dec'], ['a/dev-cgm.png', 'GoodFlip CGM', 'Out for delivery']].map(([i, l, w]) => `<span class="hvr hq-row"><span class="hq-pic"><img src="${i}" alt=""></span><span class="hq-who"><b>${l}</b><small>${w}</small></span></span>`).join('')}</span>`],
     qas: ['i', `<span class="hvs hq"><span class="hq-bar"><i style="width:60%"></i></span><b class="hq-t">How active are you on most days?</b><span class="hq-ops"><i>Some walking</i><i class="on">Active most days</i></span></span>`],
     qmd: ['m', `<span class="hvs hq"><span class="hvr hq-row"><span class="hq-pic"><img src="a/svc-meds-pill.png" alt=""></span><span class="hq-who"><b>Metformin 500 mg</b><small>After breakfast and dinner</small></span></span><span class="hq-doses"><span class="on"><i></i>Morning</span><span><i></i>Night</span></span></span>`],
@@ -89,13 +90,17 @@
   .hq-grid img { width: 22px; height: 22px; object-fit: contain; flex: none; }
   .hq-li { display: flex; align-items: center; gap: 8px; font: 500 12px/16px Roboto, sans-serif; color: #344054; } .hq-li img { width: 22px; height: 22px; object-fit: contain; flex: none; }
   .hq-up img { width: 28px; height: 28px; } .hq-up .hq-av { width: 28px !important; height: 28px !important; } .hq-up .hq-who { gap: 3px; } .hq-up .hq-who b { font-size: 12px; } .hq-up .hq-when { align-self: flex-start; padding: 2px 8px; font-size: 10px; white-space: nowrap; }
-  .hv:has(.hq-up2), .htc-b .hv:has(.hq-up2) { height: 150px; } .hv:has(.hq-li), .htc-b .hv:has(.hq-li) { height: 96px; } .hq:has(.hq-li) { gap: 12px; padding: 16px 18px !important; }   /* one row now: a shorter picture with more air around it (15 Dec) */ .hv:has(.hq-pg), .htc-b .hv:has(.hq-pg) { height: 150px; }   /* room for the whole list */
+  .hv:has(.hq-up2), .htc-b .hv:has(.hq-up2) { height: 150px; } .hv:has(.hq-na), .htc-b .hv:has(.hq-na) { height: 112px; } .hv:has(.hq-li), .htc-b .hv:has(.hq-li) { height: 96px; } .hq:has(.hq-li) { gap: 12px; padding: 16px 18px !important; }   /* one row now: a shorter picture with more air around it (15 Dec) */ .hv:has(.hq-pg), .htc-b .hv:has(.hq-pg) { height: 150px; }   /* room for the whole list */
   .hq-cl { display: flex; flex-wrap: wrap; gap: 5px; } .hq-cl span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border-radius: 999px; background: #F2F4F7; font: 500 10.5px/14px Roboto, sans-serif; color: #344054; } .hq-cl img { width: 16px; height: 16px; object-fit: contain; }
   .hq-li.due { color: #B42318; } .hq-li .hq-av { width: 22px !important; height: 22px !important; }
   /* Upcoming Consultations: two more coach cards stacked behind the clear one, so it reads as a list of sessions (15 Dec) */
-  .hv:has(.hq-up2)::before, .hv:has(.hq-up2)::after { content: ""; position: absolute; z-index: 0; height: 60px; border-radius: 14px 14px 0 0; background: #fff; border: 1px solid rgba(16,24,40,.10); border-bottom: 0; box-shadow: 0 -1px 4px rgba(16,24,40,.05); }
-  .hv:has(.hq-up2)::before { left: 48px; right: 8px; top: 6px; background: #FBFBFC; } .hv:has(.hq-up2)::after { left: 35px; right: -5px; top: 15px; background: #FDFDFD; }
-  .hv > .hq-up2 { z-index: 1; top: 25px; box-shadow: 0 -2px 6px rgba(16,24,40,.04); }
+  .hv:has(.hq-up2)::before, .hv:has(.hq-up2)::after, .hv:has(.hq-na)::before, .hv:has(.hq-na)::after { content: ""; position: absolute; z-index: 0; height: 60px; border-radius: 14px 14px 0 0; background: #fff; border: 1px solid rgba(16,24,40,.10); border-bottom: 0; box-shadow: 0 -1px 4px rgba(16,24,40,.05); }
+  .hv:has(.hq-up2)::before, .hv:has(.hq-na)::before { left: 48px; right: 8px; top: 6px; background: #FBFBFC; } .hv:has(.hq-up2)::after, .hv:has(.hq-na)::after { left: 35px; right: -5px; top: 15px; background: #FDFDFD; }
+  .hv:has(.hq-na)::before, .hv:has(.hq-na)::after { border-color: #D1FADF; background: #F6FEF9; }
+  .hv > .hq-up2, .hv > .hq-na { z-index: 1; top: 25px; box-shadow: 0 -2px 6px rgba(16,24,40,.04); }
+  .hv > .hq-na { gap: 6px; border-color: #A6F4C5 !important; background: linear-gradient(#ECFDF3, #fff 75%) !important; }
+  .hq-na .hq-h { font: 700 13px/17px Roboto, sans-serif; color: #101828; } .hq-na .hq-d { font: 400 11px/15px Roboto, sans-serif; color: #667085; }
+  .hq-na .hq-cta { align-self: flex-start; width: 110px; height: 18px; margin-top: 4px; border-radius: 999px; background: #CBF0E0; }   /* the button as a quiet shape: a picture, not something to tap (15 Dec) */
   .hq-up2 .hq-who small { color: #98A2B3 !important; font-weight: 400 !important; font-size: 10.5px; } .hq-up2 .hq-who b { font-size: 13px; color: #101828; }
   .hq-slot { display: flex; gap: 6px; padding: 5px 6px 5px 8px; border: 1px solid #FEF0C7; border-left: 3px solid #E7C144; border-radius: 8px; } .hq-slot em { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; background: #FEF0C7; color: #826E2D; font: 600 10.5px/14px Roboto, sans-serif; font-style: normal; } .hq-slot svg { width: 11px; height: 11px; }
   .hq-ln { font: 400 10.5px/14px Roboto, sans-serif; color: #98A2B3; }
@@ -258,7 +263,7 @@
     const el = document.querySelector(S.sel);
     if (S.top) { const m = main(); m && m.scrollTo({ top: 0, behavior: 'smooth' }); scrollTo({ top: 0, behavior: 'smooth' }); }
     else if (el && !S.nav) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    setTimeout(place, 480);
+    setTimeout(place, n === 0 && !S.nav ? 160 : 480);   // the first step does not wait for a scroll
   };
   const click = e => { if (e.target.closest('[data-hn]')) go(i + 1); else if (e.target.closest('[data-hb]')) go(i - 1); else if (e.target.closest('[data-hs]')) end(); };
   function start(o) {
@@ -266,7 +271,7 @@
     const back = document.body.dataset.tab;
     /* steps: 'prog' (the Home tour after onboarding) runs five Program steps in this order (15 Dec):
        Next Actions, Upcoming Consultations, Appointments, Orders, then Your Program */
-    const ORDER = { prog: ['psn', 'psu', 'qap', 'qoh', 'psp'] }[o.steps];
+    const ORDER = { prog: ['psn', 'psu', 'qoh'] }[o.steps];   // Appointments and Your Program dropped (15 Dec)
     const only = ORDER && (S => ORDER.includes(S.v));
     steps = (ORDER ? ORDER.map(v => STEPS.find(S => S.v === v)) : STEPS).filter(S => { if (only && !only(S)) return false; if (S.tab) tab(S.tab); const el = document.querySelector(S.sel); return el && el.getClientRects().length && (!S.seg || document.querySelector(`.psx .qtab[data-pt="${S.seg}"]`)); });
     tab(back);
@@ -295,5 +300,5 @@
   addEventListener('resize', () => c && place());
   addEventListener('message', e => { if (e.data && e.data.t === 'htour') start(e.data); });
   const q = new URLSearchParams(location.search);
-  if (q.get('htour')) addEventListener('load', () => setTimeout(() => start({ card: q.get('htc'), edge: q.get('hte'), intro: q.get('htin') === '1', steps: q.get('hts') }), 700));
+  if (q.get('htour')) addEventListener('load', () => setTimeout(() => start({ card: q.get('htc'), edge: q.get('hte'), intro: q.get('htin') === '1', steps: q.get('hts') }), 100));   // the tour arrives right away (15 Dec)
 })();

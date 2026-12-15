@@ -85,6 +85,14 @@
   .mlabel:first-child { margin-top: 0; }
   .mlabel small { font-weight: 400; color: var(--muted); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .panel .sec { margin: 0; padding: 14px 16px 2px; font-size: 11px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: #98A2B3; }
+  .grp.st { margin: 0 12px 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; } .grp.st:last-child { border-bottom: 1px solid var(--line); }
+  .panel #ctl { padding-bottom: 6px; } .panel .sec { padding: 14px 16px 8px !important; }
+  .chip.on { border-color: var(--green); background: var(--tint); color: #1B6E4A; font-weight: 600; } button.chip { font-family: inherit; } .grp.st .sh { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .grp.st .si { position: relative; width: 36px; height: 36px; flex: none; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(16,24,40,.10), inset 0 0 0 1px #F2F4F7; display: grid; place-items: center; }
+  .grp.st .si img { width: 28px; height: 28px; object-fit: contain; } .grp.st .si i { position: absolute; left: -6px; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #444CE7; color: #fff; display: grid; place-items: center; font: 700 10px/1 Roboto, sans-serif; font-style: normal; box-shadow: 0 0 0 2px #fff; }
+  .grp.st b { flex: 1; font-size: 15px; font-weight: 600; color: var(--ink); } .grp.st em { font-style: normal; font-size: 12px; font-weight: 600; color: #98A2B3; }
+  .grp.st.set em { padding: 3px 8px; border-radius: 999px; background: var(--tint); color: #1B6E4A; }
   .chip { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #D0D5DD; border-radius: 999px; background: #fff; font-size: 13px; color: #344054; cursor: pointer; }
   .chip input { position: absolute; opacity: 0; pointer-events: none; }
   .chip:has(input:checked) { border-color: var(--green); background: var(--tint); color: #1B6E4A; font-weight: 600; }
@@ -148,22 +156,28 @@
     <div class="body">
       <div class="grp"><h2>Tooltip tour</h2><div class="chips" id="tours"></div>
         </div>
+      <div class="grp"><h2>Eat and Move coaches</h2><div class="chips" id="coas"></div>
+        </div>
     </div>
   </aside>
 <script>
 (() => {
   const CTL = [['onb', 'Welcome sheet', [['welcome', 'Show'], ['s0', 'Hide']]],
-    ['ol', 'Lab test', [['none', 'Not done'], ['booked', 'Booked'], ['sample', 'Sample collected'], ['report', 'Report ready'], ['skip', 'Skipped']]],
-    ['ocs', 'Habit coach', [['off', 'Step off'], ['todo', 'Not done'], ['booked', 'Booked'], ['skip', 'Booked, no assessment'], ['live', 'Call time'], ['done', 'Done']]],
+    ['ol', 'Diagnostic test', [['none', 'Not done'], ['booked', 'Booked'], ['sample', 'Sample collected'], ['report', 'Report ready'], ['skip', 'Skipped']]],
+    ['ocs', 'Mind coach', [['off', 'Step off'], ['todo', 'Not done'], ['booked', 'Booked'], ['skip', 'Booked, no assessment'], ['live', 'Call time'], ['done', 'Done']]],
     ['om', 'Metabolic Score', [['none', 'Not done'], ['done', 'Done']]],
     ['od', 'Doctor consultation', [['none', 'Not done'], ['booked', 'Booked'], ['done', 'Done'], ['skip', 'Skipped']]],
     // orders strip: j is the pick (15 Dec), so its chips are hidden; ?oor= still switches it
-    ['oul', 'What unlocks after', [['d', 'Horizon'], ['a', 'Quiet centre'], ['b', 'Two by two'], ['c', 'One sentence']]],
+    // What unlocks after (oul): d, Horizon, is the pick; chips hidden from the panel, 15 Dec. ?oul= still switches it
     ['onb', 'After onboarding', [['home', 'Home']]],
     // Program (Diabetes, PCOS) hidden from the panel, 15 Dec; ?obp=pcos still switches it
   ];
+  /* the panel reads like the phone (15 Dec): each step with its card pictogram and number, its state on the right, the choices below */
+  const META = { 'Welcome sheet': ['a/onb/gf-mark-2x.png', '', 'First open'], 'Diagnostic test': ['a/onb/p/04adafdf97d8.png', 1], 'Mind coach': ['a/coach-video.png', 2],
+    'Metabolic Score': ['a/onb/p/1a3a563d7e0d.png', 3], 'Doctor consultation': ['a/onb/p/doctor-consult.png', 4], 'After onboarding': ['a/pic-care-programs.png', '', 'The end'] };
+  const SEC = { 'Welcome sheet': 'Start', 'Diagnostic test': 'Your next steps', 'After onboarding': 'Finish' };
   const DV = { onb: 'welcome', ol: 'none', ocs: 'todo', om: 'none', od: 'none', obp: 'diabetes', oor: 'j', oul: 'd' };
-  const TR = [['1', 'Tour on'], ['0', 'Off']];   // the Home tour, Program steps only (Your Program, Next Actions, Upcoming Consultations, Quick actions)
+  const TR = [['1', 'Tour on'], ['0', 'Off']], CO = [['1', 'Assigned'], ['0', 'Not yet assigned']];   // first-session cards: coach photo and name, or the pillar pictogram   // the Home tour, Program steps only (Your Program, Next Actions, Upcoming Consultations, Quick actions)
   const glass = document.getElementById('glass'), fr = document.createElement('iframe'); fr.title = 'Home with onboarding'; glass.prepend(fr);
   const PATCH = `.gf-status{height:${getComputedStyle(document.documentElement).getPropertyValue('--status-h').trim()} !important} .gf-status>*{visibility:hidden !important} html{scrollbar-width:none !important} html::-webkit-scrollbar{display:none !important}`;
   fr.addEventListener('load', () => { const st = fr.contentDocument.createElement('style'); st.textContent = PATCH; fr.contentDocument.head.append(st); });
@@ -171,18 +185,26 @@
   function go() {
     const p = P(), v = k => p.get(k) || DV[k], sc = v('onb');
     const tr = p.get('tour') === '0' ? '0' : '1';
-    const src = sc === 'home' ? `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1&pss=k${tr !== '0' ? '&htour=1&hts=prog' : ''}`   // onboarding done: plain Home, coaches pending
+    const src = sc === 'home' ? `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1&pss=k${p.get('coa') === '0' ? '&coa=0' : ''}${tr !== '0' ? '&htour=1&hts=prog' : ''}`   // onboarding done: plain Home, coaches pending
       : `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&onb=${sc}&ol=${v('ol')}&ocs=${v('ocs')}&om=${v('om')}&od=${v('od')}${v('obp') === 'pcos' ? '&obp=pcos' : ''}${['oor', 'oul'].map(k => v(k) ? `&${k}=${v(k)}` : '').join('')}`;
     fr.src = src; document.getElementById('bare').href = src;
-    document.getElementById('ctl').innerHTML = CTL.map(([k, t, cs]) => `<div class="grp"><h2>${t}</h2><div class="chips">${cs.map(([val, l]) => `<label class="chip"><input type="radio" name="${t}" data-k="${k}" value="${val}" ${v(k) === val ? 'checked' : ''}>${l}</label>`).join('')}</div></div>`).join('');
+    const allDone = sc === 's0' && v('ol') === 'report' && v('ocs') === 'done' && v('om') === 'done' && v('od') === 'done';
+    document.getElementById('ctl').innerHTML = CTL.map(([k, t, cs]) => { const [ic, n, hint] = META[t] || [], on = cs.find(([val]) => v(k) === val);
+      return (SEC[t] ? `<p class="sec">${SEC[t]}</p>` : '') + `<div class="grp st${on ? ' set' : ''}"><div class="sh"><span class="si"><img src="${ic}" alt=""></span><b>${t}</b></div>
+        <div class="chips">${cs.map(([val, l]) => `<label class="chip"><input type="radio" name="${t}" data-k="${k}" value="${val}" ${v(k) === val ? 'checked' : ''}>${l}</label>`).join('')}</div></div>`
+        + (t === 'Doctor consultation' ? `<div class="grp st"><div class="sh"><span class="si"><img src="a/pic-gift.png" alt=""></span><b>Onboarding complete</b></div><div class="chips"><button class="chip${allDone ? ' on' : ''}" data-all>All steps done</button></div></div>` : ''); }).join('');
+    document.getElementById('coas').innerHTML = CO.map(([k, l]) => `<label class="chip"><input type="radio" name="coa" value="${k}" ${sc === 'home' && k === (p.get('coa') === '0' ? '0' : '1') ? 'checked' : ''}>${l}</label>`).join('');
     document.getElementById('tours').innerHTML = TR.map(([k, l]) => `<label class="chip"><input type="radio" name="tr" value="${k}" ${sc === 'home' && k === tr ? 'checked' : ''}>${l}</label>`).join('');
   }
   document.addEventListener('change', e => { const t = e.target, p = P();
     if (t.dataset.k) { t.value ? p.set(t.dataset.k, t.value) : p.delete(t.dataset.k); if (['ol', 'ocs', 'om', 'od'].includes(t.dataset.k) && v0(p) !== 's0') p.set('onb', 's0'); }   // a step change shows the steps
-    else if (t.name === 'tr') { p.set('onb', 'home'); p.set('tour', t.value); } else return;
+    else if (t.name === 'tr') { p.set('onb', 'home'); p.set('tour', t.value); }
+    else if (t.name === 'coa') { p.set('onb', 'home'); t.value === '0' ? p.set('coa', '0') : p.delete('coa'); } else return;
     history.replaceState(null, '', '?' + p); go(); });
   const v0 = p => p.get('onb') || DV.onb;
   addEventListener('message', e => { if (e.data === 'onb:home') { const p = P(); p.set('onb', 'home'); p.delete('tour'); history.replaceState(null, '', '?' + p); go(); } });   // Let's start in the phone
+  document.addEventListener('click', e => { if (!e.target.closest('[data-all]')) return; const p = P();
+    p.set('onb', 's0'); p.set('ol', 'report'); p.set('ocs', 'done'); p.set('om', 'done'); p.set('od', 'done'); history.replaceState(null, '', '?' + p); go(); });
   document.getElementById('replay').onclick = () => go();
   document.getElementById('copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText(location.href);
   const fit = () => { const h = innerHeight - 56, k = Math.min(1, h / document.querySelector('.phone').offsetHeight); document.documentElement.style.setProperty('--fit', k); };

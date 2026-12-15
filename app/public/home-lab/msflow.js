@@ -1,5 +1,5 @@
 /* Metabolic Score journey for the onboarding lab, drawn as the live app shows it (screenshots, 9 Dec):
-   focus question → Your Profile (5 questions) → Profile result → Your Wellness (5 questions) → Wellness result.
+   Your Profile (5 questions, the focus question dropped 15 Dec) → Profile result → Your Wellness (5 questions) → Wellness result.
    Full screen over Home, only a Back header. openMS(done): done() runs on "Proceed to Habit Score" (habit screens not built yet). */
 (function () {
   const A = 'a/onb/ms/', ORB = 'a/onb/orb/';
@@ -74,7 +74,7 @@
 
   window.openMS = done => {
     const el = document.createElement('div'); el.className = 'zms'; document.body.append(el);
-    const S = ['focus', 'pr', 'r:pr', 'wl', 'r:wl'];   // screens in order
+    const S = ['pr', 'r:pr', 'wl', 'r:wl'];   // screens in order; the focus question is not asked here (15 Dec), focus() kept for later
     let at = 0; const ans = { pr: [], wl: [] }, cur = { pr: 0, wl: 0 }; let unit = 'ft';
     const head = (t, orb, n) => `<div class="zhb"><button data-back aria-label="Back">${BACK}</button>${t}${orb ? `<img class="zor" src="${ORB}${orb}.svg" alt="">` : ''}</div>` + (n != null ? `<div class="zpb"><i style="width:${n * 100}%"></i></div>` : '');
     const focus = () => `<div class="zhb zln"><button data-back aria-label="Back">${BACK}</button>Back</div><div class="zbd">
