@@ -46,7 +46,7 @@
   .psx .nx .nxg { flex: none; align-self: flex-start; width: 22px; height: 22px; border-radius: 50%; background: #299D6B; display: grid; place-items: center; } .psx .nx .nxg svg { width: 13px; height: 13px; }
   .psx .nx .nxf { display: flex; align-items: center; gap: 8px; font: 400 13px/16px Roboto, sans-serif; color: #667085; }
   .psx .nx .nxtag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; font: 500 12px/14.4px Roboto, sans-serif; color: #039855; border: .6px solid #039855; background: linear-gradient(112.6deg, #D1FADF 3%, #ECFDF3 20%, #ECFDF3 80%, #D1FADF 97%); } .psx .nx .nxtag svg { width: 11px; height: 11px; }
-  .psx .qslot[data-t="n"] .qwm2 { -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 15%, transparent 72%); mask-image: radial-gradient(circle at 100% 100%, #000 15%, transparent 72%); }   /* Next Actions: the peacock fades out from its corner (15 Dec) */
+  .psx .qslot[data-t="n"] .qwm2 { -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 45%, rgba(0,0,0,.35) 75%, transparent 100%); mask-image: radial-gradient(circle at 100% 100%, #000 45%, rgba(0,0,0,.35) 75%, transparent 100%); }   /* Next Actions: the peacock fades out from its corner (15 Dec) */
   .psx .qslot[data-t="n"] .qts { padding-bottom: 16px; }   /* Next Actions: the button sits a little higher (15 Dec) */
   .psx [data-cbk] { cursor: pointer; } .psx [data-cbk] .qcb { gap: 0; } .psx [data-cbk] .qh { max-width: 240px; margin-bottom: 15px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 19px; } .psx [data-cbk] .qd { margin-top: 8px; } .psx [data-cbk] .qcta { margin-top: auto; } .psx [data-cbk] .qts { justify-content: flex-start; }
   .psx .qpic { width: 34.29px; height: 34.29px; flex: none; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #D1FADF; display: grid; place-items: center; } .psx .qsec .qcr .qpic img { width: 24px; height: 24px; border-radius: 0; background: none; object-fit: contain; }
@@ -83,7 +83,7 @@
     upNoLink: sec({ t: 'u', c: 'up', coach: { img: face(4), l: 'Your Move Coach', n: 'Bhavan Bhavsar' }, sb: sbar('14 Dec, 2026', '11:00 AM'), ft: 'Joining link will appear here when the session starts' }),
     // after onboarding: the mind coach call booked during onboarding, same coach and time as onb.js CB (Figma Program Overview 1557:28818, 15 Dec)
     upHab: sec({ t: 'u', c: 'up', coach: { img: '<img src="../home-new/a/coach-hab.jpg" alt="">', l: 'Your Mind Coach', n: 'Himval Pandya' }, sb: sbar('10 Dec, 2026', '10:30 AM'), ft: 'Joining link will appear here when the session starts' }),
-    upLab: nx({ pic: 'a/onb/p/04adafdf97d8.png', n: 'Diagnostic test', dt: '12 Dec, 2026', tm: '8:00 AM', tag: 'Booked', ft: 'Home collection' }),   // labelled like the coach and doctor cards (15 Dec)
+    upLab: nx({ pic: 'a/onb/p/04adafdf97d8.png', l: 'Your health check', n: 'Diagnostic test', dt: '12 Dec, 2026', tm: '8:00 AM', tag: 'Booked', ft: 'Home collection' }),   // labelled like the coach and doctor cards (15 Dec)
     // variation B of next-actions-coach-booking.html (15 Dec): today's green journey card, heading, coach row, one line of why, Book session
     // ?coa=0: no coach yet, the pillar pictogram stands in and 'Assigned after booking' sits under the role
     firstNut: firstC('nut', 'Eat', 1, 'Vrushali Atavale', 'a/pic-nutrition.png'),
@@ -96,7 +96,7 @@
     lab: sec({ t: 'n', c: 'grn', h: 'Book Your Diagnostic Test', tc: '#101828', d: 'Your lab results help us understand your current health and create a personalized care plan tailored to you.', cta: 'Book Diagnostic Test' }),
     docReports: sec({ t: 'n', c: 'grn', h: 'Book Your Doctor Consultation', tc: '#101828', d: 'Your doctor will review your reports, explain the findings, and recommend the next steps for your treatment.', cta: 'Book Consultation' }),
     docOnly: sec({ t: 'n', c: 'grn', h: 'Book Your Doctor Consultation', tc: '#101828', d: 'Meet with your doctor to discuss your health, assess your condition, and receive a treatment plan designed for your goals.', cta: 'Book Consultation' }),
-    med: sec({ t: 'n', c: 'grn', h: 'Initiate Your Medicine Order', tc: '#101828', d: 'Submit your prescription to order the medication included in your doctor led care program and continue your personalised treatment.', cta: 'Initiate Medicine Order' }),
+    med: sec({ t: 'n', c: 'grn', h: 'Initiate Your Medicine Order', tc: '#101828', d: 'Submit your prescription to order the medication included in your care program.', cta: 'Initiate Medicine Order' }),   // shortened so it fits two lines (15 Dec)
     liveNow: sec({ t: 'l', c: 'live', h: 'Live Now', tc: 'rgba(217,45,32,1)', coach: { img: face(2), l: 'Diabetologist', n: 'Dr. Ritu Mehta' }, d: 'Sweet Smarts: Managing Your Sugar Through the Festive Season with Dr. Ritu Mehta', cta: 'Join Session' }),
     liveNext: sec({ t: 'l', c: 'live', h: 'Upcoming : 12th December', tc: '#101828', coach: { img: face(4), l: 'Physiotherapist', n: 'Dr. Nabil Khan' }, d: 'Move Better, Feel Better: Live Exercise Session with Dr. Nabil Khan', cta: 'View Session' }) };
   const REFER = 'Refer a friend. Get up to 15% cashback as FlipCoins';

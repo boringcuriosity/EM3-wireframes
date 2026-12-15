@@ -99,6 +99,18 @@
   .asp .hc b { font: 700 18px/23px Roboto, sans-serif; color: #101828; white-space: nowrap; } .asp .hc em { margin-left: 8px; padding: 3px 10px; border-radius: 999px; font: 700 14px Roboto, sans-serif; font-style: normal; } .asp .hc small { display: block; margin-top: 2px; font: 400 15px Roboto, sans-serif; color: #667085; } .asp .hc .cv { margin-left: auto; width: 18px; height: 18px; flex: none; }
   .asp .t3 { flex: none; display: flex; padding: 8px 0 18px; border-top: 1px solid #EAECF0; background: #fff; } .asp .t3 button { flex: 1; border: 0; background: none; display: grid; justify-items: center; gap: 4px; font: 600 13px Roboto, sans-serif; color: #98A2B3; } .asp .t3 svg { width: 26px; height: 26px; } .asp .t3 .on { color: #299D6B; }
   .asp .pe { margin-top: 40px; text-align: center; font: 400 15px/22px Roboto, sans-serif; color: #667085; } .asp .pe svg { display: block; width: 26px; height: 26px; margin: 0 auto 10px; }
+  /* Assessment Submitted */
+  .asp .hd.sb { align-items: center; } .asp .hd.sb b { font-size: 19px; }
+  .asp .sub { display: flex; gap: 12px; padding: 16px; border: 1px solid #C5EBD6; border-radius: 16px; background: #ECF8F1; } .asp .sck { width: 30px; height: 30px; flex: none; border-radius: 8px; background: #2E9E6F; display: grid; place-items: center; } .asp .sck svg { width: 16px; height: 16px; }
+  .asp .sub b { display: block; font: 700 16px/21px Roboto, sans-serif; color: #101828; } .asp .sub p { margin: 6px 0 0; font: 400 13.5px/19px Roboto, sans-serif; color: #667085; } .asp .earn.sm { margin-top: 6px; padding: 3px 10px 3px 6px; font-size: 13px; } .asp .earn.sm img { width: 16px; height: 16px; }
+  .asp .nxt { padding: 16px; border: 1px solid #EAECF0; border-radius: 16px; background: #fff; } .asp .nxt .who { display: flex; gap: 12px; } .asp .nxt .av { width: 40px; height: 40px; flex: none; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #F97066; }
+  .asp .nxt .avp { width: 40px; height: 40px; flex: none; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #EAECF0; display: grid; place-items: center; } .asp .nxt .avp img { width: 28px; height: 28px; object-fit: contain; }
+  .asp .nxt b { display: block; font: 700 16px/21px Roboto, sans-serif; color: #101828; } .asp .nxt p { margin: 2px 0 0; font: 400 14px/20px Roboto, sans-serif; color: #667085; }
+  .asp .tip { display: flex; gap: 10px; margin-top: 14px; padding: 12px; border-radius: 12px; background: #F9FAFB; font: 400 14px/20px Roboto, sans-serif; color: #667085; } .asp .tip svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+  .asp .hlp { margin: -6px 0 12px; font: 400 14px/20px Roboto, sans-serif; color: #667085; }
+  .asp .askc { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid #EAECF0; border-radius: 16px; background: #fff; } .asp .askc textarea { border: 0; resize: none; outline: none; font: 400 15px/21px Roboto, sans-serif; color: #101828; background: none; } .asp .askc textarea::placeholder { color: #98A2B3; }
+  .asp .aq { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--cb); color: var(--ct); font: 500 14px/19px Roboto, sans-serif; }
+  .asp .addq { align-self: flex-end; padding: 7px 12px; border: 0; border-radius: 10px; background: #F2F4F7; font: 600 13px Roboto, sans-serif; color: #475467; }
   .asp .dn { padding-top: 56px; text-align: center; } .asp .dn .ck { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; background: var(--cb); display: grid; place-items: center; } .asp .dn .ck svg { width: 30px; height: 30px; }
   .asp .dn h2 { margin: 0; font: 700 24px/30px Roboto, sans-serif; } .asp .dn p { margin: 8px 0 0; font: 400 15px/22px Roboto, sans-serif; color: #667085; }`;
   document.head.append(st);
@@ -120,10 +132,13 @@
   // intro → Part 1 splash → Kaira chat (first part's questions) → All done; Pause → Periodic Coach Assessment
   const KA = '<img src="../home-new/a/kaira.svg" alt="">', PEN = S('<path d="M4 20l4-1 10-10-3-3L5 16Z"/>', '#fff', 2), CHV = S('<path d="m9 6 6 6-6 6"/>', '#98A2B3', 2);
   const DOCP = S('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M12 11v6M9 14h6"/>', '#101828', 2);
+  const COA = new URLSearchParams(location.search).get('coa') !== '0';
+  const WHO = { mind: { p: 'Mind', n: 'Himval Pandya', img: '../home-new/a/coach-hab.jpg', on: true }, eat: { p: 'Eat', n: 'Vrushali Atavale', img: '../home-new/a/coach-1.jpg', pic: 'a/pic-nutrition.png', on: COA },
+    move: { p: 'Move', n: 'Bhavan Bhavsar', img: '../home-new/a/coach-4.jpg', pic: 'a/pic-movement.png', on: COA } };
   const TAG = { eat: ['#E3F4EB', '#1E7A50'], move: ['#FDF0DE', '#B86B0C'], mind: ['#EFEDFB', '#5B45D6'] };
   function run(pk, done, toBook) {
     const p = P[pk], el = document.createElement('div'); el.className = 'asx asp'; el.style.cssText = `--ac:${p.k[0]};--cb:${p.k[1]};--ct:${p.k[2]};--bt:${p.k[3]};--bd:${p.k[4]}`;
-    let md = 'intro', tab = 'a'; const ans = [];
+    let md = 'intro', tab = 'a'; const ans = [], qs = [];
     const head = () => `<div class="hd"><button data-ab aria-label="Back">${BK}</button><div><b>${p.t}</b><small>${p.s}</small></div></div>`;
     const Q = p.pq.flatMap((pt, pi) => pt.q.map(q => ({ pi, t: q[0], o: q[1] })));   // every question, with its part
     const lbl = (q, v) => v == null ? 'Skipped' : q.o === 'sc' ? AG[v] : q.o[v];
@@ -163,8 +178,14 @@
         <span class="earn"><img src="${COIN}" alt="">Earn 50 Flipcoins on completion</span></div><div class="ft"><button class="pp" data-an>Begin check-in</button></div>`;
       else if (md === 'chat') { el.innerHTML = chat(); const c = el.querySelector('.cht'); c.scrollTop = c.scrollHeight; }
       else if (md === 'hub') el.innerHTML = hub();
-      else el.innerHTML = head() + `<div class="bd"><div class="dn"><div class="ck">${S('<path d="M5 12.5l4.5 4.5L19 7.5"/>', p.k[2], 2.4)}</div><h2>All done</h2><p>Your coach will read this before your call.</p>
-        <span class="earn"><img src="${COIN}" alt="">50 FlipCoins added</span></div></div><div class="ft"><button class="pp" data-af>${toBook ? `Pick a time ${ARR}` : 'Done'}</button></div>`;
+      else { const co = WHO[pk], on = co.on;   // Assessment Submitted, as the app shows it (15 Dec)
+        el.innerHTML = `<div class="hd sb"><button data-ab aria-label="Back">${BK}</button><div><b>Assessment Submitted</b></div></div><div class="bd">
+        <div class="sub"><span class="sck">${S('<path d="M5 12.5l4.5 4.5L19 7.5"/>', '#fff', 2.6)}</span><div><b>Your ${co.p} assessment has been submitted.</b><span class="earn sm"><img src="${COIN}" alt="">+50 Flipcoins</span><p>Will be credited to you after coach reviews your assessment during consultation.</p></div></div>
+        <h4>What happens next</h4><div class="nxt"><div class="who">${on ? `<img class="av" src="${co.img}" alt="">` : `<span class="avp"><img src="${co.pic}" alt=""></span>`}<div><b>${on ? co.n : `Your ${co.p} Coach`} will review</b><p>Your assessment will be reviewed during the upcoming consultation call, and will be published after the consultation is completed.</p></div></div>
+          <div class="tip">${S('<path d="M5 5h14v10H9l-4 4Z"/>', '#667085', 1.6)}<span>Book a coach consultation to discuss your assessment and get personalised guidance.</span></div></div>
+        <h4>Ask your coach</h4><p class="hlp">Add questions or concerns here. They’ll be attached to your report so ${on ? co.n.split(' ')[0] : 'your coach'} can prepare before your call.</p>
+        <div class="askc">${qs.map(t => `<p class="aq">${t}</p>`).join('')}<textarea placeholder="e.g. Can we discuss my sleep and stress together?" rows="2"></textarea><button class="addq" data-aq>+ Add question</button></div></div>
+        <div class="ft"><button class="pp" data-af>${toBook ? 'Book Appointment' : 'Done'}</button></div>`; }
     };
     const splash = k => { const d = document.createElement('div'); d.className = 'spl'; const sub = p.pq[k] && p.pq[k].sub;
       d.innerHTML = `<small>PART ${k + 1} OF ${p.c.length}</small><span>${p.dark ? DOCP : S(IC[p.c[k][0]], p.k[0], 1.8)}</span><b>${p.c[k][1]}</b>${sub ? `<p>${sub}</p>` : ''}`; el.append(d);
@@ -181,6 +202,7 @@
       if (c('[data-pz]')) { md = 'hub'; tab = 'a'; return draw(); }
       const tb = c('[data-tb]'); if (tb) { if (tb.dataset.tb === 'x') return close(); tab = tb.dataset.tb; return draw(); }
       const hk = c('[data-hk]'); if (hk) { if (hk.dataset.hk === pk) { md = 'chat'; return draw(); } close(); return setTimeout(() => run(hk.dataset.hk, done, toBook), 300); }
+      if (c('[data-aq]')) { const ta = el.querySelector('.askc textarea'), v = ta.value.trim(); if (v) { qs.push(v); draw(); } return; }
       if (c('[data-af]')) { close(); setTimeout(done, 320); }
     });
     draw(); document.body.append(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
