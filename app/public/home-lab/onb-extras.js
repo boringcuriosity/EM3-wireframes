@@ -1,12 +1,12 @@
 /* Onboarding extras under the steps, on the Program tab only (they live in section[data-sec="onb"], after the steps frame).
-   ?oor= Orders strip: a slim way into orders, in place of the floating order bar.   e (default) | a | b | d
+   ?oor= Orders strip: a slim way into orders, in place of the floating order bar.   j (default, 15 Dec) | e | a | b | d | f h i k (kept, hidden from the panel)
    ?oul= What unlocks after: one card, refined from the mint card (15 Dec).          a | b | c | d
    When every step is done (onb.js marks .sp with .all) the root gets data-open and the locks let go, nothing is retitled. */
 (() => {
   const q = new URLSearchParams(location.search), SC = q.get('onb');
   if (!SC || SC === 'home' || q.get('ver') === 'old') return;
   const sec = document.querySelector('section[data-sec="onb"]'); if (!sec) return;
-  const OR = q.get('oor') || 'e', UL = q.get('oul') || 'd';
+  const OR = q.get('oor') || 'j', UL = q.get('oul') || 'd';
 
   const CH = '<svg class="ox-ch" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const LK = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.6" fill="currentColor"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
@@ -27,7 +27,8 @@
   .ox-or .ox-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .ox-or b { font-size: 14px; line-height: 20px; font-weight: 500; } .ox-or small { font-size: 12px; line-height: 16px; color: #667085; }
   .ox-ch { width: 16px; height: 16px; flex-shrink: 0; color: #98A2B3; }
-  .ox-orw { padding: 0 16px 112px; }   /* last on the page: room to scroll clear of the floating nav */
+  .ox-orw { padding: 0 16px; }
+  /* no extra space at the end: the Program tab already leaves 112px for the floating nav (15 Dec) */
   .ox-dv { height: 1px; margin: 24px 16px; border: 0; background: #EAECF0; } .ox-dv0 { margin-top: 8px; }   /* the steps frame ends with 16px, so 24px above the line here too */
 
   /* A. Hairline row: the orders pictogram, two lines, a chevron, between two hairlines. Quietest */
@@ -52,6 +53,14 @@
   .ox-or-e { height: 56px; padding: 0 14px 0 10px !important; border-radius: 12px; background: #fff !important; border: 1px solid #C7D7FE !important; box-shadow: 2px 2px 0 #C7D7FE; transition: transform .15s cubic-bezier(.33,1,.68,1), box-shadow .15s cubic-bezier(.33,1,.68,1); }
   .ox-or-e img { width: 36px; height: 36px; }
   .ox-or-e:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #C7D7FE; }
+
+  /* F to I: the Action tile with a little context on what orders hold (15 Dec). Same edge, shadow and press as E */
+  .ox-or-f, .ox-or-h, .ox-or-i { min-height: 64px; padding: 12px 14px 12px 10px !important; border-radius: 12px; background: #fff !important; border: 1px solid #C7D7FE !important; box-shadow: 2px 2px 0 #C7D7FE; transition: transform .15s cubic-bezier(.33,1,.68,1), box-shadow .15s cubic-bezier(.33,1,.68,1); }
+  .ox-or-f:active, .ox-or-h:active, .ox-or-i:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #C7D7FE; }
+  .ox-or-f > img, .ox-or-h > img, .ox-or-i > img { width: 36px; height: 36px; flex-shrink: 0; }
+  /* H: the three kinds as quiet words with dots, not chips, so nothing looks tappable on its own */
+  .ox-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; line-height: 16px; color: #667085; }
+  .ox-kinds em { width: 3px; height: 3px; border-radius: 50%; background: #98A2B3; font-style: normal; }
 
   /* what unlocks: shared */
   .ox-ul { padding: 0 16px; }   /* the steps frame already ends with 16px, so the card sits 16px under the last step */
@@ -90,7 +99,7 @@
 
   /* D. Horizon (refined 15 Dec): no overline, a plain heading and one line on the left; on the right the four pictograms in a soft rising arc
      over a faint lilac glow, gently tilted, partly off the bottom edge: decoration only */
-  .ox-ul-d .ox-cd { min-height: 168px; padding: 20px; background: linear-gradient(180deg, #fff 35%, #F3F6FF 100%); box-shadow: inset 0 0 0 1px #E0EAFF; }
+  .ox-ul-d .ox-cd { min-height: 168px; padding: 20px; background: linear-gradient(180deg, #fff 35%, #F3F6FF 100%); }   /* no border, so it reads as information, not a button (15 Dec) */
   .ox-ul-d .ox-h { margin-top: 0; max-width: none; font-size: 18px; line-height: 25px; text-wrap: balance; } .ox-ul-d .ox-p { margin-top: 8px; max-width: 228px; text-wrap: pretty; }   /* the heading takes the full width above the grid; the line under it runs up to the grid, 12px clear */   /* the words get the room the right side leaves */
   .ox-ul-d .ox-h, .ox-ul-d .ox-p { position: relative; z-index: 1; }
   /* the visual (15 Dec): a 2x2 grid of soft indigo squares tucked a little past the bottom right corner, one pictogram in each. Flat, no border, no shadow,
@@ -110,6 +119,13 @@
     a: `<span class="ox-ic"><img src="a/qa-orders.png" alt=""></span><span class="ox-tx">${OT}</span>${CH}`,
     b: `<span class="ox-d"><img src="a/qa-orders.png" alt=""></span><span class="ox-tx">${OT}</span>${CH}`,
     d: `<img src="a/qa-orders.png" alt="">${OT}${CH}`,
+    // with context: whatever the program includes (devices, kits, supplements) arrives as an order
+    f: `<img src="a/qa-orders.png" alt=""><span class="ox-tx">${OT}<small>Devices, kits and supplements</small></span>${CH}`,
+    h: `<img src="a/qa-orders.png" alt=""><span class="ox-tx">${OT}<span class="ox-kinds">Devices<em></em>Test kits<em></em>Supplements</span></span>${CH}`,
+    i: `<img src="a/qa-orders.png" alt=""><span class="ox-tx"><b>Track what your program sends you</b><small>Devices, kits and supplements, in one place</small></span>${CH}`,
+    // the one-line tile (f), in plainer words: you track your orders here, and devices, kits and supplements live here (15 Dec)
+    j: `<img src="a/qa-orders.png" alt=""><span class="ox-tx"><b>Track your orders</b><small>Your program’s devices, kits and supplements</small></span>${CH}`,
+    k: `<img src="a/qa-orders.png" alt=""><span class="ox-tx"><b>Track your orders here</b><small>Devices, kits, supplements and more</small></span>${CH}`,
   };
   // what unlocks after
   const lock = `<span class="ox-lk">${LK}</span>`;
@@ -126,11 +142,11 @@
   };
 
   const wrap = document.createElement('div'); wrap.className = 'ox';
-  // order (15 Dec): the steps, a hairline, the unlock card, a hairline, then orders as a utility
-  if (UF[UL]) wrap.insertAdjacentHTML('beforeend', '<hr class="ox-dv ox-dv0">');   // a hairline above the card too (15 Dec)
-  if (UF[UL]) wrap.insertAdjacentHTML('beforeend', `<div class="ox ox-ul ox-ul-${UL}" role="group" aria-label="What opens up after these steps">${UF[UL]}</div>`);
+  // order (15 Dec, revised): the steps, a hairline, orders as a utility, a hairline, then the unlock card last
+  if (UF[UL] || OF[OR]) wrap.insertAdjacentHTML('beforeend', '<hr class="ox-dv ox-dv0">');
+  if (OF[OR]) wrap.insertAdjacentHTML('beforeend', `<div class="ox-orw"><button class="ox-or ox-or-${'jk'.includes(OR) ? 'f' : OR}" aria-label="View your orders">${OF[OR]}</button></div>`);
   if (UF[UL] && OF[OR]) wrap.insertAdjacentHTML('beforeend', '<hr class="ox-dv">');
-  if (OF[OR]) wrap.insertAdjacentHTML('beforeend', `<div class="ox-orw"><button class="ox-or ox-or-${OR}" aria-label="View your orders">${OF[OR]}</button></div>`);
+  if (UF[UL]) wrap.insertAdjacentHTML('beforeend', `<div class="ox ox-ul ox-ul-${UL}" role="group" aria-label="What opens up after these steps">${UF[UL]}</div>`);
   sec.append(wrap);
 
   const or = wrap.querySelector('.ox-or');

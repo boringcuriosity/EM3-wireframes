@@ -5,7 +5,7 @@
   const band = document.querySelector('[data-sec="program"]'); if (!band) return;
   if (new URLSearchParams(location.search).get('ver') === 'old') return;   // old Home (deck's Home today slide) keeps its original program rail, no Live Sessions card
   if (new URLSearchParams(location.search).get('onb')) return;   // the onboarding layer keeps its own layout; Home after onboarding uses this section
-  const q = new URLSearchParams(location.search), S = 'abcdefghij'.includes(q.get('pss') || '-') ? q.get('pss') : 'a';
+  const q = new URLSearchParams(location.search), S = 'abcdefghijk'.includes(q.get('pss') || '-') ? q.get('pss') : 'a';
   const REF = '../v7/img/home-ref/', IMG = 'https://aztatvaprodstorage.blob.core.windows.net/goodflip/';
   const st = document.createElement('style');
   st.textContent = `
@@ -39,6 +39,13 @@
   .psx .qsec .qft { font: 400 13.16px/15.80px Roboto, sans-serif; color: #667085; } .psx .qsec .qsh { font: 700 17.55px/21.06px Roboto, sans-serif; color: #101828; margin-bottom: 4.78px; }
   .psx .qsec .qd { font: 400 13.16px/19.75px Roboto, sans-serif; color: #101828; opacity: .55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .psx .qsec .qcta { align-self: flex-start; margin-top: 16.71px; display: inline-flex; align-items: center; gap: 4.29px; background: #299D6B; padding: 4.78px 12.86px; border-radius: 19.11px; font: 700 13.16px/15.80px Roboto, sans-serif; color: #fff; white-space: nowrap; cursor: pointer; } .psx .qsec .qcta img { width: 14px; height: 14px; }
+  /* booked lab test and doctor consultation (home-lab/next-actions-states.html, 15 Dec): today's card, pictogram and name, green chevron, date strip, a step tag */
+  .psx .qsec .qts.nx { justify-content: flex-start; gap: 14px; padding: 14px 17px; }
+  .psx .nx .nxr { display: flex; align-items: center; gap: 9px; } .psx .nx .nxp { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #F9FAFB; box-shadow: inset 0 0 0 1px #F2F4F7; display: grid; place-items: center; } .psx .nx .nxp img { width: 24px; height: 24px; object-fit: contain; mix-blend-mode: multiply; }
+  .psx .nx .nxt { flex: 1; min-width: 0; } .psx .nx .nxl { font: 400 13px/16px Roboto, sans-serif; color: #667085; } .psx .nx .nxn { font: 600 16px/21px Roboto, sans-serif; color: #344054; }
+  .psx .nx .nxg { flex: none; align-self: flex-start; width: 22px; height: 22px; border-radius: 50%; background: #299D6B; display: grid; place-items: center; } .psx .nx .nxg svg { width: 13px; height: 13px; }
+  .psx .nx .nxf { display: flex; align-items: center; gap: 8px; font: 400 13px/16px Roboto, sans-serif; color: #667085; }
+  .psx .nx .nxtag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; font: 500 12px/14.4px Roboto, sans-serif; color: #039855; border: .6px solid #039855; background: linear-gradient(112.6deg, #D1FADF 3%, #ECFDF3 20%, #ECFDF3 80%, #D1FADF 97%); } .psx .nx .nxtag svg { width: 11px; height: 11px; }
   .psx .qsbar { display: flex; align-items: stretch; border-radius: 12px; border: 1px solid #FEF1C7; background: #fff; align-self: stretch; } .psx .qsbar > i { width: 12px; flex: none; border-radius: 10px 0 0 10px; background: #E7C144; }
   .psx .qsbar .qct { flex: 1; padding: 8.57px; } .psx .qsbar .qbds { display: flex; gap: 8px; flex-wrap: wrap; }
   .psx .qsbar .qbd { display: flex; align-items: center; gap: 6px; padding: 2.14px 6.43px; border-radius: 8px; background: #FEF1C7; color: #826E2D; font: 700 13.16px/15.80px Roboto, sans-serif; } .psx .qsbar .qbd svg { width: 15px; height: 15px; }
@@ -57,11 +64,20 @@
   const sec = ({ t, c = 'grey', h = '', tc = '#F57C00', coach = null, sh = '', d = '', cta = '', sb = '', ft = '' }) => { const [bg, b] = C[c];
     const ch = coach ? `<div class="qcb"><div class="qcr">${coach.img}${coach.l || coach.n ? `<div>${coach.l ? `<div class="qcl qone-line">${coach.l}</div>` : ''}${coach.n ? `<div class="qcn qone-line">${coach.n}</div>` : ''}</div>` : ''}</div>${coach.d ? `<div class="qcd qone-line">${coach.d}</div>` : ''}${sb}${ft ? `<div class="qft">${ft}</div>` : ''}</div>` : '';
     return `<div class="qslot" data-t="${t}"><div class="qcard qsec" style="border-color:${b}"><div class="qin" style="background:linear-gradient(${bg},#FFFFFF)"><img class="qwm2" src="${REF}GoodflipSecondaryCard.svg" alt=""><div class="qts">${h ? `<div class="qh qone-line" style="color:${tc}">${h}</div>` : ''}${ch}${sh ? `<div class="qsh qone-line">${sh}</div>` : ''}${d ? `<div class="qd">${d}</div>` : ''}${cta ? `<span class="qcta" data-say="${cta}">${cta}<img src="${REF}ArrowRightIcon.svg" alt=""></span>` : ''}</div></div></div></div>`; };
+  const NXCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const NXGO = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 4.5 3.5 3.5-3.5 3.5"/></svg>';
+  const nx = o => `<div class="qslot" data-t="u"><div class="qcard qsec" style="border-color:#FEF1C7" role="button" aria-label="${o.n}, ${o.tag}"><div class="qin" style="background:#fff"><img class="qwm2" src="${REF}GoodflipSecondaryCard.svg" alt=""><div class="qts nx">` +
+    `<div class="nxr"><span class="nxp"><img src="${o.pic}" alt=""></span><span class="nxt">${o.l ? `<div class="nxl">${o.l}</div>` : ''}<div class="nxn qone-line">${o.n}</div></span><span class="nxg" aria-hidden="true">${NXGO}</span></div>` +
+    sbar(o.dt, o.tm) + `<div class="nxf"><span class="nxtag">${NXCK}${o.tag}</span>${o.ft}</div></div></div></div></div>`;
   const sbar = (dt, tm) => `<div class="qsbar"><i></i><div class="qct"><div class="qbds"><span class="qbd">${CAL}${dt}</span><span class="qbd">${CLK}${tm}</span></div></div></div>`;
   // cards, by tab (u upcoming, n next actions, l live), copy as the backend sends it
   const K = {
     upZoom: sec({ t: 'u', c: 'up', coach: { img: face(1), l: 'Your Nutritionist', n: 'Sahana Chandra' }, sb: sbar('12 Dec, 2026', '03:00 PM'), cta: 'Join Your Zoom Session' }),
     upNoLink: sec({ t: 'u', c: 'up', coach: { img: face(4), l: 'Your Physiotherapist', n: 'Rahul Mehta' }, sb: sbar('14 Dec, 2026', '11:00 AM'), ft: 'Joining link will appear here when the session starts' }),
+    // after onboarding: the habit coach call booked during onboarding, same coach and time as onb.js CB (Figma Program Overview 1557:28818, 15 Dec)
+    upHab: sec({ t: 'u', c: 'up', coach: { img: '<img src="../home-new/a/coach-hab.jpg" alt="">', l: 'Your Habit Coach', n: 'Himval Pandya' }, sb: sbar('10 Dec, 2026', '10:30 AM'), ft: 'Joining link will appear here when the session starts' }),
+    upLab: nx({ pic: 'a/onb/p/04adafdf97d8.png', n: 'Diagnostic test', dt: '12 Dec, 2026', tm: '8:00 AM', tag: 'Booked', ft: 'Home collection' }),   // labelled like the coach and doctor cards (15 Dec)
+    upDoc: nx({ pic: 'a/onb/p/doctor-consult.png', l: 'Your doctor', n: 'Dr. Mohammed Afzal', dt: '16 Dec, 2026', tm: '11:15 AM', tag: 'Requested', ft: 'Video consult' }),
     upEmpty: sec({ t: 'u', c: 'grey', coach: { img: `<img class="qwide" src="${IMG}noUpcomingSession.webp" alt="" onerror="this.style.visibility='hidden'">` }, sh: 'No upcoming sessions', d: 'It is recommended to connect with your coaches every 15 days for your assessments', cta: 'Book Your Session Now' }),
     due: (img, l, n) => sec({ t: 'n', c: 'red', h: 'Consultation due', tc: '#D92D20', coach: { img: face(img), l, n, d: 'Last Session: 14 days ago' }, cta: 'Your next session is due' }),
     expired: sec({ t: 'n', c: 'grey', h: 'Your program has expired!', tc: '#101828', d: 'Your program has expired. Tap to chat with our team to renew your program', cta: 'Renew Program' }),
@@ -76,7 +92,8 @@
   // scenarios: Your Program card, then the cards in backend order; a tab with no cards is dropped
   const SC = {
     a: { main: {}, cards: [K.upEmpty, K.med, K.liveNow, K.liveNext] },   // first visit, lab and doctor booked: book a coach (No upcoming sessions) and start the medicine order; only cards the app has today
-    j: { main: {}, cards: [K.upEmpty, K.lab] },   // new member, lab to book
+    j: { main: {}, cards: [K.upEmpty, K.lab] },
+    k: { main: {}, cards: [K.upHab, K.upLab, K.upDoc, K.med] },   // after onboarding: coach, lab and doctor all booked, in that order   // right after onboarding: the habit coach call is booked, the medicine order is next   // new member, lab to book
     b: { main: {}, cards: [K.upEmpty] },   // lab booked, report not ready: the quiet gap
     c: { main: {}, cards: [K.upEmpty, K.due(1, 'Your Nutritionist', 'Sahana Chandra'), K.docReports, K.liveNext] },
     d: { main: { st: 'Active · Pause Scheduled' }, cards: [K.upZoom, K.upNoLink, K.due(2, 'Your Success Coach', 'Ananya Iyer'), K.liveNow, K.liveNext] },
@@ -87,7 +104,7 @@
     i: { main: { st: 'Expired', col: '#98A2B3' }, cards: [K.expired] } };
   const sc0 = SC[S], hasNow = sc0.cards.includes(K.liveNow), hasNext = sc0.cards.includes(K.liveNext);
   const ORD = { n: 0, u: 1 }, tOf = c => (c.match(/data-t="(\w)"/) || [])[1];
-  const sc = { main: sc0.main, cards: sc0.cards.filter(c => tOf(c) !== 'l').sort((x, y) => ORD[tOf(x)] - ORD[tOf(y)]) }, TABS = [['p', 'Your Program'], ['n', 'Next Actions'], ['u', 'Upcoming Consultations']];   // order: Your Program, Next Actions, Upcoming Consultations   // Live Sessions moved below Your Metabolic Score
+  const sc = { main: sc0.main, cards: sc0.cards.filter(c => tOf(c) !== 'l').sort((x, y) => ORD[tOf(x)] - ORD[tOf(y)]) }, TABS = [['p', 'Your Program'], ['n', 'Next Actions'], ['u', S === 'k' ? 'Upcoming Appointments' : 'Upcoming Consultations']];   // after onboarding it holds the lab test too   // order: Your Program, Next Actions, Upcoming Consultations   // Live Sessions moved below Your Metabolic Score
   const tcount = t => sc.cards.filter(c => c.includes(`data-t="${t}"`)).length;
   const badge = t => t === 'p' ? 0 : t === 'u' ? sc.cards.filter(c => c.includes('data-t="u"') && !c.includes('No upcoming sessions')).length : tcount(t);
   const tabs = TABS.filter(([t]) => t === 'p' || tcount(t));

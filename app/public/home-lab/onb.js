@@ -17,7 +17,7 @@
   // step 2, the habit coach call (?ocs=): todo | booked (assessment done) | skip (booked, assessment skipped) | live (call time) | done
   let CS = q.get('ocs') || (SC === 'done' ? 'done' : SC === 'docb' ? 'booked' : 'todo');   // off hides the step
   const N = () => CS === 'off' ? 3 : 4;
-  let CB = { coach: 'Ritika Menon', day: ['Thu', 10], slot: '10:30 AM' };
+  let CB = { coach: 'Himval Pandya', day: ['Thu', 10], slot: '10:30 AM' };
   const PROG = q.get('obp') === 'pcos'
     ? { icon: 'a/onb/pcos-ribbon.png', name: 'PCOS Management', color: '#F178B6', plan: 'GoodFlip Lite 6+1 Months - PCOS Management', dates: '9 Dec - 9 Jul' }
     : { logo: '../home-new/a/program-diabetes.png', name: 'Diabetes Management', plan: 'GoodFlip Lite 3 Months - Diabetes Care', dates: '9 Dec - 9 Mar' };
@@ -30,7 +30,7 @@
   .gsh { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147481001; max-width: 390px; margin: 0 auto; max-height: 90%; overflow-y: auto; padding: 24px 16px 30px; border-radius: 24px 24px 0 0;
     background: #fff; transform: translateY(105%); transition: transform .4s cubic-bezier(.2,.8,.2,1); font-family: Roboto, sans-serif; color: #101828; }
   .gsh.on { transform: none; }
-  .gsh .x { position: absolute; right: 16px; top: 20px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #98A2B3; display: grid; place-items: center; cursor: pointer; } .gsh .x svg { width: 14px; height: 14px; }
+  .gsh .x { position: absolute; z-index: 3; right: 16px; top: 20px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #98A2B3; display: grid; place-items: center; cursor: pointer; } .gsh .x svg { width: 14px; height: 14px; }
   .gsh .hd { display: flex; gap: 12px; padding-right: 40px; } .gsh .hd img { width: 44px; height: 44px; flex-shrink: 0; object-fit: contain; }
   .gsh h3 { margin: 2px 0 0; font: 700 18px/24px Roboto, sans-serif; } .gsh .hd p { margin: 4px 0 0; font: 400 15px/22px Roboto, sans-serif; color: #475467; }
   .gsh .tr { margin-top: 20px; padding: 14px; border-radius: 12px; background: #FFFAEB; box-shadow: inset 0 0 0 1px #FEF0C7; }
@@ -160,11 +160,14 @@
   .onb .ph .dt { margin-top: 4px; font: 400 13px/18px Roboto, sans-serif; color: #98A2B3; }
   /* a step's options (three dots): a short action list in the sheet language */
   .gsh .hd.mh { align-items: center; } .gsh .hd.mh img { width: 40px; height: 40px; } .gsh .hd.mh h3 { margin: 0; }
-  .gsh .acts { margin-top: 20px; border: 1px solid #EAECF0; border-radius: 16px; overflow: hidden; }
-  .gsh .acts button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; background: #fff; text-align: left; font-family: Roboto, sans-serif; cursor: pointer; transition: background-color .2s ease-out; }
-  .gsh .acts button + button { border-top: 1px solid #EAECF0; } .gsh .acts button:active { background: #F9FAFB; }
-  .gsh .acts .ai { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #F2F4F7; display: grid; place-items: center; } .gsh .acts .ai svg { width: 20px; height: 20px; }
-  .gsh .acts b { display: block; font: 500 16px/22px Roboto, sans-serif; color: #101828; } .gsh .acts small { display: block; margin-top: 2px; font: 400 13px/18px Roboto, sans-serif; color: #667085; }
+  /* the step's pictogram stands on its own, as on the step card, with a soft pool of light under it */
+  .gsh .hd.mh .mpic { flex: none; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #EEF4FF 0%, #F5F8FF 55%, rgba(245,248,255,0) 72%); display: grid; place-items: center; }
+  .gsh .hd.mh .mpic img { width: 40px; height: 40px; mix-blend-mode: multiply; filter: drop-shadow(0 3px 4px rgba(16,24,40,.08)); } .gsh .hd.mh p { margin: 2px 0 0; font: 400 14px/20px Roboto, sans-serif; color: #667085; }
+  .gsh .acts { margin-top: 20px; border: 1px solid #EAECF0; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 2px 2px 0 #F2F4F7; }   /* the app's letterpress card */
+  .gsh .acts button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 14px; border: 0; background: #fff; text-align: left; font-family: Roboto, sans-serif; cursor: pointer; transition: background-color .2s ease-out; }
+  .gsh .acts button + button { position: relative; } .gsh .acts button + button::before { content: ""; position: absolute; top: 0; left: 68px; right: 14px; height: 1px; background: #F2F4F7; }   /* the divider starts at the words */ .gsh .acts button:active { background: #F9FAFB; }
+  .gsh .acts .ai { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #F9FAFB; box-shadow: inset 0 0 0 1px #EAECF0; display: grid; place-items: center; } .gsh .acts .ai svg { width: 20px; height: 20px; }
+  .gsh .acts b { display: block; font: 600 15px/22px Roboto, sans-serif; color: #101828; } .gsh .acts small { display: block; margin-top: 2px; font: 400 13px/18px Roboto, sans-serif; color: #667085; }
   .gsh .acts .cv { flex: none; width: 18px; height: 18px; margin-left: auto; }
   /* skip a step: who should, a gentle note, an optional upload, then confirm */
   .gsh.sw > * { animation: gsw .35s cubic-bezier(.2,.8,.2,1) both; } @keyframes gsw { from { opacity: 0; transform: translateY(6px); } }
@@ -179,7 +182,20 @@
   .gsh .upl .ai { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #EEF4FF; display: grid; place-items: center; transition: background-color .25s ease-out; } .gsh .upl .ai svg { width: 20px; height: 20px; }
   .gsh .upl b { display: block; font: 500 15px/20px Roboto, sans-serif; color: #101828; } .gsh .upl small { display: block; margin-top: 2px; font: 400 13px/18px Roboto, sans-serif; color: #667085; }
   .gsh .upl.ok { border-style: solid; border-color: #A6E3C4; background: #F3FCF8; cursor: default; } .gsh .upl.ok .ai { background: #E6FAF1; }
-  .gsh .bt2.sk .gh { flex: 1; } .gsh .bt2.sk .go { flex: 1.25; }
+  .gsh .bt2.sk .gh { flex: 1; } .gsh .bt2.sk .go { flex: 1; }
+  /* the skip sheet */
+  .gsh .skw .sk-ic { width: 52px; height: 52px; border-radius: 16px; background: #F3FCF8; box-shadow: inset 0 0 0 1px #D1F2E2; display: grid; place-items: center; margin-bottom: 14px; }
+  .gsh .skw .sk-ic img { width: 34px; height: 34px; object-fit: contain; mix-blend-mode: multiply; }
+  .gsh .skw h3 { margin: 2px 0 0; padding-right: 40px; font: 700 20px/28px Roboto, sans-serif; color: #101828; }
+  .gsh .skw .sk-sub { margin: 4px 0 0; font: 400 15px/22px Roboto, sans-serif; color: #475467; }
+  .gsh .sk-list { margin: 20px 0 0; padding: 4px 16px; list-style: none; border-radius: 16px; background: #F9FAFB; }
+  .gsh .sk-list li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; }
+  .gsh .sk-list .ci { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #E6FAF1; display: grid; place-items: center; margin-top: 1px; } .gsh .sk-list .ci svg { width: 14px; height: 14px; }
+  .gsh .sk-list b { display: block; font: 600 15px/22px Roboto, sans-serif; color: #101828; } .gsh .sk-list li > div > span { display: block; margin-top: 2px; font: 400 14px/20px Roboto, sans-serif; color: #475467; }
+  .gsh .sk-list .sk-or { padding: 0; align-items: center; gap: 10px; } .gsh .sk-list .sk-or::before, .gsh .sk-list .sk-or::after { content: ""; flex: 1; height: 1px; background: #EAECF0; }
+  .gsh .sk-list .sk-or span { font: 500 12px/16px Roboto, sans-serif; color: #98A2B3; text-transform: uppercase; letter-spacing: .5px; }
+  .gsh .sk-nb { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 0; font: 400 14px/20px Roboto, sans-serif; color: #475467; }
+  .gsh .sk-nb b { font-weight: 600; color: #101828; } .gsh .sk-bi { flex: none; width: 20px; height: 20px; margin-top: 0; } .gsh .sk-bi svg { width: 20px; height: 20px; }
 `;
   const sty = document.createElement('style'); sty.textContent = css; document.head.append(sty);
 
@@ -382,6 +398,8 @@
     .gdt { position: absolute; right: 6px; top: 6px; z-index: 3; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; color: #667085; transition: background-color .2s ease-out; }
     .gdt:hover, .gdt:active { background: rgba(16,24,40,.05); } .gdt svg { display: block; width: 20px; height: 20px; }   /* a step's options: details, reschedule, already done */
     .jl48 > li:has(.gdt) .tl70, .jl48 > li:has(.gdt) .tt48 > b { padding-right: 26px; }
+    /* every step: pictogram top-left, beside the first line of the title (15 Dec) */
+    html.nw66 .ph .e26.v253 .jl48 > li.ux70 .ct48:not(#_):not(#_):not(#_):not(#_) { align-items: flex-start; } html.nw66 .ph .e26.v253 .jl48 > li.ux70 .ct48 > .ic48:not(#_):not(#_):not(#_):not(#_) { align-self: flex-start; margin-top: 0; }
     /* skipped: a neutral tag and a grey tick on the rail, the card stays white */
     html.nw66 .ph .e26.v253 .jl48 li.ux70 .pl70.pk80:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { box-sizing: border-box; height: auto; padding: 4px 8px; gap: 4px; border: 1px solid #D0D5DD; border-radius: 8px; background: #F9FAFB; box-shadow: none; color: #475467; font-size: 12px; line-height: 1.2; font-weight: 400; letter-spacing: .25px; }
     html.nw66 .ph .jl48 li.ux70 .pl70.pk80 .ck70:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { display: block; width: 12px; height: 12px; color: #667085; flex: none; }
@@ -453,21 +471,23 @@
   function more(t) { MT = t; sheet('more'); }
   NATIVE.more = () => {
     const s = MT === 'coach' ? CS : ST[MT], pic = { lab: LABI, coach: CPIC, doc: DOCI }[MT];
-    const row = (a, b, sm) => `<button data-gact="${a}"><span class="ai">${SV(IC[a])}</span><span><b>${b}</b><small>${sm}</small></span>${CV}</button>`;
+    const row = (a, b, sm) => `<button data-gact="${a}"><span class="ai">${SV(IC[a], '#475467')}</span><span><b>${b}</b><small>${sm}</small></span>${CV}</button>`;
     const rows = s === 'none' ? row('own', 'I already have this', MT === 'lab' ? 'My own recent report, or support booked my test' : 'A valid prescription, or support booked my call')
       : MT !== 'coach' && s === 'skip' ? row('undo', 'Undo skip', 'Bring this step back to your list')
       : row('det', 'View more details', 'Progress, timing and what comes next') + ((MT === 'coach' ? /^(booked|skip)$/.test(s) : s === 'booked') ? row('res', 'Reschedule', 'Pick another day or time') : '');
-    return `${XB}<div class="hd mh"><img src="${pic}" alt=""><div><h3>${STEPN[MT]}</h3></div></div><div class="acts">${rows}</div>`;
+    /* the step's pictogram beside its name and a friendly question; options in one white card, neutral icons (15 Dec) */
+    return `${XB}<div class="hd mh"><span class="mpic"><img src="${pic}" alt=""></span><div><h3>${STEPN[MT]}</h3><p>What would you like to do?</p></div></div><div class="acts">${rows}</div>`;
   };
   const TK = SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>', '#299D6B').replace('stroke-width="1.8"', 'stroke-width="2.6"');
+  /* skipping a step (15 Dec): title top left, close top right, the two reasons in one quiet card, a soft nudge, two buttons. No upload here */
   NATIVE.skp = () => {
     const lab = MT === 'lab', it = (b, sm) => `<li><span class="ci">${TK}</span><div><b>${b}</b><span>${sm}</span></div></li>`;
-    return `${XB}<div class="hd"><img src="${lab ? LABI : DOCI}" alt=""><div><h3>Skip the ${lab ? 'lab test' : 'doctor consultation'}?</h3><p>Only skip it if one of these is true for you.</p></div></div>
-      <ul class="chk">${lab ? it('You have a recent lab report', 'Your own report, still valid and not expired') : it('You have a valid prescription', 'From your doctor, not expired, and handy to share')}
-        <span class="or">OR</span>${it('Support already booked it', `The GoodFlip support team booked your ${lab ? 'lab test' : 'consultation'} for you`)}</ul>
-      <p class="nb"><b>Not sure?</b> Keep this step. ${lab ? 'Your doctor and your Metabolic Score both use this report.' : "Your care plan is built on your doctor's advice."}</p>
-      ${UP[MT] ? upOk() : `<button class="upl" data-gup><span class="ai">${SV('<path d="M12 15V4m-4.5 4.5L12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', '#444CE7')}</span><span><b>Upload your ${lab ? 'report' : 'prescription'}</b><small>Optional. Your doctor and coach can see it.</small></span></button>`}
-      <div class="bt2 sk"><button class="gh" data-gx>Keep this step</button><button class="go" data-gskp>Yes, skip this step</button></div>`;
+    const BULB = SV('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/>', '#B54708');
+    return `${XB}<div class="skw"><h3>Skip the ${lab ? 'lab test' : 'doctor consultation'}?</h3><p class="sk-sub">You can skip it if either of these is true for you.</p>
+      <ul class="sk-list">${lab ? it('You have a recent lab report', 'Your own report, still valid') : it('You have a valid prescription', 'From your doctor and not expired')}
+        <li class="sk-or" aria-hidden="true"><span>or</span></li>${it('Support already booked it', `GoodFlip support booked your ${lab ? 'lab test' : 'consultation'} for you`)}</ul>
+      <p class="sk-nb"><span class="sk-bi">${BULB}</span><span><b>Not sure?</b> Keep this step. ${lab ? 'Your doctor and your Metabolic Score both use this report.' : "Your care plan is built on your doctor's advice."}</span></p>
+      <div class="bt2 sk"><button class="gh" data-gx>Keep this step</button><button class="go" data-gskp>Yes, skip it</button></div></div>`;
   };
   const upOk = () => `<div class="upl ok"><span class="ai">${TK}</span><span><b>${MT === 'lab' ? 'Lab report' : 'Prescription'} uploaded</b><small>${MT === 'lab' ? 'my-lab-report.pdf' : 'prescription.pdf'}</small></span></div>`;
   const BK = '<svg viewBox="0 0 24 24" fill="none" stroke="#101828" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>';

@@ -5,7 +5,7 @@
   const q = new URLSearchParams(location.search); if (!q.get('cbk') && !q.get('onb')) return;   // onboarding books its habit coach here too (openCoachBook)
   if (!window.toast) document.head.append(Object.assign(document.createElement('script'), { src: 'toast.js' }));
   const KEY = { 'Diet coach': 'nut', 'Exercise coach': 'phy', 'Success coach': 'psy' };
-  const C = { nut: ['Diet Coach', 'Sahana Chandra'], phy: ['Exercise Coach', 'Siddharth Rao'], psy: ['Success Coach', 'Ananya Iyer'], hab: ['Habit Coach', 'Ritika Menon'] };
+  const C = { nut: ['Diet Coach', 'Sahana Chandra'], phy: ['Exercise Coach', 'Siddharth Rao'], psy: ['Success Coach', 'Ananya Iyer'], hab: ['Habit Coach', 'Himval Pandya'] };
   const DAYS = [['Wed', 9], ['Thu', 10], ['Fri', 11], ['Sat', 12], ['Sun', 13], ['Mon', 14], ['Tue', 15]];   // ponytail: today is Wed 9 Dec 2026
   const SL = { MORNING: ['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM'], AFTERNOON: ['12:30 PM', '2:00 PM', '3:30 PM'], EVENING: ['5:00 PM', '5:30 PM', '6:00 PM', '7:30 PM'] };
   const st = document.createElement('style');

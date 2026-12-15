@@ -157,11 +157,12 @@
     ['ocs', 'Habit coach', [['off', 'Step off'], ['todo', 'Not done'], ['booked', 'Booked'], ['skip', 'Booked, no assessment'], ['live', 'Call time'], ['done', 'Done']]],
     ['om', 'Metabolic Score', [['none', 'Not done'], ['done', 'Done']]],
     ['od', 'Doctor consultation', [['none', 'Not done'], ['booked', 'Booked'], ['done', 'Done'], ['skip', 'Skipped']]],
-    ['oor', 'Orders strip', [['e', 'Action tile'], ['a', 'Hairline row'], ['b', 'Soft pill'], ['d', 'Text link']]],   // onb-extras.js
+    // orders strip: j is the pick (15 Dec), so its chips are hidden; ?oor= still switches it
     ['oul', 'What unlocks after', [['d', 'Horizon'], ['a', 'Quiet centre'], ['b', 'Two by two'], ['c', 'One sentence']]],
     ['onb', 'After onboarding', [['home', 'Home']]],
-    ['obp', 'Program', [['diabetes', 'Diabetes'], ['pcos', 'PCOS']]]];
-  const DV = { onb: 'welcome', ol: 'none', ocs: 'todo', om: 'none', od: 'none', obp: 'diabetes', oor: 'e', oul: 'd' };
+    // Program (Diabetes, PCOS) hidden from the panel, 15 Dec; ?obp=pcos still switches it
+  ];
+  const DV = { onb: 'welcome', ol: 'none', ocs: 'todo', om: 'none', od: 'none', obp: 'diabetes', oor: 'j', oul: 'd' };
   const TR = [['1', 'Tour on'], ['0', 'Off']];   // the Home tour, Program steps only (Your Program, Next Actions, Upcoming Consultations, Quick actions)
   const glass = document.getElementById('glass'), fr = document.createElement('iframe'); fr.title = 'Home with onboarding'; glass.prepend(fr);
   const PATCH = `.gf-status{height:${getComputedStyle(document.documentElement).getPropertyValue('--status-h').trim()} !important} .gf-status>*{visibility:hidden !important} html{scrollbar-width:none !important} html::-webkit-scrollbar{display:none !important}`;
@@ -170,7 +171,7 @@
   function go() {
     const p = P(), v = k => p.get(k) || DV[k], sc = v('onb');
     const tr = p.get('tour') === '0' ? '0' : '1';
-    const src = sc === 'home' ? `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1${tr !== '0' ? '&htour=1&hts=prog' : ''}`   // onboarding done: plain Home, coaches pending
+    const src = sc === 'home' ? `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1&pss=k${tr !== '0' ? '&htour=1&hts=prog' : ''}`   // onboarding done: plain Home, coaches pending
       : `screen.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&onb=${sc}&ol=${v('ol')}&ocs=${v('ocs')}&om=${v('om')}&od=${v('od')}${v('obp') === 'pcos' ? '&obp=pcos' : ''}${['oor', 'oul'].map(k => v(k) ? `&${k}=${v(k)}` : '').join('')}`;
     fr.src = src; document.getElementById('bare').href = src;
     document.getElementById('ctl').innerHTML = CTL.map(([k, t, cs]) => `<div class="grp"><h2>${t}</h2><div class="chips">${cs.map(([val, l]) => `<label class="chip"><input type="radio" name="${t}" data-k="${k}" value="${val}" ${v(k) === val ? 'checked' : ''}>${l}</label>`).join('')}</div></div>`).join('');
