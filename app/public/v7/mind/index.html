@@ -872,11 +872,20 @@ if (window.MVOFF.all) document.write("<style>#railSect[hidden]{display:none}#rai
   .dsd[disabled] { cursor: default; }
   .dsn { font-size: 12px; font-weight: 600; color: var(--g-700); line-height: 16px; }
   .dsd[disabled] .dsn { color: var(--g-300); }
+  .dsd.fut .dsn { color: var(--g-400); font-weight: 500; }
   .dsd.today .dsn { color: var(--g-900); font-weight: 700; }
   .dsd.sel { background: var(--brand-50); box-shadow: inset 0 0 0 1.5px var(--brand-600); }
   .dsd.sel:hover { background: var(--brand-50); }
+  /* today keeps a neutral grey box while another day is picked: grey, so it never reads as the green picked box (15 Dec) */
+  .dsd.today:not(.sel), .dsd.today:not(.sel):hover { background: var(--g-50); box-shadow: inset 0 0 0 1px var(--g-300); }
   .dsblank { min-height: 62px; }
   .dsl { margin: 0; padding: 24px 0 16px; font-size: 12px; line-height: 18px; color: var(--g-400); text-align: center; }
+  /* the key: small copies of the grid's own marks beside plain words, as on Move (move/index.html legend(), 15 Dec) */
+  .dslg { padding: 12px 0 12px; font-size: 12px; line-height: 16px; color: var(--g-600); }
+  .dslg svg, .dslg .dsmed { width: 20px; height: 20px; flex: none; }
+  .dslg.grid2 { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px 24px; }
+  .dslg.grid2 span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--g-700); }
+  .dslg .dsdot { width: 8px; height: 8px; margin: 6px; flex: none; }
   .dsmsg { text-align: center; padding: 24px 8px 8px; }
   .dsmsg p { margin: 0; font-size: 14px; line-height: 21px; color: var(--g-600); }
   /* an error is not a brand moment: Retry is a plain secondary */
@@ -1668,7 +1677,9 @@ function dayLabel(y, m, d) {
   return WDAY[new Date(dts(y, m, d)).getUTCDay()] + ", " + d + " " + SHORT[m - 1];
 }
 /* which page state a day opens into */
-var STATE_FOR = { today: "mid", scored: "past", missed: "missed", preplan: "noplan" };
+var STATE_FOR = { today: "mid", scored: "past", missed: "missed", preplan: "noplan", future: "future" };
+/* a day ahead can be opened to see its plan, up to a year out; nothing on it can be logged (variants/future.js) */
+var AHEAD_TS = TODAY_TS + 365 * DAY_MS;   /* up to a year ahead (15 Dec) */
 
 /* The day the page is actually showing. Usually ?date, but a bare ?state=past
    or ?state=missed names its day in the chip alone, and the week strip and the
@@ -1757,7 +1768,7 @@ document.getElementById("dayLabel").textContent = S.day;
     var k = dayKind(y, m, d);
     /* today's ring is the live Rhythm, in Rhythm's gold (the gauge's 700); before a plan, and for free users, there is no score, so no rings at all */
     var sc = k === "today" ? window.MVMOM && window.MVMOM.score() : CAL.score[dkey(y, m, d)];
-    var off = k === "future" || k === "before";
+    var off = k === "before" || (k === "future" && dts(y, m, d) > AHEAD_TS);
     var sel = VIEW.y === y && VIEW.m === m && VIEW.d === d && !off;
     /* before a plan (?state=noplan…) and for free users (?state=free) no day has a score: a night with sleep logged is a dot,
        today with nothing yet a hollow dot, a day ahead nothing. ponytail: past days are all read as logged; real history comes with real data */
@@ -1767,15 +1778,15 @@ document.getElementById("dayLabel").textContent = S.day;
     var vis = pre ? '<span class="dsdot"></span>'
       : NP && off ? '<span class="dsdot" style="visibility:hidden"></span>'
       : NP ? '<span class="dsdot hollow"></span>'
-      : off ? ring(0, { faint: true })
+      : off || k === "future" ? ring(0, { faint: true })
       : k === "missed" ? ring(0, { open: true })
       /* a day at 80% or more earned the medal, so the calendar shows it, small and without its ribbon */
       : sc >= 80 ? '<img class="dsmed" src="' + window.MV_MEDAL.src + '" alt="">'
       : ring(sc / 100, { full: sc >= 100 });
-    var says = k === "future" ? "not yet" : k === "before" ? "before you joined"
+    var says = k === "future" ? "coming up, see the plan" : k === "before" ? "before you joined"
       : pre ? (NP ? "sleep logged" : "logged before your plan") : k === "missed" || NP ? "nothing logged"
       : "Rhythm " + sc + " out of 100" + (sc >= 80 ? ", medal earned" : "");
-    return '<button class="dsd' + (k === "today" ? " today" : "") + (sel ? " sel" : "") + '"' + (off ? " disabled" : "") +
+    return '<button class="dsd' + (k === "today" ? " today" : k === "future" ? " fut" : "") + (sel ? " sel" : "") + '"' + (off ? " disabled" : "") +
       ' data-d="' + d + '" aria-label="' + d + " " + MONTHS[m - 1] + ", " + says + '"' + (sel ? ' aria-current="date"' : "") + '>' +
       '<span class="dsn">' + d + "</span>" + vis + "</button>";
   }
@@ -1793,7 +1804,7 @@ document.getElementById("dayLabel").textContent = S.day;
   function draw() {
     monthEl.textContent = MONTHS[SHOW.m - 1] + " " + SHOW.y;
     dsPrev.disabled = dts(SHOW.y, SHOW.m, 1) <= dts(CAL.join.y, CAL.join.m, 1);
-    dsNext.disabled = dts(SHOW.y, SHOW.m, 1) >= dts(CAL.today.y, CAL.today.m, 1);
+    dsNext.disabled = dts(SHOW.y, SHOW.m + 1, 1) > AHEAD_TS;
 
     if (mode === "loading") {
       var sh = "";
@@ -1812,14 +1823,15 @@ document.getElementById("dayLabel").textContent = S.day;
     }
     /* the key says what the marks mean for this person: rings and the medal only where there is a score */
     var M0 = window.MDPLAN;
-    bodyEl.innerHTML = grid() + '<p class="dsl">' + (M0 && M0.free ? "A dot is a night with sleep logged. Pick a day to see it."
-      : M0 && M0.noplan ? "A dot is a night with sleep logged. Your Rhythm rings start once your coach sets your plan."
-      : "The ring is your Rhythm out of 100. A medal is a day at 80% or more. A dashed ring is a day with nothing logged.") + "</p>";
+    var k = function (mark, words) { return "<span>" + mark + words + "</span>"; }, dot = '<span class="dsdot"></span>';
+    bodyEl.innerHTML = grid() + '<div class="dslg grid2">' + (M0 && (M0.free || M0.noplan)
+      ? k(dot, "Sleep logged") + k('<span class="dsdot hollow"></span>', "Nothing logged")
+      : k(ring(.6), "Rhythm so far") + k('<img class="dsmed" src="' + window.MV_MEDAL.src + '" alt="">', "Medal at 80% or more") + k(ring(0, { open: true }), "Nothing logged") + k(dot, "Logged before your plan")) + "</div>";
   }
 
   function go(y, m, d) {
     var k = dayKind(y, m, d);
-    if (k === "future" || k === "before") return;
+    if (k === "before" || (k === "future" && dts(y, m, d) > AHEAD_TS)) return;
     var q = new URLSearchParams(location.search);
     /* free users and people waiting for a plan stay who they are on any day; only plan users' days carry a scored state */
     var who = /^(free|noplan)/.test(q.get("state") || "") ? (/^free/.test(q.get("state")) ? "free" : "noplan") : "";
@@ -1835,7 +1847,7 @@ document.getElementById("dayLabel").textContent = S.day;
 
   /* the chip: back a day, forward a day, and the label opens the month */
   prevDay.disabled = dts(VIEW.y, VIEW.m, VIEW.d) - DAY_MS < JOIN_TS;
-  nextDay.disabled = !S.next;
+  nextDay.disabled = dts(VIEW.y, VIEW.m, VIEW.d) + DAY_MS > AHEAD_TS;
   prevDay.onclick = function () { step(-1); };
   nextDay.onclick = function () { step(1); };
 
@@ -1919,7 +1931,10 @@ function loadScripts(list, done) {
 /* ---------- the plate ---------- */
 (function () {
   /* a free user has no score, so the stage stands down and the day starts at the macros */
-  if (S.free) { document.getElementById("stage").hidden = true; return; }
+  /* ?vfree= (v7/free-score) keeps the stage for a free user, locked, or with a sample score behind glass (vfree=2) */
+  var VFREE = S.free ? (location.search.match(/[?&]vfree=(\w+)/) || [])[1] : null;
+  if (S.free && (!VFREE || VFREE === "4" || VFREE === "7")) { document.getElementById("stage").hidden = true; return; }
+  if (VFREE === "2") S.hero.score = 68;
   var name = Q.get("hero") || "cloud";   /* Cloud Drop is the score everywhere; the Plate is retired */
   if (name === "plate") name = "cloud";
   var el = document.getElementById("hero");
@@ -2497,6 +2512,8 @@ function loadScripts(list, done) {
       [IC('<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>'), "Your coach will look at this before building your mind plan."],
       [IC('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'), "Your Rhythm score unlocks after your first Mind Coach consultation, once your coach assigns you a plan."]
     ].map(function (r) { return '<div class="erow"><span class="ic">' + r[0] + '</span><span class="t">' + r[1] + "</span></div>"; }).join("") + "</div></div>" : "";
+  /* a free user (locked score, ?vfree=) has no coach: the section that introduces one stands down */
+  if (S.free) SECS = SECS.filter(function (x) { return !x.coach; });
   var secs = FIRST + SECS.map(function (x, i) {
     return (i || FIRST ? '<hr class="edash">' : "") + '<div class="esec"><h5>' + x.h + "</h5>" +
       (x.f ? '<p class="eformula">' + x.f + "</p>" : "") +
@@ -2512,7 +2529,7 @@ function loadScripts(list, done) {
     '<div class="shead"><h4 id="est-suff">Rhythm</h4>' +
       '<button class="x" id="esX" aria-label="Close">' + XICON + "</button></div>" +
     /* nothing logged yet, so no tiles of zeros (as Eat) */
-    '<div class="sbody">' + hero + (M.mode === "hide" ? "" : card) + secs + "</div></div>";
+    '<div class="sbody">' + hero + (M.mode === "hide" || S.free ? "" : card) + secs + "</div></div>";
 
   var sheet = document.getElementById("es-suff");
   var open = function () {
@@ -3910,7 +3927,8 @@ function mealsIn() {
 </script>
 <script src="/move/kaira-sheet.js?v=7"></script>
 <script src="/v7/mind/rhythm-say.js?v=1"></script>
-<script src="/v7/mind/rhythm.js?v=14"></script>
+<script src="/v7/mind/variants/future.js?v=3"></script>
+<script src="/v7/mind/rhythm.js?v=15"></script>
 <script src="/v7/mind/tray.js?v=3"></script>
 <script>
   /* Every bottom sheet reads at 15px or more (17 Nov 2026). Sheets come from many places (the screen's own, the breathing
@@ -3946,5 +3964,8 @@ function mealsIn() {
   b.addEventListener("click", function (e) { e.stopImmediatePropagation(); history.back(); }, true);
 })();
 </script>
+<script src="/v7/future/say.js" defer></script>
+<script src="/v7/free-score/free.js" defer></script>
+<script src="/v7/plan-pdf/pdf.js" defer></script>
 </body>
 </html>

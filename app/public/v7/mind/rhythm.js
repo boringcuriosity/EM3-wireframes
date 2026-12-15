@@ -93,7 +93,7 @@
   };
 
   /* before a plan there is no score: the hero keeps its padlock and nothing is set */
-  var last = M.noplan ? null : score() || 0, said = false;
+  var last = M.noplan ? null : window.MDFUT ? 0 : score() || 0, said = false;   /* a day ahead sits at 0 (variants/future.js) */
   (function first(tries) {
     if (M.noplan) { if (window.paintMacros) tiles(); else if (tries < 50) setTimeout(function () { first(tries + 1); }, 100); return; }   /* the two tiles, painted once the rail can be */
     if (window.setHeroScore && last != null) { window.setHeroScore(last); return; }
@@ -107,7 +107,7 @@
   function intro() {
     var cm = document.getElementById("cm"); if (!cm || !window.GFSay || !window.GFSay.show || M.noplan) return;
     cm.classList.add("said");
-    window.GFSay.show(M.logged()
+    window.GFSay.show(window.MDFUT ? { lead: window.MDFUT.line, rest: "", delta: "", tone: "calm" } : M.logged()
       ? { lead: "Keep going through your day to grow your Rhythm.", rest: "", delta: "", tone: "calm" }
       : { lead: "Log last night’s sleep to start today’s Rhythm.", rest: "", delta: "", tone: "calm" });
   }
@@ -125,6 +125,7 @@
 
   var t = 0, coinDay = Object.keys(M.S.br || {}).some(function (k) { return M.S.br[k]; });   /* breathing already done at load earned today's coin earlier */
   function update() {
+    if (window.MDFUT) return;   /* nothing is logged on a day ahead */
     var n = score();
     tiles();   /* before a plan the tiles still follow what is logged; there is just no score */
     if (n == null) return;

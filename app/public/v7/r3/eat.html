@@ -867,8 +867,16 @@
   .dsd.today .dsn { color: var(--g-900); font-weight: 700; }
   .dsd.sel { background: var(--brand-50); box-shadow: inset 0 0 0 1.5px var(--brand-600); }
   .dsd.sel:hover { background: var(--brand-50); }
+  /* today keeps a neutral grey box while another day is picked: grey, so it never reads as the green picked box (15 Dec) */
+  .dsd.today:not(.sel), .dsd.today:not(.sel):hover { background: var(--g-50); box-shadow: inset 0 0 0 1px var(--g-300); }
   .dsblank { min-height: 62px; }
   .dsl { margin: 0; padding: 24px 0 16px; font-size: 12px; line-height: 18px; color: var(--g-400); text-align: center; }
+  /* the key: small copies of the grid's own marks beside plain words, as on Move (move/index.html legend(), 15 Dec) */
+  .dslg { padding: 12px 0 12px; font-size: 12px; line-height: 16px; color: var(--g-600); }
+  .dslg svg, .dslg .dsmed { width: 20px; height: 20px; flex: none; }
+  .dslg.grid2 { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px 24px; }
+  .dslg.grid2 span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--g-700); }
+  .dslg .dsdot { width: 8px; height: 8px; margin: 6px; flex: none; }
   .dsmsg { text-align: center; padding: 24px 8px 8px; }
   .dsmsg p { margin: 0; font-size: 14px; line-height: 21px; color: var(--g-600); }
   /* an error is not a brand moment: Retry is a plain secondary */
@@ -1456,6 +1464,16 @@ var STATES = {
     kaira: { say: KAIRA.free, act: "log" },
     diary: { mode: "free", title: "Your meals", count: "", logged: false }
   },
+  /* a day ahead (?state=future&date=, up to a year out): the plan to read, nothing logged, nothing to tick.
+     Read-only the same way a past day is (diary.mode "past"); v7/r3/future.js and /v7/future/orb.js do the rest */
+  future: {
+    day: "Thu, 17 Sep", next: true,
+    hero: { score: 0, mealsIn: 0, mealSlots: 6 },
+    macros: { mode: "targets", title: "What shaped your score?", v: [[0, 95], [0, 238], [0, 63], [0, 30]] },
+    cal: { mode: "goal", goal: 1900 },
+    kaira: { say: "This day hasn\u2019t started yet. Have a look at your plan.", act: "log" },
+    diary: { mode: "past", title: "Your meals", count: "", logged: "none" }
+  },
   past: {
     day: "Mon, 14 Sep", next: true,
     hero: { score: 61, mealsIn: 6, mealSlots: 6, dateLabel: "Monday, 14 Sep" },
@@ -1578,7 +1596,9 @@ function dayLabel(y, m, d) {
   return WDAY[new Date(dts(y, m, d)).getUTCDay()] + ", " + d + " " + SHORT[m - 1];
 }
 /* which page state a day opens into */
-var STATE_FOR = { today: "mid", scored: "past", missed: "missed", preplan: "noplan" };
+var STATE_FOR = { today: "mid", scored: "past", missed: "missed", preplan: "noplan", future: "future" };
+/* a day ahead opens to read its plan, up to a year out, as Move and Mind (v7/r3/future.js) */
+var AHEAD_TS = TODAY_TS + 365 * DAY_MS;   /* up to a year ahead (15 Dec) */
 
 /* The day the page is actually showing. Usually ?date, but a bare ?state=past
    or ?state=missed names its day in the chip alone, and the week strip and the
@@ -1666,15 +1686,15 @@ document.getElementById("dayLabel").textContent = S.day;
   function cell(y, m, d) {
     var k = dayKind(y, m, d);
     var sc = CAL.score[dkey(y, m, d)];
-    var off = k === "future" || k === "before";
+    var off = k === "before" || (k === "future" && dts(y, m, d) > AHEAD_TS);
     var sel = VIEW.y === y && VIEW.m === m && VIEW.d === d && !off;
     var vis = k === "preplan" ? '<span class="dsdot"></span>'
-      : off ? ring(0, { faint: true })
+      : off || k === "future" ? ring(0, { faint: true })
       : k === "missed" ? ring(0, { open: true })
       /* a day at 80% or more earned the medal, so the calendar shows it, small and without its ribbon */
       : sc >= 80 ? '<img class="dsmed" src="../icons/badge/simple/heart-apple.svg" alt="">'
       : ring(sc / 100, { full: sc >= 100 });
-    var says = k === "future" ? "not yet" : k === "before" ? "before you joined"
+    var says = k === "future" ? (off ? "not yet" : "coming up, see the plan") : k === "before" ? "before you joined"
       : k === "preplan" ? "logged, before your plan" : k === "missed" ? "nothing logged"
       : sc + " out of 100" + (sc >= 80 ? ", medal earned" : "");
     return '<button class="dsd' + (k === "today" ? " today" : "") + (sel ? " sel" : "") + '"' + (off ? " disabled" : "") +
@@ -1695,7 +1715,7 @@ document.getElementById("dayLabel").textContent = S.day;
   function draw() {
     monthEl.textContent = MONTHS[SHOW.m - 1] + " " + SHOW.y;
     dsPrev.disabled = dts(SHOW.y, SHOW.m, 1) <= dts(CAL.join.y, CAL.join.m, 1);
-    dsNext.disabled = dts(SHOW.y, SHOW.m, 1) >= dts(CAL.today.y, CAL.today.m, 1);
+    dsNext.disabled = dts(SHOW.y, SHOW.m + 1, 1) > AHEAD_TS;
 
     if (mode === "loading") {
       var sh = "";
@@ -1712,15 +1732,17 @@ document.getElementById("dayLabel").textContent = S.day;
       document.getElementById("dsRetry").onclick = function () { mode = "grid"; draw(); };
       return;
     }
-    bodyEl.innerHTML = grid() +
-      '<p class="dsl">The ring is your nutrition sufficiency out of 100. A medal is a day at 80% or more.</p>';
+    var k = function (mark, words) { return "<span>" + mark + words + "</span>"; };
+    bodyEl.innerHTML = grid() + '<div class="dslg grid2">' + k(ring(.6), "Sufficiency so far") + k('<img class="dsmed" src="../icons/badge/simple/heart-apple.svg" alt="">', "Medal at 80% or more") +
+      k(ring(0, { open: true }), "Nothing logged") + k('<span class="dsdot"></span>', "Logged before your plan") + "</div>";
   }
 
   function go(y, m, d) {
     var k = dayKind(y, m, d);
-    if (k === "future" || k === "before") return;
+    if (k === "before" || (k === "future" && dts(y, m, d) > AHEAD_TS)) return;
     var q = new URLSearchParams(location.search);
-    q.set("state", STATE_FOR[k]);
+    /* without a plan, a day ahead has no plan either: it stays a no-plan day (v7/future/say.js) */
+    q.set("state", k === "future" && /^noplan/.test(NAME) ? "noplanempty" : k === "future" && /^free/.test(NAME) ? "freeempty" : STATE_FOR[k]);
     if (k === "today") q.delete("date"); else q.set("date", dkey(y, m, d));
     q.delete("sheet");
     location.search = q.toString();
@@ -1732,7 +1754,7 @@ document.getElementById("dayLabel").textContent = S.day;
 
   /* the chip: back a day, forward a day, and the label opens the month */
   prevDay.disabled = dts(VIEW.y, VIEW.m, VIEW.d) - DAY_MS < JOIN_TS;
-  nextDay.disabled = !S.next;
+  nextDay.disabled = dts(VIEW.y, VIEW.m, VIEW.d) + DAY_MS > AHEAD_TS;
   prevDay.onclick = function () { step(-1); };
   nextDay.onclick = function () { step(1); };
 
@@ -1815,7 +1837,10 @@ function loadScripts(list, done) {
 /* ---------- the plate ---------- */
 (function () {
   /* a free user has no score, so the stage stands down and the day starts at the macros */
-  if (S.free) { document.getElementById("stage").hidden = true; return; }
+  /* ?vfree= (v7/free-score) keeps the stage for a free user, locked, or with a sample score behind glass (vfree=2) */
+  var VFREE = S.free ? (location.search.match(/[?&]vfree=(\w+)/) || [])[1] : null;
+  if (S.free && (!VFREE || VFREE === "4" || VFREE === "7")) { document.getElementById("stage").hidden = true; return; }
+  if (VFREE === "2") S.hero.score = 68;
   var name = Q.get("hero") || "cloud";   /* Cloud Drop is the score everywhere; the Plate is retired */
   if (name === "plate") name = "cloud";
   var el = document.getElementById("hero");
@@ -2383,6 +2408,8 @@ function loadScripts(list, done) {
       [IC('<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>'), "Your coach will look at this before building your Eat plan."],
       [IC('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'), "Your Nutrition sufficiency score unlocks after your first Eat Coach consultation, once your coach assigns you a plan."]
     ].map(function (r) { return '<div class="erow"><span class="ic">' + r[0] + '</span><span class="t">' + r[1] + "</span></div>"; }).join("") + "</div></div>" : "";
+  /* a free user (locked score, ?vfree=) has no coach: the section that introduces one stands down */
+  if (S.free) SECS = SECS.filter(function (x) { return !x.coach; });
   var secs = FIRST + SECS.map(function (x, i) {
     return (i || FIRST ? '<hr class="edash">' : "") + '<div class="esec"><h5>' + x.h + "</h5>" +
       (x.f ? '<p class="eformula">' + x.f + "</p>" : "") +
@@ -2396,7 +2423,7 @@ function loadScripts(list, done) {
     '<div class="shead"><h4 id="est-suff">Nutrition sufficiency</h4>' +
       '<button class="x" id="esX" aria-label="Close">' + XICON + "</button></div>" +
     /* nothing logged yet, so no intake card of zeros */
-    '<div class="sbody">' + hero + (M.mode === "hide" ? "" : card) + secs + "</div>" +
+    '<div class="sbody">' + hero + (M.mode === "hide" || S.free ? "" : card) + secs + "</div>" +
     '<div class="sfoot"><button class="ecta" id="esAsk">Ask KAIRA more about this' + ARR + "</button></div></div>";
 
   var sheet = document.getElementById("es-suff");
@@ -2532,8 +2559,9 @@ var MEALS = [
 /* ?tips=read: tips as coaches actually write them, long paragraphs of how-to.
    Breakfast and bedtime text is adapted from prod diet templates (moong dal chilla, GLP 2).
    One instruction block per meal: a coach's paragraphs live in one tip, split by \n in the sheet. */
-var TIPREAD = new URLSearchParams(location.search).get("tips") === "read";
-if (TIPREAD) {
+/* tips read as 3-line Instructions with Read more by default; ?tips=tick brings back the tick list, ?tips=read swaps in long coach text (15 Dec) */
+var TIPREAD = new URLSearchParams(location.search).get("tips") !== "tick";
+if (new URLSearchParams(location.search).get("tips") === "read") {
   MEALS[1].tips = [
     { title: "How to make the chilla softer and higher in protein", tip: "Soak moong dal for 4 to 6 hours, or overnight, and grind it into a smooth batter with ginger and a green chilli. Mix in grated lauki or chopped onion and tomato. Spread it thin on a hot tawa with half a spoon of oil and cook both sides until golden.\n\nServe it with green chutney or curd rather than sauce. If you are short of time, keep the batter in the fridge for up to 2 days.\n\nStart with the protein and the curd, then the chilla. Eating protein first slows how fast the carbs reach your blood, so your sugar rises more gently after breakfast. Finish within 20 minutes rather than grazing through the morning." }
   ];
@@ -2834,7 +2862,7 @@ function body(m) {
   h += elseRow(m);
   if (m.tips && TIPREAD) {
     /* one block per meal: however many tips the coach wrote, they read as one set of instructions */
-    var all = m.tips.map(function (t) { return t.tip; }).join("\n\n");
+    var all = m.tips.map(function (t) { return (t.title ? t.title + ".\n" : "") + t.tip; }).join("\n\n");
     /* the card's 3 lines run the text on, so a short line never leaves a gap
        before Read more; the sheet keeps the coach's line breaks */
     var flat = all.replace(/([^.!?:,;])?\s*\n+\s*/g, function (_, c) { return c ? c + ". " : " "; });
@@ -3809,5 +3837,9 @@ function mealsIn() {
   b.addEventListener("click", function (e) { e.stopImmediatePropagation(); history.back(); }, true);
 })();
 </script>
+<script src="/v7/r3/future.js" defer></script>
+<script src="/v7/future/say.js" defer></script>
+<script src="/v7/free-score/free.js" defer></script>
+<script src="/v7/plan-pdf/pdf.js" defer></script>
 </body>
 </html>

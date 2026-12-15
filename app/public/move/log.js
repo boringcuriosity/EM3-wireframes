@@ -138,22 +138,33 @@
      ponytail: the request lives in sessionStorage; the real app sends it to the coach chat */
   var ASKED = {};
   try { ASKED = JSON.parse(sessionStorage.getItem("mvAsked") || "{}"); } catch (e) {}
-  var CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.7A8 8 0 1 1 21 12Z"/></svg>';
+  var CHAT = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path fill="currentColor" d="M10 1.667a8.333 8.333 0 1 1-3.823 15.74l-3.188.889a1.042 1.042 0 0 1-1.283-1.284l.89-3.185A8.333 8.333 0 0 1 10 1.667m0 1.25a7.083 7.083 0 0 0-6.19 10.53l.126.226-.927 3.32 3.322-.927.225.125A7.083 7.083 0 1 0 10 2.916m-2.708 7.916h3.748a.625.625 0 0 1 .085 1.245l-.085.005H7.292a.625.625 0 0 1-.085-1.244zh3.748zm0-2.916h5.42a.625.625 0 0 1 .085 1.244l-.085.005h-5.42a.625.625 0 0 1-.085-1.244zh5.42z"/></svg>';
   var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   function msg(n) { return "Hi, could you add " + n + " to my exercise list? I would like to log it."; }
+  /* one centred message; the coach ask is a quiet text action under it, not a card. Sent: the action becomes a tick line */
   function none(n, step) {
-    var head = '<div class="mvl-none"><b>We could not find "' + esc(n) + '"</b>';
-    var free = window.MVPLAN && window.MVPLAN.free;
-    if (free) return head + 'Check the spelling and try again, or search with a different word.</div>';
-    var key = n.toLowerCase();
-    if (ASKED[key]) return head + 'Check the spelling, or search with a different word.</div>' +
-      '<div class="mvl-ask sent"><span class="ai">' + TICK + '</span><div><b>Sent to your coach</b><p>You asked them to add "' + esc(n) + '". Once it is in your list, you can log it here.</p></div></div>';
-    if (step === "write") return head + 'Check the spelling, or ask your coach to add it.</div>' +
+    var head = '<div class="mvl-none"><b>We could not find "' + esc(n) + '"</b>Check the spelling or try another word.';
+    if (window.MVPLAN && window.MVPLAN.free) return head + '</div>';
+    if (ASKED[n.toLowerCase()]) return head + '<span class="mvl-asked">' + TICK + 'Requested from your coach</span></div>';
+    if (step === "write") return head + '</div>' +
       '<div class="mvl-ask write"><label for="mvlAskT">Message to your coach</label><textarea id="mvlAskT" rows="3">' + esc(msg(n)) + '</textarea>' +
       '<div class="ab"><button class="mvl-sec2" data-ask="cancel">Cancel</button><button class="mvl-pri" data-ask="send" data-n="' + esc(n) + '">Send</button></div></div>';
-    return head + 'Check the spelling, or ask your coach to add it.</div>' +
-      '<div class="mvl-ask"><span class="ai">' + CHAT + '</span><div><b>Not in the list?</b><p>Ask your coach to add "' + esc(n) + '" so you can log it.</p>' +
-      '<button class="mvl-pri" data-ask="write" data-n="' + esc(n) + '">Message your coach</button></div></div>';
+    return head + '<button class="mvl-ter" data-ask="write" data-n="' + esc(n) + '">' + CHAT + 'Request to add this workout</button></div>';
+  }
+  /* the coach chat slides in over the log; Send marks the name as asked, Back just closes.
+     ponytail: prefill is a draft param the real chat does not take yet (see /v7/coach-chat-today.html) */
+  function openChat(nm) {
+    var f = document.createElement("iframe");
+    f.className = "mvl-chat"; f.title = "Chat with your coaches";
+    f.src = "/v7/coach-chat.html?s=thread&embed=1&prefill=" + encodeURIComponent(msg(nm));
+    el.appendChild(f); requestAnimationFrame(function () { f.classList.add("on"); });
+    function done(e) {
+      if (e.source !== f.contentWindow || !e.data || e.data.type !== "coach-chat") return;
+      if (e.data.action === "sent") { ASKED[nm.toLowerCase()] = 1; try { sessionStorage.setItem("mvAsked", JSON.stringify(ASKED)); } catch (e2) {} list.innerHTML = none(nm); setTimeout(shut, 700); }
+      if (e.data.action === "back") shut();
+    }
+    function shut() { window.removeEventListener("message", done); f.classList.remove("on"); setTimeout(function () { f.remove(); }, 320); }
+    window.addEventListener("message", done);
   }
   /* the two tabs' contents: Recent, or its blank state; every workout under its letter */
   function panes() {
@@ -216,7 +227,8 @@
     if (e.target.closest('[data-go="find"]')) return Qi.focus();   /* as Eat's Find your food: straight to the search */
     var ak = e.target.closest("[data-ask]"); if (ak) {
       var nm = Qi.value.trim();
-      if (ak.dataset.ask === "write") { list.innerHTML = none(nm, "write"); var ta = el.querySelector("#mvlAskT"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); return; }
+      /* the live app has one coach chat screen (ChatlistScreenV2, group chat). We open it with the request as a draft, not a text box here */
+      if (ak.dataset.ask === "write") return openChat(nm);
       if (ak.dataset.ask === "cancel") { list.innerHTML = none(nm); return; }
       if (ak.dataset.ask === "send") {
         if (!el.querySelector("#mvlAskT").value.trim()) return el.querySelector("#mvlAskT").focus();

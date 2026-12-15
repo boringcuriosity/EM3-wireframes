@@ -26,6 +26,8 @@ SC.full = { state: "full", score: 88, delta: "+4%", tone: "up", lead: "Your scor
 SC.perfect = { state: "perfect", score: 100, delta: "+4%", tone: "up", lead: "Your score went up by 4%,", rest: "every target met today.", cta: "Learn more by asking KAIRA" };
 SC.over = { state: "over", score: 92, delta: "+9%", tone: "down", lead: "Your score went up by only 9%.", rest: "", cta: "Find out why from KAIRA" };
 SC.past = { state: "past", score: 61, delta: "", tone: "calm", lead: "This day ended at 61%.", rest: "", cta: "Learn more by asking KAIRA" };
+/* a day ahead: no score to talk about; /v7/future/orb.js puts its variant's line here */
+SC.future = { state: "future", score: 0, delta: "", tone: "calm", lead: "This day hasn\u2019t started yet.", rest: "Have a look at your plan." };
 /* meals logged together, and meals with mixed macros (v7/score-commentary-per-meal.html): the line reads as always */
 SC.macromix = { label: "Lunch, protein low and carbs over", state: "first", score: 14, delta: "+14%", tone: "down", lead: "Your score went up by only 14%.", rest: "", cta: "Learn more" };
 SC.mixover = { label: "Breakfast on target, lunch over", state: "first", score: 31, delta: "+31%", tone: "down", lead: "Your score went up by only 31%.", rest: "", cta: "Learn more" };

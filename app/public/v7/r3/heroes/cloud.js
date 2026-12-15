@@ -17,7 +17,7 @@
        padlock where the number goes. Lit on the day nothing has happened, quiet
        once food is going in. Other days without a score (a missed day in
        history, loading) are blank: empty orbs, no number, a tag that says why. */
-    var LOCKS = { noplanempty: "lit", noplan: "quiet" };
+    var LOCKS = { noplanempty: "lit", noplan: "quiet", freeempty: "lit", free: "quiet" };   /* free: only under ?vfree= (v7/free-score), else the stage is hidden */
     var lock = opts.score == null ? LOCKS[opts.state] : null;
 
 

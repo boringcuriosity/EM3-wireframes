@@ -475,6 +475,16 @@
     box-shadow: 0 7px 0 #2A805A; transition: transform .15s cubic-bezier(.4,0,.2,1), box-shadow .15s cubic-bezier(.4,0,.2,1); }
   .empty .cta:active { transform: translateY(7px); box-shadow: none; }
   .empty .cta .ico { width: 18px; height: 18px; }
+  /* tertiary under the primary: text only, the house green */
+  .empty .rq { display: flex; width: fit-content; align-items: center; gap: 6px; margin: 20px auto 0; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #299D6B; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; }
+  .empty .rq:hover { background: #E6FAF1; }
+  .empty .rq:focus-visible { outline: 2px solid #299D6B; outline-offset: 2px; }
+  .empty .rq.done { color: #039855; cursor: default; background: none; }
+  .empty .rq .rq-ic { width: 20px; height: 20px; }
+  .empty .rq.done .rq-ic { width: 18px; height: 18px; }
+  .coachchat { position: absolute; left: 0; right: 0; top: 54px; bottom: 0; width: 100%; height: calc(100% - 54px); border: 0; z-index: 60; background: #F2F2F2; transform: translateX(100%); transition: transform .3s cubic-bezier(.22,1,.36,1); }
+  .coachchat.on { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .coachchat { transition: none; } }
 
   /* the meal being built */
   /* the sticky bar clears the home indicator as well as the safe area */
@@ -1255,6 +1265,23 @@ var MEAL_START = { prebreakfast: 6 * 60 + 30, breakfast: 8 * 60 + 30, lunch: 13 
 var PLAN_DIV = PLANS[DIV_ALIAS[MEAL] || MEAL] ? (DIV_ALIAS[MEAL] || MEAL) : "breakfast";
 var PLAN = PLANS[PLAN_DIV];
 
+/* items asked for this session. ponytail: sessionStorage; the real app posts to the coach chat */
+var ASKED = {};
+try { ASKED = JSON.parse(sessionStorage.getItem("eatAsked") || "{}"); } catch (e) {}
+/* same coach chat screen as Move's "Request to add this workout" (see /v7/coach-chat-today.html) */
+function openCoachChat(q) {
+  var f = document.createElement("iframe");
+  f.className = "coachchat"; f.title = "Chat with your coaches";
+  f.src = "/v7/coach-chat.html?s=thread&embed=1&prefill=" + encodeURIComponent("Hi, could you add " + q + " to my food list? I would like to log it.");
+  el("col").appendChild(f); requestAnimationFrame(function () { f.classList.add("on"); });
+  function done(e) {
+    if (e.source !== f.contentWindow || !e.data || e.data.type !== "coach-chat") return;
+    if (e.data.action === "sent") { ASKED[q.toLowerCase()] = 1; try { sessionStorage.setItem("eatAsked", JSON.stringify(ASKED)); } catch (e2) {} render(); setTimeout(shut, 700); }
+    if (e.data.action === "back") shut();
+  }
+  function shut() { window.removeEventListener("message", done); f.classList.remove("on"); setTimeout(function () { f.remove(); }, 320); }
+  window.addEventListener("message", done);
+}
 var S = {
   items: [],          // [{id, qty}]
   query: "",
@@ -1699,7 +1726,11 @@ function render() {
       html = '<div class="empty">' +
         '<div class="eart">' + I.kmark + "</div>" +
         "<p>We could not find <b>" + esc(S.query) + "</b>. Kaira can log it for you.</p>" +
-        '<button class="cta" data-act="kairaLog">Log it with Kaira</button></div>';
+        '<button class="cta" data-act="kairaLog">Log it with Kaira</button>' +
+        /* the quiet second way out: ask the coach to add it to the food list, in the coach chat with the request typed in */
+        (ASKED[S.query.trim().toLowerCase()]
+          ? '<span class="rq done"><svg class="rq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Requested from your coach</span>'
+          : '<button class="rq" id="requestItem"><svg class="rq-ic" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path fill="currentColor" d="M10 1.667a8.333 8.333 0 1 1-3.823 15.74l-3.188.889a1.042 1.042 0 0 1-1.283-1.284l.89-3.185A8.333 8.333 0 0 1 10 1.667m0 1.25a7.083 7.083 0 0 0-6.19 10.53l.126.226-.927 3.32 3.322-.927.225.125A7.083 7.083 0 1 0 10 2.916m-2.708 7.916h3.748a.625.625 0 0 1 .085 1.245l-.085.005H7.292a.625.625 0 0 1-.085-1.244zh3.748zm0-2.916h5.42a.625.625 0 0 1 .085 1.244l-.085.005h-5.42a.625.625 0 0 1-.085-1.244zh5.42z"/></svg>Request to add this item</button>') + "</div>";
     } else {
       html = hits.map(foodRow).join("");
     }
@@ -2423,6 +2454,7 @@ document.addEventListener("click", function (e) {
     case "retakeVoice": return runVoice();
     case "stopVoice": return closeSheet();
     case "toSearch": closeSheet(); return el("q").focus();
+    case "requestItem": return openCoachChat(S.query.trim());
     /* in the app this opens Kaira on the logging thread with the search text
        already in it. The prototype stops here rather than faking a chat. */
     case "kairaLog": return toast("Kaira opens here with \u201c" + S.query +
