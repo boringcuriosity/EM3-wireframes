@@ -598,7 +598,11 @@ vCur = vTarget.slice();   /* the first look is set, not blended from the list's 
 // the padlock: the same player and animation the Plate uses, from the prototype's assets
 let lockAnim = null, lockPlayed = false;
 const restEl = BLANK && QS.get('tag') === 'rest' ? $('restAnim') : null;
-if (LOCK) {
+// ?pic= (with lock): a picture in the padlock's place, e.g. a free user's EM3 pictogram (v7/free-score). It sits in the
+// score, so it fades in with it once the centre orb has formed, and no padlock loads
+const PIC = LOCK && QS.get('pic');
+if (PIC) { const im = new Image(); im.src = PIC; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply'; $('lock').append(im); }
+if (LOCK && !PIC) {
   const load = src => new Promise(r => { const sc = document.createElement('script'); sc.src = src; sc.onload = sc.onerror = r; document.head.append(sc); });
   Promise.all([load('../../assets/lottie_light.min.js'), load('../../assets/lock-anim.js')]).then(() => {
     if (!window.lottie || !window.GF_LOCK) return;

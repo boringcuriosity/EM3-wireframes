@@ -25,6 +25,10 @@
   var LOCK = function (s, c) { return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; };
   /* the real locked score (the Cloud Drop gauge with its padlock, as a no-plan user sees it), framed at its own 390 x 264 and scaled down to sz */
   var ORB = "/v7/r3/heroes/cloud/index.html?build=35&embed=1&k=.88&er=.102&ey=-.095&y=.03&v=Cloud%20Drop&intro=murmuration&lock=lit";
+  /* a free user sees what the score is about, not a padlock: the empty gauge holds this page's EM3 pictogram,
+     as in the Home tour's welcome (home-lab/a/pic-*.png). The padlock stays for program users waiting for a plan (15 Dec) */
+  var PIC = "/home-lab/a/" + { eat: "pic-nutrition", move: "pic-movement", mind: "pic-mind" }[P] + ".png";
+  ORB += "&pic=" + encodeURIComponent(PIC);   /* the score shows it where the padlock goes, once the centre orb has formed */
   function ring(c, sz, still) {
     var k = sz / 252;   /* ponytail: the gauge with its pearls is about 252px across in its frame, measured by eye */
     return '<span class="fr" style="width:' + sz + "px;height:" + sz + 'px;overflow:hidden;border-radius:50%"><iframe src="' + (still ? ORB.replace("&intro=murmuration", "&still=1") : ORB) + '" tabindex="-1" aria-hidden="true" style="position:absolute;left:' + (sz / 2 - 195 * k) + "px;top:" + (sz / 2 - 124 * k) + "px;width:390px;height:264px;border:0;background:transparent;pointer-events:none;transform:scale(" + k + ');transform-origin:0 0"></iframe></span>';
@@ -143,10 +147,10 @@
   var STEP = function (n, t) { return '<li style="display:flex;gap:12px;align-items:flex-start"><span style="flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#F5F8FF;border:1px solid #E0EAFF;' + T + 'font-weight:600;font-size:12px;color:#444CE7">' + n + "</span><span>" + t + "</span></li>"; };
   function sheet() {
     var el = window.GFOpenSheet("freeScore", "Your " + me.n + " score",
-      /* the locked score as the other score sheets draw it: a plain white bubble with the padlock (eat.html .ebub.lock), no pearls */
-      '<div style="display:flex;justify-content:center;padding:10px 0 16px"><div style="width:100px;height:100px;border-radius:50%;display:grid;place-items:center;' +
+      /* the score as the other score sheets draw it: a plain white bubble (eat.html .ebub.lock), no pearls, holding the pictogram */
+      '<div style="display:flex;justify-content:center;padding:10px 0 16px"><div style="width:80px;height:80px;border-radius:50%;display:grid;place-items:center;' +
         'background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.95) 0 10%,rgba(255,255,255,0) 32%),radial-gradient(circle at 50% 50%,#F9FAFB 0 50%,#F2F4F7 75%,#E4E7EC 100%);' +
-        'box-shadow:inset 0 -6px 14px rgba(16,24,40,.08),0 10px 24px -12px rgba(16,24,40,.25),0 0 0 1px #EAECF0"><div id="fsLock" style="width:62%;height:62%"></div></div></div>' +
+        'box-shadow:inset 0 -6px 14px rgba(16,24,40,.08),0 10px 24px -12px rgba(16,24,40,.25),0 0 0 1px #EAECF0"><img src="' + PIC + '" alt="" style="width:56%;height:56%;object-fit:contain;mix-blend-mode:multiply"></div></div>' +
       '<p style="margin:0 0 20px;text-align:center;' + T + 'font-size:16px;line-height:24px;font-weight:600;color:#101828">' + me.head + "</p>" +
       '<h5 style="margin:0 0 10px;' + T + 'font-size:14px;line-height:20px;font-weight:600;color:#101828">What it does for you</h5>' +
       '<ul style="list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:10px;' + T + 'font-size:14px;line-height:21px;color:#475467">' +
@@ -161,16 +165,6 @@
     f.innerHTML = '<button type="button" class="fok" style="width:100%;height:48px;margin:0 0 7px;border:0;border-radius:12px;background:#299D6B;color:#fff;' + T + 'font-size:16px;font-weight:600;box-shadow:0 7px 0 #2A805A;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">Explore programs' + ARR + '</button>';
     el.appendChild(f);
     f.querySelector(".fok").onclick = function () { window.closeSheets(); };
-    /* the padlock plays once and holds, as in the other score sheets */
-    var lk = el.querySelector("#fsLock"), R = "/v7/r3/assets/";
-    var go = function () {
-      if (!window.lottie || !window.GF_LOCK || lk.firstChild) return;
-      var a = lottie.loadAnimation({ container: lk, renderer: "svg", loop: false, autoplay: false, animationData: window.GF_LOCK });
-      a.addEventListener("DOMLoaded", function () { matchMedia("(prefers-reduced-motion: reduce)").matches ? a.goToAndStop(a.totalFrames - 1, true) : setTimeout(function () { a.play(); }, 350); });
-    };
-    if (window.lottie && window.GF_LOCK) return go();
-    var need = [window.lottie ? null : R + "lottie_light.min.js", window.GF_LOCK ? null : R + "lock-anim.js"].filter(Boolean), left = need.length;
-    need.forEach(function (u) { var sc = document.createElement("script"); sc.src = u; sc.onload = function () { if (!--left) go(); }; document.head.appendChild(sc); });
   }
   document.addEventListener("click", function (e) {
     var hit = e.target.closest && (e.target.closest("[data-free]") || e.target.closest(".fr"));
