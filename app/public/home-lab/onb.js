@@ -154,6 +154,25 @@
   .opg .s b { display: block; font: 600 15px/20px Roboto, sans-serif; color: #98A2B3; } .opg .s.done b, .opg .s.cur b { color: #101828; }
   .opg .s small { display: block; margin-top: 2px; font: 400 13px/18px Roboto, sans-serif; color: #667085; } .opg .s.cur small { color: #2A805A; }
   .opg .s .in { margin-top: 10px; padding: 8px 14px; border: 1px solid #299D6B; border-radius: 10px; background: #fff; color: #299D6B; font: 600 13px Roboto, sans-serif; }
+  /* lab test and doctor details, as the live app draws them (15 Dec, from the real screens) */
+  .opg.rd { background: #F6F7F8; } .opg.rd .oh { background: #fff; font: 400 20px Roboto, sans-serif; color: #101828; } .opg.rd .ob2 { padding: 20px 20px 28px; }
+  .rd .rc { position: relative; overflow: hidden; display: grid; grid-template-columns: 28px 1fr; gap: 16px; padding: 18px 20px 20px; border: 1px solid #EAECF0; border-radius: 16px; background: #fff; }
+  .rd .rc::after { content: ''; position: absolute; right: -70px; bottom: -70px; width: 190px; height: 190px; background: var(--wm); opacity: .12; -webkit-mask: url(a/onb/assets/web/peacock-card.svg) center/contain no-repeat; mask: url(a/onb/assets/web/peacock-card.svg) center/contain no-repeat; pointer-events: none; }
+  .rd .rc > svg { width: 28px; height: 28px; margin-top: 2px; } .rd .rc > div { position: relative; z-index: 1; min-width: 0; }
+  .rd .rk { font: 600 12px/16px Roboto, sans-serif; letter-spacing: .3px; color: #98A2B3; } .rd .rk i { font-style: normal; color: var(--ac); }
+  .rd .rn { margin: 8px 0 12px; font: 700 19px/25px Roboto, sans-serif; color: #101828; }
+  .rd .rw { display: flex; align-items: center; gap: 22px; font: 600 15px/20px Roboto, sans-serif; color: #344054; } .rd .rw span, .rd .rp { display: inline-flex; align-items: center; gap: 6px; } .rd .rw svg, .rd .rp svg { width: 16px; height: 16px; flex: none; }
+  .rd .rp { display: flex; margin-top: 8px; font: 400 15px/20px Roboto, sans-serif; color: #667085; } .rd .rp.np { padding-left: 22px; }
+  .rd .rt { display: table; margin-top: 12px; padding: 5px 12px; border-radius: 8px; background: #E6FAF1; font: 600 13px/18px Roboto, sans-serif; color: #2A805A; }
+  .rd .sc { margin-top: 16px; padding: 20px 22px 8px; border-radius: 20px; background: #fff; box-shadow: 0 2px 8px rgba(16,24,40,.06); } .rd .sc h4 { margin: 0 0 18px; font: 700 18px/24px Roboto, sans-serif; color: #101828; }
+  .rd .tl { position: relative; display: grid; grid-template-columns: 30px 1fr; gap: 14px; padding-bottom: 20px; }
+  .rd .tl::before { content: ''; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: #E4E7EC; } .rd .tl:last-child::before { display: none; }
+  .rd .tl .d { width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; border: 2px solid #E4E7EC; background: #fff; display: grid; place-items: center; position: relative; z-index: 1; }
+  .rd .tl.on .d, .rd .tl.ok .d { border: 0; background: var(--dt); } .rd .tl.on .d::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; } .rd .tl.ok .d svg { width: 14px; height: 14px; }
+  .rd .tl b { display: block; padding-top: 4px; font: 400 17px/22px Roboto, sans-serif; color: #98A2B3; } .rd .tl.on b, .rd .tl.ok b { font-weight: 700; color: #101828; }
+  .rd .tl em { display: block; margin-top: 4px; font: 400 14px/18px Roboto, sans-serif; font-style: normal; color: var(--dt); } .rd .tl small { display: block; margin-top: 4px; font: 400 14px/18px Roboto, sans-serif; color: #667085; }
+  .rd .gh2 { height: 48px; margin-top: 20px; } .rd .cx { display: block; width: 100%; height: 48px; margin-top: 18px; border: 0; border-radius: 12px; background: #D92D20; box-shadow: 0 5px 0 #A51C15; color: #fff; font: 600 16px Roboto, sans-serif; }
+  .rd .nt2 { margin: 20px 8px 0; text-align: center; font: 400 14px/20px Roboto, sans-serif; color: #667085; }
   .opg .rows { border: 1px solid #EAECF0; border-radius: 12px; } .opg .rows div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 14px; font-size: 14px; } .opg .rows div + div { border-top: 1px solid #EAECF0; }
   .opg .rows span { color: #667085; flex: none; } .opg .rows b { font-weight: 500; text-align: right; }
   .opg .nt { margin: 14px 0 0; font-size: 13px; line-height: 18px; color: #667085; text-align: center; }
@@ -398,8 +417,8 @@
     .gdt { position: absolute; right: 6px; top: 6px; z-index: 3; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; color: #667085; transition: background-color .2s ease-out; }
     .gdt:hover, .gdt:active { background: rgba(16,24,40,.05); } .gdt svg { display: block; width: 20px; height: 20px; }   /* a step's options: details, reschedule, already done */
     .jl48 > li:has(.gdt) .tl70, .jl48 > li:has(.gdt) .tt48 > b { padding-right: 26px; }
-    /* every step: pictogram top-left, beside the first line of the title (15 Dec) */
-    html.nw66 .ph .e26.v253 .jl48 > li.ux70 .ct48:not(#_):not(#_):not(#_):not(#_) { align-items: flex-start; } html.nw66 .ph .e26.v253 .jl48 > li.ux70 .ct48 > .ic48:not(#_):not(#_):not(#_):not(#_) { align-self: flex-start; margin-top: 0; }
+    /* steps with a tag (booked, done, skipped): pictogram top-left, beside the first line of the title; open steps keep the title centred on it (15 Dec) */
+    html.nw66 .ph .e26.v253 .jl48 > li.ux70:has(.tl70) .ct48:not(#_):not(#_):not(#_):not(#_) { align-items: flex-start; } html.nw66 .ph .e26.v253 .jl48 > li.ux70:has(.tl70) .ct48 > .ic48:not(#_):not(#_):not(#_):not(#_) { align-self: flex-start; margin-top: 0; }
     /* skipped: a neutral tag and a grey tick on the rail, the card stays white */
     html.nw66 .ph .e26.v253 .jl48 li.ux70 .pl70.pk80:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { box-sizing: border-box; height: auto; padding: 4px 8px; gap: 4px; border: 1px solid #D0D5DD; border-radius: 8px; background: #F9FAFB; box-shadow: none; color: #475467; font-size: 12px; line-height: 1.2; font-weight: 400; letter-spacing: .25px; }
     html.nw66 .ph .jl48 li.ux70 .pl70.pk80 .ck70:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { display: block; width: 12px; height: 12px; color: #667085; flex: none; }
@@ -474,7 +493,8 @@
     const row = (a, b, sm) => `<button data-gact="${a}"><span class="ai">${SV(IC[a], '#475467')}</span><span><b>${b}</b><small>${sm}</small></span>${CV}</button>`;
     const rows = s === 'none' ? row('own', 'I already have this', MT === 'lab' ? 'My own recent report, or support booked my test' : 'A valid prescription, or support booked my call')
       : MT !== 'coach' && s === 'skip' ? row('undo', 'Undo skip', 'Bring this step back to your list')
-      : row('det', 'View more details', 'Progress, timing and what comes next') + ((MT === 'coach' ? /^(booked|skip)$/.test(s) : s === 'booked') ? row('res', 'Reschedule', 'Pick another day or time') : '');
+      : MT !== 'coach' ? row('det', 'View more details', s === 'booked' ? 'Status, timing, reschedule or cancel' : 'Status, timing and what comes next')   /* lab and doctor: one row, the rest lives on the details page (15 Dec) */
+      : row('det', 'View more details', 'Progress, timing and what comes next') + (/^(booked|skip)$/.test(s) ? row('res', 'Reschedule', 'Pick another day or time') : '');
     /* the step's pictogram beside its name and a friendly question; options in one white card, neutral icons (15 Dec) */
     return `${XB}<div class="hd mh"><span class="mpic"><img src="${pic}" alt=""></span><div><h3>${STEPN[MT]}</h3><p>What would you like to do?</p></div></div><div class="acts">${rows}</div>`;
   };
@@ -514,7 +534,32 @@
     draw();
   }
   // a booked step's progress: what happened, what is next, the details; back returns to the steps
+  /* lab test and doctor: the live app's detail screen, exactly (15 Dec). Today in the lab is 7 Dec */
+  function rdetail(t) {
+    const lab = t === 'lab', I = (d, c, w = 1.6) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const CAL = I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 14h.01"/>', '#344054', 1.8), CLK = I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', '#344054', 1.8);
+    const HOUSE = I('<path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5Z"/>', '#98A2B3', 1.6), TICK = I('<path d="M5 12.5l4.5 4.5L19 7.5"/>', '#fff', 3);
+    const n = lab ? ({ booked: 0, sample: 2, report: 4 }[ST.lab] ?? 0) : ST.doc === 'done' ? 1 : 0;
+    const list = lab ? ['Booked', 'Confirmed', 'Sample collected', 'Report in progress', 'Report ready'] : ['Requested', 'Consultation completed'];
+    const at = lab ? ['7 Dec 2026, 4:06 PM', '7 Dec 2026, 6:30 PM', '12 Dec 2026, 11:20 AM', '12 Dec 2026, 4:00 PM', '14 Dec 2026, 10:15 AM'] : ['7 Dec 2026, 4:18 PM', '15 Dec 2026, 4:50 PM'];
+    const done = n === list.length - 1 && (lab ? ST.lab === 'report' : ST.doc === 'done');
+    const tl = list.map((x, i) => i < n || (i === n && done) ? `<div class="tl ok"><span class="d">${TICK}</span><div><b>${x}</b><small>${at[i]}</small></div></div>`
+      : i === n ? `<div class="tl on"><span class="d"></span><div><b>${x}</b><em>In progress</em><small>${at[i]}</small></div></div>` : `<div class="tl"><span class="d"></span><div><b>${x}</b></div></div>`).join('');
+    const c = lab ? { ac: '#F5A524', dt: '#FDB022', wm: '#FDB022', k: 'DIAGNOSTIC', d: 'IN 5 DAYS', nm: 'Diagnostic test', day: 'Sat, 12 Dec', tm: '11:00 AM', pl: `<div class="rp">${HOUSE}Home collection</div>`, tag: list[n],
+        ic: I('<path d="M9 3h6M10 3v6.5L4.8 18.2A1.8 1.8 0 0 0 6.3 21h11.4a1.8 1.8 0 0 0 1.5-2.8L14 9.5V3"/><path d="M6.5 15h11"/><circle cx="10" cy="17.5" r=".6" fill="#F5A524"/><circle cx="13.5" cy="16.8" r=".6" fill="#F5A524"/>', '#F5A524', 1.6) }
+      : { ac: '#8098F9', dt: '#8098F9', wm: '#A4BCFD', k: 'DOCTOR', d: 'IN 8 DAYS', nm: 'Dr. Ananya Rao', day: 'Tue, 15 Dec', tm: '4:30 PM', pl: '<div class="rp np">Video consult</div>', tag: done ? 'Completed' : 'Requested',
+        ic: I('<path d="M6 3.5v5a4.5 4.5 0 0 0 9 0v-5"/><circle cx="6" cy="3.5" r="1.3"/><circle cx="15" cy="3.5" r="1.3"/><path d="M10.5 13v2.5a4.5 4.5 0 0 0 9 0V14"/><circle cx="19.5" cy="12.3" r="1.8"/>', '#7A5AF8', 1.6) };
+    const open = !done && (lab ? n < 2 : true);   // reschedule and cancel while the test or call is still ahead
+    const el = pageEl(`<div class="oh"><button data-ob aria-label="Back">${BK}</button>${lab ? 'Diagnostic Test' : 'Doctor Consultation'}</div><div class="ob2">
+      <div class="rc" style="--ac:${c.ac};--wm:${c.wm}">${c.ic}<div><div class="rk"><i>${c.k}</i>· ${c.d}</div><div class="rn">${c.nm}</div>
+        <div class="rw"><span>${CAL}${c.day}</span><span>${CLK}${c.tm}</span></div>${c.pl}<span class="rt">${c.tag}</span></div></div>
+      <div class="sc" style="--dt:${c.dt}"><h4>Status</h4>${tl}</div>
+      ${open ? '<button class="gh2" data-dx>Reschedule</button><button class="cx" data-dx>Cancel appointment</button><p class="nt2">Cancellations are only allowed more than 4 hours before the scheduled appointment time.</p>' : ''}</div>`);
+    el.classList.add('rd');
+    el.addEventListener('click', e => { if (e.target.closest('[data-ob]')) return shut(el); if (e.target.closest('[data-dx]')) return window.toast && toast('Not built in the lab yet', 'info'); });
+  }
   function detail(t) {
+    if (t !== 'coach') return rdetail(t);
     const S = (b, sm, st, extra = '') => `<div class="s ${st}"><span class="d">${st === 'done' ? '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span><div><b>${b}</b><small>${sm}</small>${extra}</div></div>`;
     const steps = (list, n) => list.map((x, i) => S(x[0], x[1], i < n ? 'done' : i === n ? 'cur' : '', i === n ? x[2] || '' : '')).join('');
     const rows = r => `<div class="rows">${r.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
