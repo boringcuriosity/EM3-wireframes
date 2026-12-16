@@ -5,7 +5,7 @@
 (function () {
   const STEPS = [
     { sel: '#folders [data-go="today"]', top: true, v: 'today', t: 'Today', b: 'Your day at a glance. See what to eat, how to move and how you feel, and log it as you go.' },
-    { sel: '#folders [data-go="prog"]', top: true, v: 'prog', t: 'Program', b: 'Your care plan lives here, with your next steps and upcoming consultations.' },
+    { sel: '#folders [data-go="prog"]', top: true, v: 'prog', t: 'Program', b: 'Your care plan lives here, with your next steps and upcoming appointments.' },
     { sel: '#folders [data-go="dev"]', top: true, v: 'dev', t: 'Devices', b: 'Connect your smart devices and see their readings in one place.' },
     // the program section, one tab at a time (seg: the tab the tour opens first)
     { sel: '.psx', seg: 'p', top: true, tab: 'prog', v: 'psp', t: 'Your Program', b: 'Everything about your program lives here: what it includes, your care team and all its details.' },
@@ -282,7 +282,7 @@
     const ALL = ['today', 'prog', 'dev', 'psp', 'psn', 'psu', 'qap', 'qoh', 'qas', 'qmd', 'live', 'home', 'progress', 'more'];   // the whole welcome tour; steps this user does not have drop out on their own
     const EXP = ['prog', 'Programs', 'Explore care programs led by doctors and coaches, made for your health goals.'];
     const FT = {
-      prog: ['psn', 'psu', 'qoh'],   // right after onboarding (onboarding.html): only what needs them now
+      prog: ['psn', 'psu', 'qoh', ['today', 'Today', 'Log your meals, movement and mood here. Your plan shows up once your coaches assign it.'], 'dev', 'prog'],   // right after onboarding (onboarding.html): what needs them now, then the top tabs (16 Dec)
       pna: ALL,   // program user with Next Actions: the full tour
       plan: ALL,   // program user, plans assigned, nothing to act on: the full tour, Next Actions drops out
       free: [['today', 'Today', 'Log what you eat, how you move and how you feel, and watch your day add up.'], EXP, 'dev', 'qcp', 'qap', 'qoh', 'qmd', 'live', 'home', 'progress', 'more'],   // free user

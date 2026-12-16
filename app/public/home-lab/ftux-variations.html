@@ -13,7 +13,7 @@ body { margin: 0; background: #fff; color: var(--ink); font: 400 15px/1.6 Roboto
 h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
 .lead { margin: 0; color: var(--sub); max-width: 820px; }
 .row { display: flex; flex-wrap: wrap; gap: 40px 32px; margin-top: 36px; }
-.col { width: 263px; }
+.col { width: 263px; } .sec2 { margin: 72px 0 6px; font-size: 22px; }
 .col h2 { margin: 0; font-size: 17px; line-height: 23px; }
 .col .who { margin: 4px 0 0; font-size: 13px; line-height: 19px; color: var(--mut); min-height: 57px; }
 .col ol { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: s; }
@@ -39,6 +39,9 @@ h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
   <h1>First-time tour by user</h1>
   <p class="lead">The welcome sheet, then the whole Home tour: the top tabs, the program section, each Quick action and the bottom nav. A step drops out when this user does not have that part; free and device users see Programs as something to explore. Each phone runs it live: Show me around, then Continue. Replay reloads it.</p>
   <div class="row" id="row"></div>
+  <h2 class="sec2">After the linear onboarding</h2>
+  <p class="lead">Every onboarding step done: the Onboarding complete sheet, then Show me what's next opens Home with a short tour of only what needs them now.</p>
+  <div class="row" id="row2"></div>
 </div>
 <script>
 /* each user: where they land, the Home they get, and the tour steps (keys live in hometour.js FT) */
@@ -55,6 +58,8 @@ var U = [
   { t: 'Device user, no program', who: 'A free user who also has a CGM and a Ring. Lands on Devices.', k: 'dev',
     q: 'prog=none&devs=cgm,ring&tab=dev&dvw=c',
     s: ['Devices', 'Today', 'Programs, to explore', 'Quick actions: Care programs', 'Appointments', 'Orders', 'Log medicines', 'Live Sessions', 'Home', 'Progress', 'More'] }];
+var ONB = 'screen.html?prog=diabetes&devs=bca&plans=eat,move,mind&tab=prog&onb=s0&ol=report&ocs=done&om=done&od=done',   // all four steps done: the completion sheet comes up on its own
+    HOME = 'screen.html?prog=diabetes&devs=bca&plans=&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1&pss=k&htour=1&hts=prog';   // Home after onboarding with its tour, as onboarding.html opens it
 document.getElementById('row').innerHTML = U.map(function (u, i) {
   var src = 'screen.html?' + u.q + '&htour=1&htin=1&hts=' + u.k, full = 'index.html?' + u.q.replace(/,/g, '%2C') + '&htour=1&htin=1&hts=' + u.k;
   return '<div class="col"><h2>' + u.t + '</h2><p class="who">' + u.who + '</p>' +
@@ -62,6 +67,14 @@ document.getElementById('row').innerHTML = U.map(function (u, i) {
     '<div class="cap"><a href="#" data-r="' + i + '">Replay</a><a href="' + full + '" target="_blank">Open full screen</a></div></div>' +
     '<ol><li class="w">Welcome to New GoodFlip</li>' + u.s.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>';
 }).join('');
+/* the fifth phone: the onboarding finish, then Home after onboarding */
+document.getElementById('row2').innerHTML = '<div class="col"><h2>Onboarding completed</h2><p class="who">Diagnostic test, Mind coach, Metabolic Score and doctor all done.</p>' +
+  '<div class="ph"><div class="stage"><div class="phone"><div class="glass"><iframe id="f4" src="' + ONB + '" title="Onboarding completed, then Home"></iframe><div class="status"></div></div><img class="bezel" src="../v7/frames/iphone-17-pro-cosmic-orange.webp" alt="" aria-hidden="true"></div></div>' +
+  '<div class="cap"><a href="#" data-r4>Replay</a><a href="onboarding.html?onb=s0&ol=report&ocs=done&om=done&od=done" target="_blank">Open in onboarding lab</a></div></div>' +
+  '<ol><li class="w">Onboarding complete sheet: Show me what\'s next</li><li>Next Actions</li><li>Upcoming Appointments</li><li>Orders</li><li>Today</li><li>Devices</li><li>Program</li></ol></div>';
+/* Show me what's next asks its parent to open Home (onb.js posts onb:home); here that parent is this page */
+addEventListener('message', function (e) { if (e.data !== 'onb:home') return; var f = document.getElementById('f4'); if (f && e.source === f.contentWindow) f.src = HOME; });
+document.addEventListener('click', function (e) { if (!e.target.closest('[data-r4]')) return; e.preventDefault(); document.getElementById('f4').src = ONB; });
 /* as onboarding.html: the app's own status bar keeps its height under the real one, its icons hidden */
 var PATCH = '.gf-status{height:' + getComputedStyle(document.documentElement).getPropertyValue('--status-h').trim() + ' !important} .gf-status>*{visibility:hidden !important} html{scrollbar-width:none !important} html::-webkit-scrollbar{display:none !important}';
 [].forEach.call(document.querySelectorAll('.glass iframe'), function (f) { f.addEventListener('load', function () { var st = f.contentDocument.createElement('style'); st.textContent = PATCH; f.contentDocument.head.appendChild(st); }); });
