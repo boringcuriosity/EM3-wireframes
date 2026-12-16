@@ -93,26 +93,18 @@
           <div class="cbt"><div><span>When</span><b>${DAYS[day][0]}, ${DAYS[day][1]} Dec · ${slot}</b></div><div><span>Consultation</span><b>${role} · 30 min</b></div>${AS ? '' : '<div><span>Language</span><b>English, Hindi, Tamil, Kannada</b></div>'}</div>
           ${AS ? '<div style="height:18px"></div>' : `<p class="cbx">We'll assign an available ${role} the moment you confirm. They stay your ${role} for the rest of the program.</p>`}
           <button class="cbg" data-cbok>Confirm booking</button><button class="cbo" data-cbno>Pick another time</button></div></div>` : '');
-      else {   // booked: straight to that consultation's details page, as the app's diagnostic and doctor pages (15 Dec)
-        const I = (d, c, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-        el.innerHTML = `<div class="cbh"><button data-cbx aria-label="Back">${BACK}</button>${role}</div><div class="cbb cbd2">
-          <div class="rc"><img class="rav" src="../home-new/a/coach-${PH[k] || 1}.jpg" alt=""><div><div class="rk">${role.toUpperCase()}</div><div class="rn">${coach}</div><div class="rs">${role}</div>
-            <div class="rw"><span>${I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 14h.01"/>', '#344054')}${DAYS[day][0]}, ${DAYS[day][1]} Dec</span><span>${I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', '#344054')}${slot}</span></div>
-            <div class="rp">Video consult</div><span class="rt">Confirmed</span></div></div>
-          <div class="sc"><h4>Status</h4><div class="tl ok"><span class="d">${I('<path d="M5 12.5l4.5 4.5L19 7.5"/>', '#fff', 3)}</span><div><b>Confirmed</b><small>9 Dec 2026, 4:12 PM</small></div></div><div class="tl"><span class="d"></span><div><b>Consultation completed</b></div></div></div>
-          <button class="gh2" data-cbre>Reschedule</button><button class="cx" data-cbre>Cancel appointment</button><p class="nt2">Cancellations are only allowed more than 4 hours before the scheduled appointment time.</p></div>`;
-      }
+      // booked: no screen of its own, the person lands back where they started with a toast (16 Dec)
     };
     const close = () => { el.classList.remove('cbon'); setTimeout(() => el.remove(), 360); };
     el.addEventListener('click', e => {
       const t = e.target, c = s => t.closest(s);
       if (c('[data-cbre]')) return window.toast && toast('Not built in the lab yet', 'info');
-      if (c('[data-cbx]')) { close(); if (scr === 'done') setTimeout(() => cb ? cb({ coach, role, day: DAYS[day], slot }) : moved(k, row), 380); return; }
+      if (c('[data-cbx]')) { close(); if (cb && k === 'hab') setTimeout(() => cb({ coach, role, day: DAYS[1], slot: '10:30 AM' }), 380); return; }   // onboarding: going in and coming back marks the step booked, as the diagnostic test does
       const d = c('[data-day]'); if (d) { day = +d.dataset.day; slot = null; return draw(); }
       const s = c('[data-slot]'); if (s) { slot = s.dataset.slot; sheet = true; return draw(); }
       if (c('[data-cbno]') || t.matches('[data-cbsc]')) { sheet = false; return draw(); }
       if (c('[data-cbok]')) { const b = store(); b[k] = { coach, day: DAYS[day], slot }; sessionStorage.setItem('gfCoachBooked', JSON.stringify(b));
-        scr = 'done'; sheet = false; draw(); window.toast && toast('Appointment booked'); }
+        close(); setTimeout(() => { if (cb) cb({ coach, role, day: DAYS[day], slot }); else { moved(k, row); window.toast && toast('Consultation booked successfully'); } }, 380); }
     });
     draw(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('cbon')));
   }

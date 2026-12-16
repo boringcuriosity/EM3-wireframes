@@ -122,7 +122,7 @@
         <button class="dqp" data-go="sched" ${auth ? '' : 'disabled'}>Submit</button></div>` };
     const draw = () => { el.innerHTML = screens[scr]() + (sheet ? `<div class="dqsc" data-scrim><div class="dqsh">${sheets[sheet.k]()}</div></div>` : ''); };
     const BACKTO = { spec: 'empty', list: 'spec', book: 'list', status: 'book', sched: 'empty' };
-    const close = () => { el.classList.remove('dqon'); setTimeout(() => el.remove(), 360); if (booked) setTimeout(done, 380); };
+    const close = () => { el.classList.remove('dqon'); setTimeout(() => el.remove(), 360); setTimeout(done, 380); };   // going in and coming back marks it booked, as the diagnostic test does (16 Dec)
     el.addEventListener('click', e => {
       const t = e.target, q = s => t.closest(s);
       if (q('[data-no]')) return;

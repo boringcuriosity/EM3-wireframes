@@ -128,7 +128,9 @@
   wrap.innerHTML = `<div class="qtabs" role="tablist">${tabs.map(([t, l], i) => `<button class="qtab ${i ? '' : 'qon'}" role="tab" data-pt="${t}">${badge(t) ? `<span class="qbg"><b>${badge(t)}</b></span>` : ''}${l}</button>`).join('')}</div>
     <div class="qlist">${main(sc.main)}${sc.cards.join('')}</div>`;
   band.querySelector('.hi').after(wrap); document.body.dataset.psx = '1';
-  const mark = k => { const u = new URLSearchParams(location.search); u.set('bk', [...new Set([...BK.filter(Boolean), k])].join(',')); location.replace('?' + u); };   // Home comes back with that card moved on
+  if (q.get('bkt') && q.get('bkt') !== 'med') { const k = q.get('bkt'), u = new URLSearchParams(location.search); u.delete('bkt'); history.replaceState(null, '', '?' + u);
+    const say = () => window.toast ? toast('Consultation booked successfully') : setTimeout(say, 200); setTimeout(say, 400); }   // back on Home after booking: the toast
+  const mark = k => { const u = new URLSearchParams(location.search); u.set('bk', [...new Set([...BK.filter(Boolean), k])].join(',')); u.set('bkt', k); location.replace('?' + u); };   // Home comes back with that card moved on
   wrap.addEventListener('click', e => { const c = e.target.closest('[data-cbk]'); if (c && window.openCoachAssess) { e.stopPropagation(); openCoachAssess(c.dataset.cbk, () => mark(c.dataset.cbk)); return; }
     const m = e.target.closest('.qslot'); if (m && m.querySelector('[data-say="Initiate Medicine Order"]') && window.openMedOrder) { e.stopPropagation(); openMedOrder(() => mark('med')); } }, true);
   // Live Sessions: a slim card below Your Metabolic Score, with only what the app's live cards carry (status, coach photo, role, name,

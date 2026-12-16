@@ -10,7 +10,7 @@
     // the program section, one tab at a time (seg: the tab the tour opens first)
     { sel: '.psx', seg: 'p', top: true, tab: 'prog', v: 'psp', t: 'Your Program', b: 'Everything about your program lives here: what it includes, your care team and all its details.' },
     { sel: '.psx', seg: 'n', top: true, tab: 'prog', v: 'psn', t: 'Next Actions', b: 'Things waiting for you show up here, like ordering medicines and due consultations.' },
-    { sel: '.psx', seg: 'u', top: true, tab: 'prog', v: 'psu', t: 'Upcoming Consultations', b: 'Once you book a coach consultation, it shows here.' },
+    { sel: '.psx', seg: 'u', top: true, tab: 'prog', v: 'psu', t: 'Upcoming Appointments', b: 'Once you book a coach consultation, it shows here.' },
     // Quick actions, one tile at a time
     { sel: '[data-sec="quick"] .qt[data-qk="ap"]', tab: 'prog', v: 'qap', t: 'Appointments', b: 'See your diagnostic tests and doctor consultations, past and upcoming.' },
     { sel: '[data-sec="quick"] .qt[data-qk="oh"]', tab: 'prog', v: 'qoh', t: 'Orders', b: 'Track your devices, diagnostic tests and medicines from order to delivery.' },
@@ -275,6 +275,7 @@
     const only = ORDER && (S => ORDER.includes(S.v));
     steps = (ORDER ? ORDER.map(v => STEPS.find(S => S.v === v)) : STEPS).filter(S => { if (only && !only(S)) return false; if (S.tab) tab(S.tab); const el = document.querySelector(S.sel); return el && el.getClientRects().length && (!S.seg || document.querySelector(`.psx .qtab[data-pt="${S.seg}"]`)); });
     tab(back);
+    if (ORDER && steps.length < ORDER.length && (o.try || 0) < 15) return setTimeout(() => start({ ...o, try: (o.try || 0) + 1 }), 200);   // Home still drawing (e.g. inside the deck): wait for every step
     if (!steps.length) return;
     document.body.classList.add('htouring', 'htc-' + CARD, 'hte-' + (o.edge === 'g' ? 'g' : 'h')); addEventListener('keydown', key);
     x = Object.assign(document.createElement('div'), { className: 'htx' }); s = Object.assign(document.createElement('div'), { className: 'hts' });

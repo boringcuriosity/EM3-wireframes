@@ -106,7 +106,7 @@
     el.addEventListener('click', e => {
       const t = e.target;
       if (t.closest('[data-no]')) return e.preventDefault();
-      if (t.closest('[data-back]')) { if (at === 0) return close(); at--; return draw(); }
+      if (t.closest('[data-back]')) { if (at === 0) { close(); return setTimeout(done, 380); } at--; return draw(); }   // going in and coming back marks it done, as the diagnostic test does (16 Dec)
       if (t.closest('[data-go]')) { if (at === S.length - 1) { close(); return setTimeout(done, 380); } at++; return draw(); }
       const ed = t.closest('[data-ed]'); if (ed) { cur[S[at]] = +ed.dataset.ed; return draw(); }
       const u = t.closest('[data-u]'); if (u) { unit = u.dataset.u; return draw(); }

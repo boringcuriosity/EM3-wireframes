@@ -9,7 +9,7 @@
   const q = new URLSearchParams(location.search), SC = q.get('onb');
   if (!SC || q.get('ver') === 'old') return;
   const B = document.body; B.dataset.onb = '1';
-  const TITLE = { lab: 'Diagnostic test booked', ms: 'Metabolic Score completed', doc: 'Consultation booked', coach: 'Coach consultation booked' };
+  const TITLE = { lab: 'Diagnostic test booked', ms: 'Metabolic Score completed', doc: 'Consultation booked', coach: 'Consultation booked successfully' };
   // each step's state on its own (panel: ?ol= ?ocs= ?om= ?od=); old ?onb= moments still set them
   const DEF = { lab: ['booked', 'none', 'none'], ms: ['booked', 'done', 'none'], sample: ['sample', 'done', 'none'], report: ['report', 'done', 'none'], docb: ['report', 'done', 'booked'], done: ['report', 'done', 'done'] }[SC] || ['none', 'none', 'none'];
   const ST = { lab: q.get('ol') || DEF[0], ms: q.get('om') || DEF[1], doc: q.get('od') || DEF[2] };   // lab: none|booked|sample|report  ms: none|done  doc: none|booked|done
@@ -300,14 +300,12 @@
   const gsc = document.createElement('div'); gsc.className = 'gsc'; const gsh = document.createElement('div'); gsh.className = 'gsh'; gsh.setAttribute('role', 'dialog');
   document.body.append(gsc, gsh);
   const ARR = '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const HOME_TOUR = 'index.html?prog=diabetes&devs=bca&plans=eat%2Cmove%2Cmind&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1&tour=1';   // onboarding done: Home lab, coach tour
+  const HOME_TOUR = 'screen.html?prog=diabetes&devs=bca&plans=&tab=prog&nxs=nut:book,phy:book,psy:book,lab:booked,doc:booked&cbk=1&pss=k&htour=1&hts=prog';   // opened on its own (e.g. on a phone): Home after onboarding with the tour, as onboarding.html shows it   // onboarding done: Home lab, coach tour
   const NATIVE = {
     labs: () => `<button class="x" data-gx aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></button>
       <div class="hd"><img src="a/onb/p/04adafdf97d8.png" alt=""><div><h3>Book your diagnostic test</h3><p>Your doctor needs this report. It's free with your plan.</p></div></div>
       <div class="tr"><div class="lk"><img src="a/onb/gf-mark-2x.png" alt="GoodFlip"><span>×</span><img src="a/onb/lp-visit.png" alt="Visit Health"></div>
         <p>You'll book on <b>Visit Health</b>, our official partner. Their page looks a little different, but you're in the right place.</p></div>
-      <p class="cap">While booking, you'll pick from top labs like these.</p>
-      <div class="labs"><img src="a/onb/lp-healthians.png" alt="Healthians"><img src="a/onb/lp-thyrocare.png" alt="Thyrocare"><img src="a/onb/lp-redcliffe.png" alt="Redcliffe Labs"></div>
       <p class="help">Need help? Come back here and ask Kaira.</p>
       <button class="go" data-gnext="conf">Book on Visit Health ${ARR}</button>` };
   const MSI = 'a/onb/p/1a3a563d7e0d.png';   // the prototype's Metabolic Score pictogram

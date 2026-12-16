@@ -187,7 +187,7 @@
   if (v === 'c') {   // where the shrunk nav's centre is, so the pills tuck in under its middle (nav shrink: translateX(8.5px) scale(.77) around its centre)
     const nav = document.querySelector('.tabs');
     const fit = () => { if (document.body.classList.contains('navhide')) return; const n = nav.getBoundingClientRect(), p = el.getBoundingClientRect(); el.style.left = (n.left + n.width / 2 - p.width / 2) + 'px'; el.style.setProperty('--dvx', '8.5px'); };   // centred over the nav (14 Dec), so the tuck is straight down
-    requestAnimationFrame(fit); addEventListener('resize', fit);
+    requestAnimationFrame(fit); addEventListener('resize', fit); new ResizeObserver(fit).observe(el);   // also when the pills appear (e.g. opened on Devices, then Today), 16 Dec
   }
   // C pills open their own detail page: the Figma screens as pictures (ponytail: static exports, rebuild in code if they need to be interactive)
   //   Ring: GoodFlip ring designs 8773:74254 · CGM: CGM Integration 130:3753. Back: the screen's own Back (top left), or Escape.
