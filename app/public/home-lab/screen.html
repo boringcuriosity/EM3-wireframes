@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* opened on its own on a phone (16 Dec): fill the width (the screen is drawn at 390px) and drop the fake status bar, the phone has its own */
+if ((top === self && matchMedia('(max-width: 700px)').matches) || /[?&]bare=1/.test(location.search)) { const r = document.documentElement; r.classList.add('bare'); const z = () => { r.style.zoom = Math.max(1, innerWidth / 390); }; z(); addEventListener('resize', z); }
+</script><style>.gf-home { z-index: 2147483600 !important; pointer-events: none; } html.bare .gf-home { display: none !important; }   /* the phone's home indicator stays above every sheet (16 Dec) */
+html.bare { --gf-status-h: 12px; } html.bare .gf-status { height: 12px !important; min-height: 0 !important; } html.bare .gf-status > * { visibility: hidden !important; }</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home lab screen</title>
@@ -2497,7 +2501,7 @@ window.LAB = {
     { key: 'obs', label: 'Order status (with the bar above)', choices: [['', 'Smart Scale shipped (default)'], ['obs=ofd', 'Out for delivery'], ['obs=lab', 'Diagnostic test: phlebotomist assigned'], ['obs=med', 'Medicine dose with the pharmacy'], ['obs=two', 'Two orders on the way'], ['obs=three', 'Three orders on the way'], ['obs=fail', 'Delivery failed'], ['obs=done', 'Delivered']] },
     { key: 'qbd', label: 'Orders badge on Quick actions', choices: [['', 'Red (default)'], ['qbd=g', 'Gold'], ['qbd=p', 'Green with a slow halo']] },
     { key: 'obm', label: 'More than one order (with Two or Three orders)', choices: [['', 'Pile of pictures, “2 orders on the way” (default)'], ['obm=plus', 'Soonest order leads, the rest as +1'], ['obm=stack', 'The others peek out behind, like a notification stack'], ['obm=rot', 'Takes turns every 3s, with 1/2']] },
-    { key: 'dvw', label: 'Live device data on Today and Program (CGM or Ring users)', choices: [['', 'Off (default)'], ['dvw=a', 'A. Capsule in the greeting row'], ['dvw=k', 'K. Round reading among the top bar icons, always there'], ['dvw=i', 'I. Live trace behind the greeting'], ['dvw=s', 'S. One quiet line under the greeting'], ['dvw=b', 'B. Widget tiles above Quick actions'], ['dvw=c', 'C. Live card above the nav, hides on scroll down'], ['dvw=q', 'Q. Peek from the right edge, tucks in on scroll (Instants)'], ['dvw=d', 'D. Round bubbles at the top of the page'], ['dvw=e', 'E. Round gauges above the nav']] },
+    { key: 'dvw', label: 'Live device data on Today and Program (CGM or Ring users)', choices: [['dvw=off', 'Off'], ['dvw=a', 'A. Capsule in the greeting row'], ['dvw=k', 'K. Round reading among the top bar icons, always there'], ['dvw=i', 'I. Live trace behind the greeting'], ['dvw=s', 'S. One quiet line under the greeting'], ['dvw=b', 'B. Widget tiles above Quick actions'], ['', 'C. Live card above the nav, hides on scroll down (default)'], ['dvw=q', 'Q. Peek from the right edge, tucks in on scroll (Instants)'], ['dvw=d', 'D. Round bubbles at the top of the page'], ['dvw=e', 'E. Round gauges above the nav']] },
     { key: 'dvqa', label: 'Peek with two devices (CGM + Ring)', choices: [['', 'Fan: two tilted cards, one behind (default)'], ['dvqa=split', 'Split: one card, glucose above heart rate'], ['dvqa=stack', 'Stack: two small cards, one above the other'], ['dvqa=swap', 'Swap: one card that takes turns']] },
     { key: 'dvq', label: 'Peek colour (device data Q)', choices: [['', 'White glass (default)'], ['dvq=navy', 'Deep navy'], ['dvq=smoke', 'Smoked glass, dark see-through'], ['dvq=ink', 'Ink edge, white with a black outline']] },
     { key: 'dvst', label: 'Glucose reading (device data)', choices: [['', 'Fresh reading (default)'], ['dvst=stale', 'No recent reading']] },
@@ -2676,7 +2680,7 @@ window.LAB = {
   { const p = q.get('pts') || 'r'; if ('flmnopqr'.includes(p)) document.body.dataset.pts = p; }   // day tab looks: R, the indigo arch, is the default; ?pts=d gives the golden folders
   if (['a', 'b', 'c', 'd'].includes(q.get('pch'))) document.body.dataset.pch = q.get('pch');
   document.body.dataset.bstyle = ['a', 'b', 'c', 'd', 'e'].includes(q.get('blk')) ? q.get('blk') : 'b';
-  const FREE = q.get('prog') === 'none' && !(q.get('devs') || '');
+  const FREE = q.get('prog') === 'none';   // no program is a free user, devices or not: a device user is a free user who also has devices (16 Dec)
   document.body.dataset.user = FREE ? 'free' : 'member';
   if (q.get('prog') === 'none') { if (!FREE) document.body.dataset.dvo = '1';   // device-only
     const sc = document.querySelector('[data-sec="score"]'), qk = document.querySelector('[data-sec="quick"]'); if (sc && qk) sc.after(qk); }   // no program: Manage under Your Metabolic Score

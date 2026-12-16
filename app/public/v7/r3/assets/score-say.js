@@ -39,7 +39,7 @@ SC.empty = SC.start;
 if (window.SAY_CTA) Object.keys(SC).forEach(function (k) { if (SC[k].cta) { SC[k].cta = window.SAY_CTA; if (!SC[k].rest) SC[k].lead = SC[k].lead.replace(/,$/, "."); } });   /* "dropped by 14%," reads "dropped by 14%." before Learn more */
 /* Eat before a plan: no score yet, so the line says when it unlocks (Move speaks for itself, momentum.js) */
 /* before a plan: no score yet, so the line says when it unlocks. A pillar that copies this screen brings its own words (Move: SAY_LOCK) */
-var LOCKLINE = window.SAY_LOCK || (!window.SAY_REST && "Your Nutrition sufficiency score unlocks after your first Eat Coach consultation, once your coach assigns you a plan.");
+var LOCKLINE = window.SAY_LOCK || (!window.SAY_REST && "Your Nutrition sufficiency score unlocks after your Eat Coach consultation, once your coach assigns you a plan.");
 if (LOCKLINE) SC.noplanempty = SC.noplan = { lock: true, delta: "", tone: "calm", lead: "", rest: LOCKLINE };   /* a note, not news: no bold */
 var DAY = { mac: [[0, 95], [0, 238], [0, 63]], kcal: 1900 };
 function day(p, c, f) { return [[p, 95], [c, 238], [f, 63]]; }
@@ -247,6 +247,9 @@ var CSS = "#cm{position:relative;z-index:3;margin:20px auto 0;padding:0 24px;dis
 var tcls = function (d) { return /^[\u2212-]/.test(d) ? "down" : /^\+/.test(d) ? "up" : "calm"; };
 var html = function (s) { var lead = s.lead.replace(/( by (?:only )?| is up | added )\d+%?(\.?)/, function (m, p, dot) { return p + '<span class="dc ' + tcls(s.delta) + '">' + s.delta + "</span>" + dot; }); return '<div class="in"><svg class="q" viewBox="0 0 24 24" fill="currentColor"><path d="M4.6 18.7C3.5 17.5 3 16.3 3 14.3c0-3.5 2.5-6.6 6-8.2l.9 1.4C6.6 9.3 5.9 11.6 5.7 13.1c.5-.3 1.2-.4 1.8-.3 1.8.2 3.2 1.6 3.2 3.4a3.4 3.4 0 0 1-3.4 3.4c-1 0-2.1-.4-2.7-.9Zm10 0c-1.1-1.2-1.6-2.4-1.6-4.4 0-3.5 2.5-6.6 6-8.2l.9 1.4c-3.3 1.8-4 4.1-4.2 5.6.5-.3 1.2-.4 1.8-.3 1.8.2 3.2 1.6 3.2 3.4a3.4 3.4 0 0 1-3.4 3.4c-1 0-2.1-.4-2.7-.9Z"/></svg><span class="sk"><i></i><i></i></span><span class="sw"></span><span class="tx"><b>' + lead + "</b> " + s.rest.replace(/ gained (\d+%)(\.?)/, ' gained <span class="dc up">+$1</span>$2').replace(/ went up by \d+%/, ' went up by <span class="dc ' + tcls(s.delta) + '">' + s.delta + "</span>") + ask(s) + "</span></div>"; };
 
+/* before a plan (16 Dec): the line ends in Book consultation, the way to get the plan that unlocks the score */
+var html0 = html; html = function (s) { var h = html0(s); return s.lock ? h.replace(/<\/span><\/div>$/, ' <button class="bk" type="button">Book consultation' + CHEV_IN + '</button></span></div>') : h; };   /* in the sentence, after its last word */
+CSS += "#cm .bk{position:relative;display:inline;white-space:nowrap;margin:0;padding:0;border:0;background:none;color:#299D6B;font:600 12.5px/22px Roboto,sans-serif;cursor:pointer}";   /* a tertiary text link, as Learn more (16 Dec) */
 /* a ?say= case is the moment just after a log: its score, and the step up (or down) to it */
 window.GFSay = {
   hero: function (opts) {
@@ -267,6 +270,7 @@ function mount() {
   var st = document.createElement("style"); st.textContent = CSS + (window.SAY_CTA ? "#cm .cta,#cm .cta .ask,#cm .cta .kc{color:#299D6B;font-weight:500}" : ""); document.head.appendChild(st);
   cm = document.createElement("div"); cm.id = "cm"; cm.innerHTML = html(s);
   cm.addEventListener("click", function (e) {
+    if (e.target.closest(".bk")) return window.toast ? window.toast("Opens coach booking") : null;
     if (!e.target.closest(".cta")) return;
     if (window.SAY_OPEN) window.SAY_OPEN(s); else if (s.ask && window.kairaAsk) window.kairaAsk(s.ask.q, s.ask.a);
   });

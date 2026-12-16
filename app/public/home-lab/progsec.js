@@ -104,8 +104,8 @@
   const SC = {
     a: { main: {}, cards: [K.upEmpty, K.med, K.liveNow, K.liveNext] },   // first visit, lab and doctor booked: book a coach (No upcoming sessions) and start the medicine order; only cards the app has today
     j: { main: {}, cards: [K.upEmpty, K.lab] },
-    k: { main: {}, cards: [K.med, K.firstNut, K.firstPhy, K.upHab, K.upLab, K.upDoc] },   // after onboarding: medicine order, first Eat and Move coach sessions; Upcoming holds the mind coach, diagnostic test and doctor (15 Dec)   // after onboarding: coach, lab and doctor all booked, in that order   // right after onboarding: the mind coach call is booked, the medicine order is next   // new member, lab to book
-    b: { main: {}, cards: [K.upEmpty] },   // lab booked, report not ready: the quiet gap
+    k: { main: {}, cards: [K.med, K.firstNut, K.firstPhy, K.upHab, K.upLab, K.upDoc, K.liveNext] },   // after onboarding: medicine order, first Eat and Move coach sessions; Upcoming holds the mind coach, diagnostic test and doctor (15 Dec)   // after onboarding: coach, lab and doctor all booked, in that order   // right after onboarding: the mind coach call is booked, the medicine order is next   // new member, lab to book
+    b: { main: {}, cards: [K.upEmpty, K.liveNext] },   // lab booked, report not ready: the quiet gap
     c: { main: {}, cards: [K.upEmpty, K.due(1, 'Your Eat Coach', 'Vrushali Atavale'), K.docReports, K.liveNext] },
     d: { main: { st: 'Active · Pause Scheduled' }, cards: [K.upZoom, K.upNoLink, K.due(2, 'Your Mind Coach', 'Ananya Iyer'), K.liveNow, K.liveNext] },
     e: { main: { st: 'Active · Renewal scheduled' }, cards: [K.upZoom, K.med, K.liveNext] },
@@ -120,7 +120,7 @@
   if (S === 'k' && BK.includes('med')) SC.k.cards.splice(SC.k.cards.indexOf(K.med), 1);   // order sent: no dose is AVAILABLE, so the card goes (as E2's rule)
   const sc0 = SC[S], hasNow = sc0.cards.includes(K.liveNow), hasNext = sc0.cards.includes(K.liveNext);
   const ORD = { n: 0, u: 1 }, tOf = c => (c.match(/data-t="(\w)"/) || [])[1];
-  const sc = { main: sc0.main, cards: sc0.cards.filter(c => tOf(c) !== 'l').sort((x, y) => ORD[tOf(x)] - ORD[tOf(y)]) }, TABS = [['p', 'Your Program'], ['n', 'Next Actions'], ['u', S === 'k' ? 'Upcoming Appointments' : 'Upcoming Consultations']];   // after onboarding it holds the diagnostic test too   // order: Your Program, Next Actions, Upcoming Consultations   // Live Sessions moved below Your Metabolic Score
+  const sc = { main: sc0.main, cards: sc0.cards.filter(c => tOf(c) !== 'l').sort((x, y) => ORD[tOf(x)] - ORD[tOf(y)]) }, TABS = [['p', 'Your Program'], ['n', 'Next Actions'], ['u', 'Upcoming Appointments']];   // after onboarding it holds the diagnostic test too   // order: Your Program, Next Actions, Upcoming Consultations   // Live Sessions moved below Your Metabolic Score
   const tcount = t => sc.cards.filter(c => c.includes(`data-t="${t}"`)).length;
   const badge = t => t === 'p' ? 0 : t === 'u' ? sc.cards.filter(c => c.includes('data-t="u"') && !c.includes('No upcoming sessions')).length : tcount(t);
   const tabs = TABS.filter(([t]) => t === 'p' || tcount(t));

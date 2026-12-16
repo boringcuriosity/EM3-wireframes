@@ -3,7 +3,7 @@
    Readings are plain values, never judged: no "in range", no status colours. ?dvst=stale previews a missing reading.
    Pictures are the device cards' own (a/dev-cgm.png, dev-ring.png). Values match the Devices tab: 112 mg/dL, heart rate 104 bpm. */
 (function () {
-  const q = new URLSearchParams(location.search), v = q.get('dvw');
+  const q = new URLSearchParams(location.search), v = q.get('dvw') === 'off' ? '' : q.get('dvw') || 'c';   // C, pills above the nav, is the default (16 Dec); ?dvw=off hides them
   const devs = (q.get('devs') || '').split(',');
   const cgm = devs.includes('cgm'), ring = devs.includes('ring'), both = cgm && ring;
   if (!v || !(cgm || ring) || q.get('ver') === 'old') return;

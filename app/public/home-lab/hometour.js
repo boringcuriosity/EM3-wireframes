@@ -12,10 +12,12 @@
     { sel: '.psx', seg: 'n', top: true, tab: 'prog', v: 'psn', t: 'Next Actions', b: 'Things waiting for you show up here, like ordering medicines and due consultations.' },
     { sel: '.psx', seg: 'u', top: true, tab: 'prog', v: 'psu', t: 'Upcoming Appointments', b: 'Once you book a coach consultation, it shows here.' },
     // Quick actions, one tile at a time
+    { sel: '[data-sec="quick"] .qt-care', tab: 'prog', v: 'qcp', t: 'Care programs', b: 'Programs for diabetes, PCOS, liver health and weight loss, led by doctors and coaches.' },   // free and device users only (16 Dec)
     { sel: '[data-sec="quick"] .qt[data-qk="ap"]', tab: 'prog', v: 'qap', t: 'Appointments', b: 'See your diagnostic tests and doctor consultations, past and upcoming.' },
     { sel: '[data-sec="quick"] .qt[data-qk="oh"]', tab: 'prog', v: 'qoh', t: 'Orders', b: 'Track your devices, diagnostic tests and medicines from order to delivery.' },
     { sel: '[data-sec="quick"] .qt:has(img.as)', tab: 'prog', v: 'qas', t: 'Assessments', b: 'Short check-ins that help your coach understand you better.' },
     { sel: '[data-sec="quick"] .qt[data-href="meds.html"]', tab: 'prog', v: 'qmd', t: 'Log medicines', b: 'Set reminders for your medicines and mark each dose as you take it.' },
+    { sel: '[data-sec="plive"]', tab: 'prog', v: 'live', t: 'Live Sessions', b: 'Join live sessions with doctors and coaches, or see what is coming up next.' },   // every user (16 Dec)
     // the bottom nav, one tab at a time (Home, Progress, More), each with a small picture of what it holds
     { sel: '.tabs .tab:has(img[src*="tab-home"])', nav: true, v: 'home', t: 'Home', b: 'Where you start every day: Today, your Program and your Devices.' },
     { sel: '.tabs .tab:has(img[src*="tab-progress"])', nav: true, v: 'progress', t: 'Progress', b: 'See how you are doing over time, from your scores to your trends.' },
@@ -36,12 +38,14 @@
     qap: ['m', `<span class="hvs hq">${[['THU', '10', 'Diagnostic test'], ['TUE', '15', 'Doctor consultation']].map(([d, n, w]) => `<span class="hq-ap"><span class="hq-cal"><small>${d}</small><b>${n}</b></span><span class="hq-who"><b>${w}</b><span class="hvl">${bars(70)}</span></span></span>`).join('')}</span>`],
     qoh: ['g', `<span class="hvs hq">${[['a/dev-bca.png', 'GoodFlip Smart Scale', 'Arrives Tue, 16 Dec'], ['a/dev-cgm.png', 'GoodFlip CGM', 'Out for delivery']].map(([i, l, w]) => `<span class="hvr hq-row"><span class="hq-pic"><img src="${i}" alt=""></span><span class="hq-who"><b>${l}</b><small>${w}</small></span></span>`).join('')}</span>`],
     qas: ['i', `<span class="hvs hq"><span class="hq-bar"><i style="width:60%"></i></span><b class="hq-t">How active are you on most days?</b><span class="hq-ops"><i>Some walking</i><i class="on">Active most days</i></span></span>`],
+    qcp: ['g', `<span class="hvs hq hq-cp">${['diabetes', 'pcos', 'liver', 'weight'].map(n => `<img src="a/cp/${n}.webp" alt="">`).join('')}</span>`],   // the four programs we sell, from the store cards
+    live: ['m', `<span class="hvs hq hq-lv2">${[['coach-2', 'Diabetologist', 'Dr. Ritu Mehta', '<i></i>LIVE', 'on'], ['coach-4', 'Physiotherapist', 'Dr. Nabil Khan', '12 DEC', '']].map(([im, r, n, tg, on]) => `<span class="hvr hq-row"><img class="hq-av" src="${R}${im}.jpg" alt=""><span class="hq-who"><small>${r}</small><b>${n}</b></span><em class="hq-tg ${on}">${tg}</em></span>`).join('')}</span>`],   // one live now, one upcoming (16 Dec)
     qmd: ['m', `<span class="hvs hq"><span class="hvr hq-row"><span class="hq-pic"><img src="a/svc-meds-pill.png" alt=""></span><span class="hq-who"><b>Metformin 500 mg</b><small>After breakfast and dinner</small></span></span><span class="hq-doses"><span class="on"><i></i>Morning</span><span><i></i>Night</span></span></span>`],
     home: ['m', `<span class="hvs"><span class="hvf"><span><img src="a/pic-today-new.png" alt=""></span><span><img src="a/pic-care-programs.png" alt=""></span><span><img src="a/pic-devices.png" alt=""></span></span><span class="hvl">${bars(90, 64)}</span><span class="hvl">${bars(76, 50)}</span></span>`],
     progress: ['i', `<span class="hvduo"><span class="hvcd hvms2"><small>Metabolic Score</small><span class="ring"><img src="${R}outerFrame.webp" alt=""><b>365</b></span><span class="sc"><i class="d">88</i><i class="h">89</i><i class="w">93</i><i class="p">95</i></span></span><span class="hvcd hvvi"><small>Vitals</small><span class="hvvt"><span class="ic"><img src="a/dev-cgm.png" alt=""></span><span class="tx">${bars(80, 50)}</span></span><span class="hvvt"><span class="ic"><img src="a/ic-heart-rate.svg" alt=""></span><span class="tx">${bars(70, 44)}</span></span><span class="hvvt"><span class="ic"><img src="a/ic-muscle.svg" alt=""></span><span class="tx">${bars(76, 40)}</span></span></span></span>`],
     more: ['g', `<span class="hvduo hvmo2">${[['Virtual Health Scan', 'a/more/vhs-face.png', 'f'], ['Track your symptoms', R + 'symptom-home.webp', 's'], ['AI Lab Reports', 'a/more/lab-art.png', 'l']].map(([t, i, k]) => `<span class="hvcd hvmc2 k-${k}"><b>${t}</b><img src="${i}" alt=""></span>`).join('')}</span>`]
   };
-  const PIC = { today: 'a/pic-today-new.png', prog: 'a/pic-care-programs.png', dev: 'a/pic-devices.png', psx: 'a/pic-care-programs.png', psp: 'a/pic-care-programs.png', psn: 'a/pic-care-programs.png', psu: 'a/qa-appointments.png', quick: 'a/qa-appointments.png', qap: 'a/qa-appointments.png', qoh: 'a/qa-orders.png', qas: 'a/qa-assessments.png', qmd: 'a/qa-medicine.png', home: 'a/pic-today-new.png', progress: 'a/pic-steps-2.png', more: 'a/pic-measure.png' };
+  const PIC = { qcp: 'a/pic-care-programs.png', live: 'a/prog/live_sessions_icon.webp', today: 'a/pic-today-new.png', prog: 'a/pic-care-programs.png', dev: 'a/pic-devices.png', psx: 'a/pic-care-programs.png', psp: 'a/pic-care-programs.png', psn: 'a/pic-care-programs.png', psu: 'a/qa-appointments.png', quick: 'a/qa-appointments.png', qap: 'a/qa-appointments.png', qoh: 'a/qa-orders.png', qas: 'a/qa-assessments.png', qmd: 'a/qa-medicine.png', home: 'a/pic-today-new.png', progress: 'a/pic-steps-2.png', more: 'a/pic-measure.png' };
   const vis = S => { const V = VIS[S.v]; return V ? `<div class="hv hv-${V[0]}" aria-hidden="true">${V[1]}</div>` : ''; };
   const EASE = 'cubic-bezier(.32,.72,0,1)';
   const st = document.createElement('style');
@@ -102,6 +106,9 @@
   .hq-na .hq-h { font: 700 13px/17px Roboto, sans-serif; color: #101828; } .hq-na .hq-d { font: 400 11px/15px Roboto, sans-serif; color: #667085; }
   .hq-na .hq-cta { align-self: flex-start; width: 110px; height: 18px; margin-top: 4px; border-radius: 999px; background: #CBF0E0; }   /* the button as a quiet shape: a picture, not something to tap (15 Dec) */
   .hq-up2 .hq-who small { color: #98A2B3 !important; font-weight: 400 !important; font-size: 10.5px; } .hq-up2 .hq-who b { font-size: 13px; color: #101828; }
+  .hq-cp { flex-direction: row !important; flex-wrap: nowrap; gap: 8px !important; padding: 14px 0 14px 16px !important; } .hq-cp img { width: 78px; height: 78px; flex: none; border-radius: 12px; box-shadow: 0 2px 6px rgba(16,24,40,.10); }
+  .hv:has(.hq-lv2), .htc-b .hv:has(.hq-lv2) { height: 128px; } .hq-lv2 { gap: 10px !important; padding-top: 14px !important; padding-bottom: 14px !important; } .hq-lv2 .hq-row + .hq-row { padding-top: 10px; border-top: 1px solid #F2F4F7; } .hq-tg { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; background: #F2F4F7; color: #475467; font: 700 9.5px/14px Roboto, sans-serif; font-style: normal; letter-spacing: .3px; } .hq-tg.on { background: #FEF3F2; color: #D92D20; } .hq-tg i { width: 5px; height: 5px; border-radius: 50%; background: #F04438; }
+  .hq-lv { display: flex; align-items: center; gap: 6px; } .hq-lv i { width: 6px; height: 6px; border-radius: 50%; background: #F04438; flex: none; }
   .hq-slot { display: flex; gap: 6px; padding: 5px 6px 5px 8px; border: 1px solid #FEF0C7; border-left: 3px solid #E7C144; border-radius: 8px; } .hq-slot em { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; background: #FEF0C7; color: #826E2D; font: 600 10.5px/14px Roboto, sans-serif; font-style: normal; } .hq-slot svg { width: 11px; height: 11px; }
   .hq-ln { font: 400 10.5px/14px Roboto, sans-serif; color: #98A2B3; }
   .htws .htg { box-shadow: none !important; border: 0 !important; background: none !important; }   /* Maybe later: plain text */
@@ -271,11 +278,19 @@
     const back = document.body.dataset.tab;
     /* steps: 'prog' (the Home tour after onboarding) runs five Program steps in this order (15 Dec):
        Next Actions, Upcoming Consultations, Appointments, Orders, then Your Program */
-    const ORDER = { prog: ['psn', 'psu', 'qoh'] }[o.steps];   // Appointments and Your Program dropped (15 Dec)
+    /* FTUX per kind of user (16 Dec, home-lab/ftux-variations.html): the steps in order, and words that fit that user ([step, title, body]) */
+    const ALL = ['today', 'prog', 'dev', 'psp', 'psn', 'psu', 'qap', 'qoh', 'qas', 'qmd', 'live', 'home', 'progress', 'more'];   // the whole welcome tour; steps this user does not have drop out on their own
+    const EXP = ['prog', 'Programs', 'Explore care programs led by doctors and coaches, made for your health goals.'];
+    const FT = {
+      prog: ['psn', 'psu', 'qoh'],   // right after onboarding (onboarding.html): only what needs them now
+      pna: ALL,   // program user with Next Actions: the full tour
+      plan: ALL,   // program user, plans assigned, nothing to act on: the full tour, Next Actions drops out
+      free: [['today', 'Today', 'Log what you eat, how you move and how you feel, and watch your day add up.'], EXP, 'dev', 'qcp', 'qap', 'qoh', 'qmd', 'live', 'home', 'progress', 'more'],   // free user
+      dev: [['dev', 'Devices', 'Your connected devices and their latest readings, all in one place.'], 'today', EXP, 'qcp', 'qap', 'qoh', 'qmd', 'live', 'home', 'progress', 'more'] };   // device user without a program: Devices first, where they land   // device user without a program (lands on Devices)
+    const SPEC = FT[o.steps], ORDER = SPEC && SPEC.map(x => Array.isArray(x) ? x[0] : x), WORDS = {}; (SPEC || []).forEach(x => { if (Array.isArray(x)) WORDS[x[0]] = { t: x[1], b: x[2] }; });
     const only = ORDER && (S => ORDER.includes(S.v));
-    steps = (ORDER ? ORDER.map(v => STEPS.find(S => S.v === v)) : STEPS).filter(S => { if (only && !only(S)) return false; if (S.tab) tab(S.tab); const el = document.querySelector(S.sel); return el && el.getClientRects().length && (!S.seg || document.querySelector(`.psx .qtab[data-pt="${S.seg}"]`)); });
-    tab(back);
-    if (ORDER && steps.length < ORDER.length && (o.try || 0) < 15) return setTimeout(() => start({ ...o, try: (o.try || 0) + 1 }), 200);   // Home still drawing (e.g. inside the deck): wait for every step
+    steps = (ORDER ? ORDER.map(v => Object.assign({}, STEPS.find(S => S.v === v), WORDS[v] || {})) : STEPS).filter(S => { if (only && !only(S)) return false; const was = document.body.dataset.tab; if (S.tab) document.body.dataset.tab = S.tab; const el = document.querySelector(S.sel), ok = el && el.getClientRects().length; document.body.dataset.tab = was; return ok && (!S.seg || document.querySelector(`.psx .qtab[data-pt="${S.seg}"]`)); });
+    if (ORDER && steps.length !== o.last && (o.try || 0) < 8) return setTimeout(() => start({ ...o, try: (o.try || 0) + 1, last: steps.length }), 250);   // Home may still be drawing (e.g. inside the deck): look again until the count holds, so the tab checks do not flicker for long
     if (!steps.length) return;
     document.body.classList.add('htouring', 'htc-' + CARD, 'hte-' + (o.edge === 'g' ? 'g' : 'h')); addEventListener('keydown', key);
     x = Object.assign(document.createElement('div'), { className: 'htx' }); s = Object.assign(document.createElement('div'), { className: 'hts' });
@@ -291,7 +306,7 @@
         <span class="sq" style="--x:24px;--y:128px;--r:-13deg;--d:.95s"><img src="a/pic-nutrition.png" alt=""><b>Eat</b></span>
         <span class="sq" style="--x:256px;--y:124px;--r:13deg;--d:1.05s"><img src="a/pic-measure.png" alt=""><b>Measure</b></span>
         <img class="mil" src="a/milind-move.webp" alt=""></div>
-      <button class="htn" data-go1>Show me around</button><button class="htg" data-skip0>Maybe later</button>` });
+      <button class="htn" data-go1>Show me around</button>` });
     w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Welcome to New GoodFlip');
     x.classList.add('dim'); document.body.append(w); requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('on')));
     const close = then => { w.classList.remove('on'); setTimeout(() => { w.remove(); then(); }, 420); };
