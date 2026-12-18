@@ -168,6 +168,9 @@
   /* Move's full rest day keeps its word (Momentum, with the info mark) under the cloud and sun, so the plate still names the score it opens */
   .blank.rest .score .word { display: inline-flex; margin-top: 4px; }
   .locked .lock { display: block; }
+  .pearl .score .num, .pearl .score .word, .pearl .tag, .pearl .end { display: none; }
+  .pearl .lock { display: block; width: 88px; height: 88px; }
+  .pearl .lock img { mix-blend-mode: normal !important; }
 </style>
 </head>
 <body>
@@ -223,6 +226,9 @@ if (QS.has('still') && !QS.has('info')) document.documentElement.classList.add('
 // a smaller gauge takes a smaller number, so the bubble keeps its air; the word stays at 14px
 if (EMBED && +QS.get('k') < 1) document.documentElement.classList.add('compact');
 if (QS.has('bare')) document.documentElement.classList.add('bare');
+// ?pearl=1 (embedded, the Home lab's Today hero): the bubble alone. No orbs, ring, number, word, tag or 0 and 100; ?pic= sits in its middle
+const PEARL = EMBED && QS.has('pearl');
+if (PEARL) document.documentElement.classList.add('pearl');
 // SIZE scales the whole gauge: bubble, ring, pearls, drops, labels and the text inside. Embedded, it is set so the
 // gauge comes out at the same pixel size as the designed 874px-tall screen; S is the scale against that design
 // ?k= (embedded) shrinks or grows the drawn gauge; the text inside keeps its own pixel sizes
@@ -592,6 +598,7 @@ if (LOCK) {
   Object.assign(VARIANTS.find(v => v.name === 'Cloud Drop'), { introSky: ['mist', 'mist'], sky: ['mist', 'cloud'], lift: .72,
     glow: LOCK === 'lit' ? [.84, .95, .9] : [.93, .95, .94], glowS: LOCK === 'lit' ? .6 : .3, aura: 0 });
 }
+if (PEARL) Object.assign(VARIANTS.find(v => v.name === 'Cloud Drop'), { ring: 0 });   // the pearl: no ring, so no orbs or gauge either
 // Cloud is the default; embedded, the host names one (Cloud Drop unless told otherwise)
 setVariant(Math.max(0, VARIANTS.findIndex(v => v.name === (EMBED ? QS.get('v') || 'Cloud Drop' : 'Cloud'))));
 vCur = vTarget.slice();   /* the first look is set, not blended from the list's first variant (a 0% day never finished that blend) */
@@ -600,7 +607,7 @@ let lockAnim = null, lockPlayed = false;
 const restEl = BLANK && QS.get('tag') === 'rest' ? $('restAnim') : null;
 // ?pic= (with lock): a picture in the padlock's place, e.g. a free user's EM3 pictogram (v7/free-score). It sits in the
 // score, so it fades in with it once the centre orb has formed, and no padlock loads
-const PIC = LOCK && QS.get('pic');
+const PIC = (LOCK || PEARL) && QS.get('pic');
 if (PIC) { const im = new Image(); im.src = PIC; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply'; $('lock').append(im); }
 if (LOCK && !PIC) {
   const load = src => new Promise(r => { const sc = document.createElement('script'); sc.src = src; sc.onload = sc.onerror = r; document.head.append(sc); });

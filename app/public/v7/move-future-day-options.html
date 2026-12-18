@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Move Future Day</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101828;--sub:#475467;--mute:#98A2B3;--line:#E4E7EC;--soft:#F9FAFB;--green:#299D6B}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 Roboto,system-ui,sans-serif}
+.wrap{max-width:1460px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:28px;margin:0 0 6px}
+.lead{color:var(--sub);max-width:860px;margin:0}
+.call{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:18px 0 24px;max-width:900px;color:var(--sub);font-size:14px}
+.call b{color:var(--ink)}
+.call ul{margin:6px 0 0;padding-left:18px}
+.cols{display:flex;gap:20px;flex-wrap:wrap}
+.col{width:330px;flex:none}
+.col h2{font-size:17px;margin:0 0 4px;display:flex;gap:8px;align-items:center}
+.col h2 .rec{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#ECFDF3;color:#027A48}
+.col>p{margin:0 0 10px;font-size:13.5px;color:var(--sub);min-height:80px}
+.sc{list-style:none;padding:0;margin:0 0 12px;font-size:13px;color:var(--sub)}
+.sc li{padding:3px 0}
+.sc li:before{display:inline-block;width:18px;font-weight:700}
+.sc .y:before{content:"✓";color:var(--green)}.sc .n:before{content:"✕";color:#D92D20}.sc .m:before{content:"–";color:var(--mute)}
+.phone{width:330px;height:640px;border:1px solid var(--line);border-radius:28px;overflow:hidden;position:relative;background:#fff}
+.phone iframe{width:390px;height:756px;border:0;transform:scale(.846);transform-origin:0 0}
+.open{display:inline-block;margin-top:8px;font-size:13px;color:#444CE7}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Move: what a day ahead looks like</h1>
+<p class="lead">Today Move greys out every future day. These options let the user open any day up to 30 days ahead, from the calendar or the › arrow, to read their coach's plan. Nothing on it can be logged. Each phone is the real Move screen on Thu, 17 Sep (the prototype's today is Tue, 15 Sep).</p>
+<div class="call"><b>Same in every option, matching Mind's future day (8 Dec):</b>
+<ul>
+<li>Nothing is done, logged or counted. "Search and log exercise" and Night's plus are gone.</li>
+<li>Tapping anything that would log opens "Opens on Thu, 17 Sep": "This opens on Thu, 17 Sep. Come back then to log it." with Okay.</li>
+<li>Exercise videos, exercise details and "Movement breakdown" still open, so the user can get ready.</li>
+<li>The calendar shows future days as faint rings that can be tapped; days more than 30 days out stay greyed.</li>
+</ul></div>
+<div class="cols" id="cols"></div>
+</div>
+<script>
+/* Move's hero waits for its host to say "hero:mount" when it lives in a frame */
+addEventListener("message",e=>{if(e.data==="hero:ready"&&e.source)e.source.postMessage("hero:mount","*")});
+const V=[
+ ["&vfut=a","A. Read the plan","Same page as today, quieter. Momentum sits at 0 with "This day hasn’t started yet. Have a look at your plan, and come back on Thu, 17 Sep to log it." where it usually speaks. \"What shaped your score?\" and the Log workout card stand down. The plan cards keep everything except their ticks. Steps show only the goal.",[["y","Matches Mind's future day, so both pillars behave the same"],["y","Same score at the top of every day, so the page doesn't change shape"],["m","A 0 score can read as a bad day, softened by the line under it"]],true],
+ ["&vfut=b","B. Plan at a glance","No score at all, because the day hasn't started. A summary card leads: exercises and minutes, calories to burn, small moves and the steps goal. Then the same read-only plan cards.",[["y","Answers \"what's coming\" in one look"],["y","No 0 to misread"],["n","The page loses its score, so it looks different from every other day"]],false],
+ ["&vfut=c","C. Locked day","Today's page exactly, with every tick swapped for a lock and Log workout, Search and log and Log steps faded. Taps open the same sheet.",[["y","Shows exactly where things will be on the day"],["n","A screen full of controls that don't work"],["n","The zeros in \"What shaped your score?\" add noise"]],false],
+ ["&sheet=1","Calendar","Opened from today. Days after today, up to 30 days, are faint rings that open the day ahead. The › arrow beside the date now steps forward too.",[["y","Same rule as Mind's calendar"]],false],
+];
+cols.innerHTML=V.map(([k,t,d,sc,rec])=>{const u=k==="&sheet=1"?"/move/index.html?sheet=1":`/move/index.html?state=future&date=2026-9-17${k}`;return `<div class="col"><h2>${t}${rec?'<span class="rec">Recommended</span>':''}</h2><p>${d}</p><ul class="sc">${sc.map(s=>`<li class="${s[0]}">${s[1]}</li>`).join("")}</ul><div class="phone"><iframe src="${u}" loading="lazy" title="${t}"></iframe></div><a class="open" href="${u}" target="_blank">Open full size</a></div>`}).join("");
+</script>
+</body>
+</html>

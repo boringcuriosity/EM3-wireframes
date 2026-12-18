@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order History today</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#101828; --sub:#475467; --mut:#667085; --line:#EAECF0; --soft:#F9FAFB; --brand:#299D6B; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 15px/1.6 Roboto, system-ui, sans-serif; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 48px 16px 96px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 22px; margin: 64px 0 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+h3 { font-size: 16px; margin: 22px 0 6px; }
+p { margin: 0 0 12px; color: var(--sub); }
+.lead { font-size: 17px; max-width: 840px; }
+.src { font-size: 12px; color: var(--mut); }
+code { font: 500 12px/1.4 ui-monospace, Menlo, monospace; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; color: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); font-weight: 600; }
+.tw { overflow-x: auto; }
+ul { color: var(--sub); padding-left: 20px; } li { margin: 4px 0; }
+ol { color: var(--sub); padding-left: 20px; } ol li { margin: 6px 0; }
+/* pills: the app's own palette by variant (orderHistoryTimeline.ts) */
+.pl { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 999px; font: 600 11px/1 Roboto, sans-serif; white-space: nowrap; }
+.pl.success { color: #299D6B; background: #CBF0E0; } .pl.error { color: #892B2B; background: #FADADA; } .pl.warn { color: #938120; background: #FDF7D7; }
+.pl.info { color: #7D6299; background: #F6EDFF; } .pl.default { color: #667085; background: #F2F4F7; }
+.pl i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.types { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
+.types div { border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 13.5px; color: var(--sub); }
+.types b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+.types .no { background: #F9FAFB; }
+/* phones */
+.phones { display: flex; gap: 28px; overflow-x: auto; padding: 16px 0 4px; align-items: flex-start; }
+.ph { flex: none; width: 320px; border-radius: 40px; border: 8px solid #1D2939; overflow: hidden; background: #F2F4F7; font-family: Roboto, sans-serif; }
+.ph .sb { height: 36px; background: #fff; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font: 600 13px Roboto; }
+.ph .hd { background: #fff; padding: 8px 16px 12px; display: flex; align-items: center; gap: 10px; font: 700 17px Roboto; }
+.ph .hd svg { width: 22px; height: 22px; }
+.ph .bd { padding: 10px 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+.ph .mo { font: 500 11px/16px Roboto; letter-spacing: .6px; color: #667085; margin: 6px 2px 0; }
+.oc { position: relative; border-radius: 16px; padding: 12px 12px 12px; background: linear-gradient(135deg, var(--bg) 0%, #fff 70%); border: 1px solid #fff; box-shadow: 0 1px 2px rgba(16,24,40,.06); overflow: hidden; }
+.oc .top { display: flex; align-items: center; gap: 8px; }
+.oc .ic { width: 32px; height: 32px; border-radius: 10px; background: #fff; display: grid; place-items: center; color: var(--ac); flex: none; }
+.oc .ic svg { width: 18px; height: 18px; }
+.oc .cat { font: 700 10px/1 Roboto; letter-spacing: .6px; color: var(--ac); flex: 1; }
+.oc .ttl { font: 600 14px/19px Roboto; color: #101828; margin: 10px 0 2px; }
+.oc .sub { font: 400 12px/16px Roboto; color: #667085; }
+.oc .bt { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font: 400 11.5px/1 Roboto; color: #475467; }
+.oc .chev { position: absolute; right: 12px; top: 14px; color: #98A2B3; }
+.dc { background: #fff; border-radius: 16px; border: 1px solid #F0F0F0; padding: 14px; }
+.dc .t { font: 700 14px/20px Roboto; color: #101828; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.dc .r { display: flex; justify-content: space-between; font-size: 12px; line-height: 20px; } .dc .r span:first-child { color: #667085; } .dc .r span:last-child { color: #101828; font-weight: 500; }
+.dc .note { margin-top: 8px; background: #F2F4F7; border-radius: 12px; padding: 8px 10px; font-size: 12px; color: #667085; }
+.dc .ob { margin-top: 10px; height: 36px; border-radius: 12px; border: 1.5px solid #299D6B; color: #299D6B; font: 700 12px Roboto; display: grid; place-items: center; }
+.st { display: flex; flex-direction: column; gap: 0; margin: 4px 0; }
+.st .s { display: grid; grid-template-columns: 18px 1fr; gap: 10px; min-height: 34px; position: relative; }
+.st .s::before { content: ""; position: absolute; left: 8px; top: 18px; bottom: -2px; width: 2px; background: #E7ECE9; }
+.st .s:last-child::before { display: none; }
+.st .s.done::before { background: #299D6B; }
+.st .d { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #DCE4E0; background: #fff; display: grid; place-items: center; color: #fff; font-size: 10px; position: relative; z-index: 1; }
+.st .done .d { background: #299D6B; border-color: #299D6B; }
+.st .cur .d { background: #299D6B; border-color: #299D6B; } .st .cur .d::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.st .l { font: 600 13px/18px Roboto; color: #AAB1AC; } .st .done .l, .st .cur .l { color: #1C211E; font-weight: 700; }
+.st .l small { display: block; font: 400 11px/14px Roboto; color: #8A918C; } .st .cur .l small { color: #299D6B; font-weight: 600; }
+.issues li b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="src">GoodFlip app · Order History · read from MyTatva-RN (master 24 Nov, feat/move-pillar 3 Dec), MyTatvaCore (main 25 Nov), goodflip web and app.goodflip.in · 14 Dec 2026 · traced from code, not tested on a device</p>
+  <h1>Order History today: every order type and every status</h1>
+  <p class="lead">One list, "Order History", reached from the side menu. The server decides everything on it: which orders appear, their titles, the status pill text and its colour type, and the detail screen's sections. The app only draws what it is sent. Five kinds of order appear. Consultations and offers never do.</p>
+
+  <div class="types">
+    <div><b>Program</b>Care plans bought or assigned. Pill: Active or Completed.</div>
+    <div><b>Lab Test</b>Home sample bookings (Redcliffe). 8 statuses, from booking to report.</div>
+    <div><b>Store Order</b>Anything bought on shop.goodflip.in (Shopify): CGM, smart scale, ring. Read live from Shopify.</div>
+    <div><b>Medicine Delivery</b>Monthly GLP medicine doses from PillUp.</div>
+    <div><b>Program Delivery</b>Kits shipped with a program (devices, nutraceuticals) via Shiprocket.</div>
+    <div class="no"><b>Not listed</b>Consultations, offers, Kickstarter, unpaid or expired programs, labs the partner never booked.</div>
+  </div>
+
+  <h2>How it looks</h2>
+  <p>Redrawn from the app code and the server's themes. Names, amounts and dates are samples. The list has no tabs or filters: one feed, newest first, grouped by month.</p>
+  <div class="phones">
+    <div class="ph"><div class="sb"><span>9:41</span><span>•••</span></div>
+      <div class="hd"><svg viewBox="0 0 24 24" fill="none" stroke="#101828" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Order History</div>
+      <div class="bd" id="list"></div></div>
+    <div class="ph"><div class="sb"><span>9:41</span><span>•••</span></div>
+      <div class="hd"><svg viewBox="0 0 24 24" fill="none" stroke="#101828" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</div>
+      <div class="bd" id="detail"></div></div>
+  </div>
+  <ul>
+    <li><b>List card:</b> category label and icon in the type's colour, title (cut at 30 characters), order reference or subtitle, date, and the status pill. Amount and payment pill are sent but <b>not shown</b> on the list. A chevron appears only when the row opens something.</li>
+    <li><b>Detail:</b> the same card in full, a "Payment status" card, then items, payment, deliveries (one card per shipment, each with a stepper, courier and "Track shipment"), invoice and report. Buttons come from the server.</li>
+    <li><b>Empty:</b> "No orders yet" / "Your purchases and deliveries will appear here." (from the server).</li>
+    <li><b>Colours:</b> the pills below use the app's palette per colour type. The server also sends its own pill colours for some labels, but the app does not use them, so the exact shades on a phone come from the shared component library (not checked).</li>
+  </ul>
+
+  <h2>Every status, by order type</h2>
+  <div id="tables"></div>
+
+  <h2>Payment pills (detail screen, "Payment status")</h2>
+  <div class="tw"><table>
+    <tr><th>Pill</th><th>When</th></tr>
+    <tr><td><span class="pl success">Paid</span></td><td>Paid or free. Programs always say Paid. Shopify: paid, or cash on delivery once delivered</td></tr>
+    <tr><td><span class="pl warn">Payment Pending</span></td><td>Lab payment pending; extra medicine dose not prepaid; Shopify anything not paid, refunded or COD (including partially paid, partially refunded, authorised)</td></tr>
+    <tr><td><span class="pl default">Pay on Delivery</span></td><td>Shopify cash on delivery, not yet delivered</td></tr>
+    <tr><td><span class="pl default">Refunded</span></td><td>Lab refund started (shown as soon as it is "In progress"); Shopify fully refunded</td></tr>
+    <tr><td><span class="pl error">Cancelled</span></td><td>Lab cancelled with no refund; Shopify order cancelled</td></tr>
+  </table></div>
+
+  <h2>Devices: CGM, smart scale, ring</h2>
+  <ul>
+    <li><b>Bought on Shopify</b> (shop.goodflip.in), from "Buy Now" cards on the Devices tab or the store. They appear as <b>Store Order</b> rows, read live from Shopify each time by the patient's phone number. Only the newest 50 Shopify orders are checked.</li>
+    <li><b>Statuses:</b> PLACED → PREPARING → SHIPPED → OUT FOR DELIVERY → DELIVERED, or DELIVERY FAILED / CANCELLED. Detail shows a 5-step tracker, courier and "Track shipment" (opens the courier page in the app).</li>
+    <li><b>Invoice:</b> our own PDF once paid (COD: once delivered), otherwise Shopify's order status page.</li>
+    <li><b>No messages from us</b> for Shopify order changes. The server only uses Shopify's "order created" webhook to create the patient; anything the patient hears comes from Shopify itself (not checked).</li>
+    <li><b>Devices that come with a program</b> (scale or CGM in the plan) ship through Shiprocket instead, as <b>Program Delivery</b> rows, with their own statuses (table above).</li>
+    <li>Device states like "CGM Expired" or "Weak signal" are sensor states on the Devices tab, not order states.</li>
+  </ul>
+
+  <h2>Outside Order History</h2>
+  <ul>
+    <li><b>Payment result pages</b> (web, after buying a program or booking a lab): green "Program Purchased Successfully" / "Lab Test Slot Booked", or red "Payment Failed" with "Retry Payment" and "Chat with GoodFlip Support". Two states only.</li>
+    <li><b>Appointments</b> (coach): their own list with Scheduled, Completed, Cancelled, Missed, No Show.</li>
+    <li><b>Medicines:</b> the full patient-side flow is in <a href="/v7/medication-order-flow.html">medication-order-flow</a>.</li>
+  </ul>
+
+  <h2>Things that look wrong today</h2>
+  <ol class="issues">
+    <li><b>Ops-only shipment states reach patients:</b> AWAITING DISPATCH, PROCESSING and FAILED (including a missing product code) show on Program Delivery rows.</li>
+    <li><b>A rejected medicine order reads "AVAILABLE"</b>, and the reason is not shown.</li>
+    <li><b>Doses not yet requested (UPCOMING, AVAILABLE) appear as orders</b>, and every dose disappears while the plan is paused, on hold or expired.</li>
+    <li><b>Expired programs vanish</b> from Order History. "Completed" only shows during the renewal window. Programs never show refunds or pauses.</li>
+    <li><b>Lab labels skip ahead or lag:</b> "Lab Order Confirmed" is shown when the sample has reached the lab (stage "Report in progress"). A reschedule by the patient changes nothing on screen. A partner reschedule shows every step as not started.</li>
+    <li><b>"Refunded" shows when a refund has only started</b>, and possibly for free cancelled labs.</li>
+    <li><b>Paid labs the partner never booked are invisible.</b></li>
+    <li><b>Shopify partial payments and partial refunds read "Payment Pending".</b> Orders older than the newest 50 drop off.</li>
+    <li><b>Step states may not match:</b> the server sends upcoming steps as "upcoming", the app's stepper knows "pending". Steps without a state the app knows are dropped, so upcoming steps may not show (not checked on a phone).</li>
+    <li><b>"warn" colour type</b> is understood on list cards but passed through unchanged on the detail screen, where it may fall back to grey.</li>
+    <li><b>Casing is mixed:</b> programs use "Active", every other type uses capitals ("DELIVERED").</li>
+    <li><b>No analytics</b> beyond opening the list: no event for opening an order, tracking, invoices or buttons.</li>
+  </ol>
+  <p class="src">Sources: MyTatvaCore <code>api/modules/v8/orders/</code> (helpers.js, service.js), <code>api/constants/orders.js</code>, <code>shopify_orders.js</code>, <code>medicine_order.js</code>, <code>shiprocket.js</code>, <code>tests/constants.js</code>; MyTatva-RN <code>src/screens/OrderHistory/</code>, <code>src/components/molecules/OrderHistoryTimeline/</code>, <code>orderHistoryTimeline.ts</code>. File and line references are in the agent reports behind this doc.</p>
+</div>
+
+<script>
+var P = function (v, l, dot) { return '<span class="pl ' + v + '">' + (dot ? "<i></i>" : "") + l + "</span>"; };
+var IC = {
+  program: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>',
+  lab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
+  pill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.5 8.5l5 7"/></svg>'
+};
+var TH = {
+  program: ["PROGRAM", "#5B4DB5", "#F3F1FF", IC.program], lab: ["LAB TEST", "#0D7EA0", "#EFF9FC", IC.lab],
+  store: ["STORE ORDER", "#0D7EA0", "#EFF9FC", IC.box], med: ["MEDICINE DELIVERY", "#1A7F56", "#EEFBF4", IC.pill], kit: ["PROGRAM DELIVERY", "#1A7F56", "#EEFBF4", IC.box]
+};
+function card(t, title, sub, date, pill, nochev) {
+  var h = TH[t];
+  return '<div class="oc" style="--ac:' + h[1] + ";--bg:" + h[2] + '"><div class="top"><span class="ic">' + h[3] + '</span><span class="cat">' + h[0] + '</span></div>' + (nochev ? "" : '<span class="chev">›</span>') +
+    '<div class="ttl">' + title + '</div><div class="sub">' + sub + '</div><div class="bt"><span>' + date + "</span>" + pill + "</div></div>";
+}
+document.getElementById("list").innerHTML =
+  '<div class="mo">DECEMBER 2026</div>' +
+  card("store", "GoodFlip Smart Scale", "#GF1042", "12 Dec 2026", P("info", "SHIPPED")) +
+  card("lab", "Metabolic Health Panel", "Order LT-88213", "10 Dec 2026", P("info", "Sample collected")) +
+  card("med", "Wegovy 0.5 mg, dose 2", "Month 2 of 3", "8 Dec 2026", P("info", "WITH PHARMACY")) +
+  '<div class="mo">NOVEMBER 2026</div>' +
+  card("program", "Metabolic Reset, 3 months", "Started 2 Nov 2026", "2 Nov 2026", P("info", "Active", true)) +
+  card("kit", "Smart Scale + CGM kit", "Part of Metabolic Reset", "3 Nov 2026", P("success", "DELIVERED"));
+document.getElementById("detail").innerHTML =
+  card("store", "GoodFlip Smart Scale", "#GF1042", "12 Dec 2026", P("info", "SHIPPED"), true) +
+  '<div class="dc"><div class="t">Payment status' + P("success", "Paid") + "</div></div>" +
+  '<div class="dc"><div class="t">Items</div><div class="r"><span>GoodFlip Smart Scale ×1</span><span>₹1,249</span></div></div>' +
+  '<div class="dc"><div class="t">Shipment 1' + P("info", "SHIPPED") + '</div><div class="st">' +
+    '<div class="s done"><span class="d">✓</span><span class="l">Placed<small>12 Dec 2026, 10:14 AM</small></span></div>' +
+    '<div class="s done"><span class="d">✓</span><span class="l">Preparing<small>12 Dec 2026, 4:30 PM</small></span></div>' +
+    '<div class="s cur"><span class="d"></span><span class="l">Shipped<small>In progress</small></span></div>' +
+    '<div class="s"><span class="d"></span><span class="l">Out for delivery</span></div>' +
+    '<div class="s"><span class="d"></span><span class="l">Delivered</span></div></div>' +
+    '<div class="r"><span>Courier</span><span>Delhivery</span></div><div class="ob">Track shipment</div></div>' +
+  '<div class="dc"><div class="t">Invoice</div><div class="ob">Invoice</div></div>';
+
+var T = [
+  {h: "Program", note: "Care plans. The pill ignores the stored status and looks only at the expiry date.", rows: [
+    ["Bought, not yet paid (hold)", "Not listed", "", "Payment link and reminder on WhatsApp"],
+    ["Active, paused, or paid and starting later", P("info", "Active", true), "View program", "None from Order History"],
+    ["Ended, in the renewal window", P("success", "Completed"), "", "Renewal invite (not checked)"],
+    ["Expired", "Not listed (drops off)", "", ""],
+    ["Under review, registration pending, documents rejected", "Active or Completed by date", "", ""]
+  ], foot: "Payment pill is always Paid. Invoice only for individual plans. Timeline: none."},
+  {h: "Lab Test", note: "Home sample collection through Redcliffe. Timeline on the detail screen: Booked → Confirmed → Sample collected → Report in progress → Report ready.", rows: [
+    ["Paid, waiting for the partner to accept", "Not listed", "", ""],
+    ["Booked, phlebotomist not assigned", P("info", "Phlebotomist yet to be assigned"), "", "WhatsApp + SMS confirmation; push"],
+    ["Phlebotomist assigned", P("info", "Phlebotomist Assigned"), "", "Push"],
+    ["Sample collected", P("info", "Sample collected"), "", "Push"],
+    ["Sample received at the lab", P("info", "Lab Order Confirmed"), "", "Push"],
+    ["Rescheduled by the partner", P("info", "Rescheduled"), "", "Push"],
+    ["Rescheduled by the patient", "Previous label stays", "", "None"],
+    ["Cancelled by the partner", P("error", "Lab Order Cancelled"), "", "Push"],
+    ["Cancelled by the patient", P("error", "CANCELLED") + " + " + P("default", "Refunded"), "", "WhatsApp + SMS"],
+    ["Report ready", P("success", "Lab Report Generated"), "View report", "Push, email, SMS, WhatsApp"],
+    ["Unknown or payment pending", P("info", "Lab Order Booked"), "", ""]
+  ], foot: ""},
+  {h: "Store Order (Shopify: CGM, smart scale, ring)", note: "Read live from Shopify each time. Detail tracker: Placed → Preparing → Shipped → Out for delivery → Delivered.", rows: [
+    ["Ordered, nothing shipped yet", P("info", "PLACED"), "", "None from us"],
+    ["Label made, confirmed, fulfilled", P("info", "PREPARING"), "", "None from us"],
+    ["Picked up, in transit, delayed, or any tracking number", P("info", "SHIPPED"), "Track shipment", "None from us"],
+    ["Out for delivery, attempted, ready for pickup", P("info", "OUT FOR DELIVERY"), "Track shipment", "None from us"],
+    ["Delivered", P("success", "DELIVERED"), "Invoice", "None from us"],
+    ["Delivery failed, not delivered", P("error", "DELIVERY FAILED"), "", "None from us"],
+    ["Order cancelled", P("error", "CANCELLED"), "", "None from us"]
+  ], foot: "Payment pill: Paid, Payment Pending, Pay on Delivery, Refunded or Cancelled."},
+  {h: "Medicine Delivery (GLP doses, PillUp)", note: "One row per monthly dose. Detail tracker: With pharmacy → Confirmed → Shipped → Delivered (no times). Hidden while the plan is not active.", rows: [
+    ["Future dose", P("info", "UPCOMING"), "", ""],
+    ["Dose can be ordered", P("info", "AVAILABLE"), "", "Care message (not checked)"],
+    ["Patient requested", P("info", "WITH PHARMACY"), "", "WhatsApp; MoEngage"],
+    ["Extra dose, not prepaid", P("info", "PAYMENT PENDING") + " + " + P("warn", "Payment Pending"), "", "WhatsApp; MoEngage"],
+    ["Confirmed by pharmacy", P("info", "CONFIRMED"), "", "WhatsApp; MoEngage"],
+    ["Shipped", P("info", "SHIPPED"), "", "WhatsApp; MoEngage"],
+    ["Delivered", P("success", "DELIVERED"), "Invoice after 7 days", "WhatsApp; MoEngage"],
+    ["Rejected by pharmacy", P("info", "AVAILABLE") + " (misleading)", "", "WhatsApp; MoEngage"]
+  ], foot: ""},
+  {h: "Program Delivery (kits via Shiprocket)", note: "Devices or nutraceuticals that come with a program. One row per shipment, linked to the program.", rows: [
+    ["Program active, waiting for ops", P("warn", "AWAITING DISPATCH"), "", "None"],
+    ["Ops approving", P("info", "PROCESSING"), "", "None"],
+    ["Ops or partner failed (e.g. product code missing)", P("error", "FAILED"), "", "None"],
+    ["Booked with the courier", P("success", "ORDER PLACED"), "", "None"],
+    ["In transit", P("info", "IN TRANSIT"), "Track shipment", "None"],
+    ["Delivered", P("success", "DELIVERED"), "", "None"],
+    ["Cancelled", P("error", "CANCELLED"), "", "None"],
+    ["Returned to sender", P("error", "RETURNED"), "", "None"],
+    ["Courier exception", P("warn", "DELIVERY ISSUE"), "", "None"]
+  ], foot: "No messages are sent for any of these."}
+];
+document.getElementById("tables").innerHTML = T.map(function (t) {
+  return "<h3>" + t.h + "</h3><p style=\"font-size:14px;margin:0\">" + t.note + '</p><div class="tw"><table><tr><th>What happened</th><th>Pill the patient sees</th><th>Button</th><th>Message sent</th></tr>' +
+    t.rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td>" + r[3] + "</td></tr>"; }).join("") + "</table></div>" +
+    (t.foot ? '<p class="src" style="margin-top:6px">' + t.foot + "</p>" : "");
+}).join("");
+</script>
+</body>
+</html>

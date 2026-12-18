@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metabolic Score Variations</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<style>
+:root{--ink:#101828;--sub:#475467;--mute:#98A2B3;--line:#E4E7EC;--soft:#F9FAFB}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.5 Roboto,system-ui,sans-serif}
+code{font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:21px;margin:60px 0 4px;letter-spacing:-.01em;scroll-margin-top:70px}
+h3{font-size:15px;margin:26px 0 8px}
+.lead,.why{color:var(--sub);max-width:900px;margin:0 0 14px}
+.src{font-size:12px;color:var(--mute);max-width:940px}
+nav.toc{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:20px -16px 0;padding:10px 16px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav.toc a{font-size:12.5px;text-decoration:none;color:var(--sub);padding:5px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.key{border:1px solid var(--line);background:var(--soft);padding:12px 16px;border-radius:12px;color:var(--sub);font-size:13.5px;margin:16px 0;max-width:940px}
+.key b{color:var(--ink)}
+.key ul{margin:6px 0 0;padding-left:18px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+.tag{font-style:normal;display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;margin:2px 4px 0 0;background:#EEF4FF;color:#3538CD;white-space:nowrap}
+.tag.w{background:#FFFAEB;color:#B54708}.tag.r{background:#FEF3F2;color:#B42318}.tag.g{background:#ECFDF3;color:#027A48}
+.phones{display:flex;gap:24px;overflow-x:auto;padding:8px 2px 16px;align-items:flex-start}
+.pcol{flex:none;width:391px}
+.pcol .cap{font-size:12.5px;color:var(--sub);margin-top:10px}
+.pcol .cap strong{display:block;color:var(--ink);font-size:13px}
+.unv{outline:2px dashed #F79009;outline-offset:-2px}
+
+/* ===== phone at 375x812: s x1.0714  vs x1.1941  mvs x1.0971  ms x1.0357 ===== */
+.phone{flex:none;width:391px;border:8px solid #101828;border-radius:44px;overflow:hidden;background:#fff;position:relative}
+.scr{height:760px;overflow:hidden;position:relative;background:#fff;font-family:Roboto,sans-serif;color:#101828}
+.sbr{height:47px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 15px -apple-system,system-ui,sans-serif;color:#000}
+.sbr i{font-style:normal;font-size:12px;letter-spacing:2px}
+.stub{margin:12px 17.14px;border:1.5px dashed #D0D5DD;border-radius:16px;padding:12px;color:#98A2B3;font:500 12px Roboto;text-align:center}
+
+/* ---- RN home card (MetabolicScoreCard.tsx) ---- */
+.mh{font:600 17.55px/24.14px Roboto;letter-spacing:.25px;color:#101828;margin:0 17.14px 9.55px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mwrap{position:relative;margin:0 17.14px 19.1px;width:343px;height:90px}
+.mshadow{position:absolute;left:2px;top:3px;width:343px;height:90px;border-radius:19.1px;background:#98A2B3}
+.mcard{position:relative;z-index:2;width:343px;height:90px;border-radius:19.1px;border:1px solid #98A2B3;background:#fff;overflow:hidden}
+.mrow{display:flex;align-items:flex-start;gap:21.43px;position:relative;height:100%}
+.mcw{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12.86px;padding:13.17px}
+.mcw>*{flex-shrink:0}
+.klogo{width:32px;height:32px;margin-right:2.19px;position:relative}
+.klogo svg{position:absolute;inset:0}
+.klogo .halo{animation:kpulse 3s ease-in-out infinite}
+@keyframes kpulse{0%,100%{opacity:.2}50%{opacity:.5}}
+.mtc{width:calc(100% - 0px);display:flex;flex-direction:column;gap:4.39px}
+.mtitle{font:700 15.36px/18.43px Roboto;letter-spacing:.25px;color:#000;margin:0}
+.mdc{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8.78px}
+.mdesc{font:400 13.17px/18.43px Roboto;letter-spacing:.25px;color:#5A6774;margin:0}
+.mdescd{font:400 14px/23.04px Roboto;letter-spacing:.25px;color:#101828;margin:0}
+.mbold{font:700 15.36px/15.8px Roboto;letter-spacing:.25px;color:#5A6774;margin:0}
+.ptag{height:19.75px;padding:1.19px 4.29px;border-radius:2.14px;display:flex;align-items:center;font:600 12px/16px -apple-system,system-ui,sans-serif}
+.ptag.up{background:linear-gradient(90deg,#ECFDF3,#A6F4C5);color:#16A34A}
+.ptag.dn{background:linear-gradient(90deg,#FEE4E2,#FECDCA);color:#DC2626}
+.mlast{font:400 13.17px/14.4px Roboto;letter-spacing:.25px;color:#5A6774;margin:0}
+.mimg{width:85.71px;height:95.53px;padding-right:12.86px;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative}
+.mimg>img{width:85.71px;height:95.53px;object-fit:contain;flex-shrink:0}
+.mctr{position:absolute;top:0;left:0;right:12.86px;bottom:0;display:flex;align-items:center;justify-content:center;z-index:5}
+.mscore{font:600 31.82px/39.5px "Playfair Display",serif;letter-spacing:.25px;color:#101828}
+.mlock{width:68.57px;height:68.57px}
+.marr{position:absolute;top:10.97px;right:6.58px;z-index:10;width:22px;height:22px}
+/* shimmer */
+.msh{margin:0 17.14px;border-radius:13.17px;background:#fff;border-style:solid;border-color:#98A2B3;border-width:0 4px 4px 0;box-shadow:-5px 5px 6px rgba(152,162,179,.3);display:flex;gap:12.86px;padding:13.17px;overflow:hidden}
+.sk{background:linear-gradient(90deg,#E1E9EE 25%,#F2F8FC 50%,#E1E9EE 75%);background-size:300% 100%;animation:sk 1.6s linear infinite}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:-50% 0}}
+
+/* ---- RN program status: Metabolic Progress ---- */
+.stitle{font:700 21.94px/26.33px Roboto;letter-spacing:.25px;color:#101828;padding:0 17.14px;margin:0 0 9.55px}
+.mpwrap{padding:0 16.57px}
+.mp{width:100%;height:212px;display:flex;align-items:center;justify-content:center;position:relative}
+.mpc{width:229px;height:229px;display:flex;align-items:center;justify-content:center;position:relative}
+.mpc .lot{position:absolute;inset:0;z-index:1}
+.mpm{width:160px;height:160px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mpm>img{position:absolute;left:0;top:0;width:170px;height:170px;object-fit:cover;z-index:0}
+.mps{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0;gap:8px;margin-top:17.55px}
+.mps .blk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mpv{font:600 20px/26px Roboto;letter-spacing:.25px;color:#101828}
+.mpd{font:400 12px/14.4px Roboto;letter-spacing:.25px;color:#5A6774;margin-top:2px}
+.mpt{font:400 13.17px/15.8px Roboto;letter-spacing:.25px;color:#667085;text-align:center;padding:0 4.39px}
+.dash{display:flex;gap:4px;margin:2.19px 0;width:122.6px;overflow:hidden}
+.dash i{flex:none;width:6px;height:2.39px;border-radius:2.14px;background:#D0D5DD}
+
+/* ---- web (goodflip Next.js) ---- */
+.web{font-family:Roboto,sans-serif;color:#101828;letter-spacing:.25px}
+.tabs{display:flex;gap:8px;padding:8px 16px;background:#fff;border-bottom:1px solid #F2F4F7}
+.tabs span{padding:7.17px 10.71px;border-radius:100px;font:400 16.46px Roboto;color:#101828;position:relative}
+.tabs span.on{background:#E6FAF1;font-weight:700;color:#1D4D38}
+.wt20{font:600 20px/28px Roboto}
+.gauge{position:relative;height:240px;margin:8px 0;padding-top:4px}
+.gauge .lot{max-width:260px;margin:0 auto;height:221px}
+.gbox{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:200px;height:240px;margin-top:0}
+.gbox svg.pie{position:absolute;inset:0}
+.gbox .sbg{position:absolute;top:30px;left:20px;width:160px;height:160px}
+.gctr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:152px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;text-align:center}
+.gscore{font:600 28px/36px "Playfair Display",serif;display:flex;align-items:center;gap:8px}
+.scards{display:flex;gap:12px;overflow-x:auto;padding:8px 0;margin-top:-24px;position:relative}
+.scard{position:relative;flex:none;width:80px;height:96px;border-radius:16px;border:1px solid;padding:8px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 4px 8px -2px rgba(16,24,40,.10),0 2px 4px -2px rgba(16,24,40,.06)}
+.scard:first-child{margin-left:16px}.scard:last-child{margin-right:16px}
+.scard .ic{align-self:flex-end;width:18px}
+.scard b{font:600 24px/32px "Playfair Display",serif}
+.scard p{margin:0;font:400 12px/16px Roboto;color:#475467;width:90%;text-transform:capitalize}
+.wbtn{position:relative;margin:8px 16px}
+.wbtn .d{position:absolute;inset:0;border-radius:8px;transform:translateY(10px)}
+.wbtn .b{position:relative;border-radius:8px;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:10px;font:700 14px/21px Roboto;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+.wbtn.p .d{background:#2a805a}.wbtn.p .b{background:#299d6b;color:#fff}
+.wbtn.s .d{background:#cbf0e0;border:1px solid #299d6b}.wbtn.s .b{background:#fff;border:1px solid #299d6b;color:#299d6b}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:20px 0 24px;z-index:30}
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:29}
+.band{border-radius:12px;padding:16px;margin:0 16px 24px}
+.band .r{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.band .r b{font:600 16px/24px Roboto;display:flex;gap:8px;align-items:center}
+.band .chip{border-radius:8px;padding:4px 10px;font:400 14px/21px Roboto;color:#fff}
+.band p{margin:0;font:400 14px/21px Roboto;color:#475467}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Metabolic Score: every screen and state</h1>
+<p class="lead">How the Metabolic Score is made, stored and shown, from the Home card to the score page and the programme status page. App: MyTatva RN <code>origin/master</code> 8f42d0c (24 Nov 2026). Backend: MyTatvaCore <code>origin/main</code> 01cc683 (25 Nov 2026). Score page: GoodFlip web <code>origin/master</code> 8412f3e (2 Nov 2026), shown inside the app. Band ranges: the live <code>goodFlipScore.json</code> fetched on 9 Dec 2026. Card shell: <code>uistorybook</code> at the commit the app pins (af331fd).</p>
+<p class="lead"><b>Taking the score</b> (every question screen, section by section) is in its own doc: <a href="metabolic-score-questionnaire.html">Metabolic Score questionnaire</a>.</p>
+<div class="key"><b>How to read this</b>
+<ul>
+<li>App phones are rebuilt from the RN styles at a 375 x 812 screen (s x1.0714, vs x1.1941, mvs x1.0971). Web phones use the web app's Tailwind values in pixels. Fonts are the app's own: Roboto and Playfair Display.</li>
+<li>Images and animations are the real files from the repos (the gauge ring and lock animations play). Scores, dates and names are made-up samples.</li>
+<li>Anything with an orange dashed outline was not checked against code (a library's internal look or an asset whose contents were not read).</li>
+</ul></div>
+
+<nav class="toc">
+<a href="#where">Where it shows</a><a href="#calc">How it's made</a><a href="#bands">Risk bands</a><a href="#home">Home card</a><a href="#achieve">Score page (paid)</a><a href="#sheets">Sheets</a><a href="#free">Free user</a><a href="#timeline">Section timeline</a><a href="#status">Programme status</a><a href="#api">APIs</a><a href="#bugs">Gaps and bugs</a><a href="#unv">Not verified</a>
+</nav>
+
+<h2 id="where">Where the score shows</h2>
+<div class="tbl"><table>
+<tr><th>Surface</th><th>Who sees it</th><th>What drives it</th></tr>
+<tr><td><b>Home card</b> (<code>MetabolicScoreCard</code>)</td><td>Everyone on main Home except users who came from GLP (<code>user_from = GLP</code>). Programme homes (PSP, Life Ka Filter) don't show it.</td><td><code>GET /homepage/metabolic_score</code>. Section always included (<code>homepage_config_service.js:405</code>), dropped for GLP (<code>:211</code>).</td></tr>
+<tr><td><b>Score page</b>: Progress tab, "Achieve" sub-tab (web view)</td><td>Paid: <code>/{therapy}/{condition}/achieve</code>. Free: <code>/locked-progress</code>.</td><td>Tapping the Home card in any state. The Achieve sub-tab only exists when the plan has <code>show_achieve_section = 1</code>, or there is no care plan.</td></tr>
+<tr><td><b>Programme status</b>: "Your Metabolic Progress"</td><td>Paid users with a live plan who have had at least one coach assessment</td><td><code>GET /program_overview/metabolic_progress</code></td></tr>
+<tr><td>Header (indirect)</td><td>Free users without a plan when the kickstarter is on</td><td>The kickstarter strip opens the same score page</td></tr>
+</table></div>
+<p class="src">Home position: paid users on app 5.2.57 or later see header, programme section, (smart devices), Metabolic Score, offering, health trackers. Free users: header, banners, (smart devices), Metabolic Score, offering. On app 6.0.0 or later (not Anaya Care), a heading "Your Metabolic Score" sits above the card instead of inside it.</p>
+
+<h2 id="calc">How the score is made</h2>
+<div class="tbl"><table>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>Formula</td><td>A plain sum. Each answer option has a score; a section's score is the sum of its answers; <b>Metabolic Score = Profile + Wellness + Habit + Diagnostic</b>. No rounding, no 0 to 100 scale. Coach portal labels the range 0 to 1000.</td></tr>
+<tr><td>Sections</td><td><b>Basic score</b> = Profile, Wellness, Habit (the app questionnaire). <b>Advanced</b> adds Diagnostic, from the lab report. If the plan turns diagnostic scoring off, advanced counts as done once basic is.</td></tr>
+<tr><td>Stored</td><td>MongoDB <code>GoodFlipPatientScore</code>: <code>score.{metabolism, profile, wellness, habit, diagnostic}</code> per patient and condition. <code>assessment_id 0</code> is the starting score; paid users get a new document per coach assessment (history).</td></tr>
+<tr><td>Written by</td><td>1. The questionnaire in the app, one section at a time (<code>POST /score_journey/answer</code>). 2. The first lab report (adds Diagnostic, sends WhatsApp "metabolic score calculated"). 3. Coach assessments (each goal re-scored, sections and total recalculated). 4. Free users' self assessment.</td></tr>
+<tr><td>Not written by</td><td>Kaira check-ins (the sync code exists but is switched off), and no scheduled job.</td></tr>
+<tr><td>Goes out to</td><td>MoEngage user attributes on every change (current score and each section); LeadSquared <code>mx_Final_Metabolic_Score</code> only from the questionnaire; WhatsApp and SMS after coach assessments.</td></tr>
+</table></div>
+
+<h2 id="bands">Risk bands (live <code>goodFlipScore.json</code>)</h2>
+<p class="why">The only place the bands live. "With labs" applies once there is a Diagnostic section. The Home card always uses the "with labs" column (bug 1 below).</p>
+<div class="tbl"><table>
+<tr><th>Condition</th><th>With labs: High / Moderate / Low</th><th>Without labs: High / Moderate / Low</th></tr>
+<tr><td>Diabetes</td><td>135–299 / 300–463 / 464–627</td><td>60–170 / 171–270 / 271–370</td></tr>
+<tr><td>PCOS</td><td>145–291 / 292–438 / 439–584</td><td>80–180 / 181–280 / 281–400</td></tr>
+<tr><td>Fatty liver (NASH)</td><td>144–291 / 292–439 / 440–586</td><td>70–160 / 161–250 / 251–340</td></tr>
+<tr><td>Obesity</td><td>138–264 / 265–391 / 392–516</td><td>60–140 / 141–220 / 221–310</td></tr>
+</table></div>
+<p class="src">Colours (same for every condition): High card #FEF3F2, chip #7A271A → #912018 → #7A271A; Moderate card #FFFBEE, chip #826E2D → #A68A2D → #826E2D; Low card #E6FAF1, chip #054F31 → #05603A → #054F31. Each band has a long description (for example High, diabetes: "Immediate Action Required: Individuals in this range are at a significantly increased risk…").</p>
+
+<h2 id="home">Home card</h2>
+<div class="tbl"><table>
+<tr><th>State</th><th>Exact condition</th><th>Copy</th></tr>
+<tr><td>Loading</td><td>No cached answer yet (first load, including retries)</td><td>Shimmer</td></tr>
+<tr><td>No score</td><td>No score document (<code>isScoreAvailable: false</code>)</td><td>"Start understanding your metabolic health", lock animation</td></tr>
+<tr><td>First score, or no change</td><td>One score, or the last two are equal (delta null or 0)</td><td>"Your score indicates" + bold "{low / moderate / high} metabolic risk"</td></tr>
+<tr><td>Improved</td><td>Latest minus previous &gt; 0</td><td>"Improved by" + green "+{n} points" + "Last updated - {DD MMM}"</td></tr>
+<tr><td>Reduced</td><td>Latest minus previous &lt; 0</td><td>"Reduced by" + red "{-n} points" + "Last updated - {DD MMM}"</td></tr>
+<tr><td>Error</td><td>Any backend error (it returns <code>"{}"</code> as data)</td><td>Blank card: no title, no text, empty frame</td></tr>
+</table></div>
+<p class="why">Every state taps through to the same place: Progress tab, Achieve. Tap fires <code>home_metabolic_score_card_clicked</code> with the score.</p>
+<div class="phones" id="homePhones"></div>
+<p class="src">Source: <code>MetabolicScoreCard.tsx</code>, <code>PointsTag.tsx</code>, <code>MetabolicScoreCardShimmer.tsx</code>, <code>KairaLogo.tsx</code>, uistorybook <code>Card</code> (white card, 1px #98A2B3 border, radius vs16, plus a solid #98A2B3 block of the same size offset 2 px right and 3 px down). Fixed height 90 with overflow hidden, so the 95.5 px frame and two-line text are clipped. The text column is set to 100% width inside a row that also holds the 32 px logo, so it runs about 12 px under the score frame; drawn that way here. Shimmer colours are the skeleton library's defaults.</p>
+
+<h2 id="achieve">Score page, paid users (web, Progress then Achieve)</h2>
+<div class="tbl"><table>
+<tr><th>State</th><th>Exact condition</th><th>Shows</th></tr>
+<tr><td>Loading</td><td>Fetching <code>get_patient_latest_score</code></td><td>Goals skeleton. <b>Stays forever if the call fails</b> (no error screen).</td></tr>
+<tr><td>Not started</td><td>Basic not complete and no section scores</td><td>"Unlock Your Metabolic Score" page with "Get Your Metabolic Score"</td></tr>
+<tr><td>Questionnaire part-done</td><td>Basic not complete but metabolism &gt; 0</td><td>Redirects to the result page <code>/score/result</code></td></tr>
+<tr><td>Free user who finished basic</td><td>Basic complete, not paid</td><td>Redirects to goals <code>/score/goals</code></td></tr>
+<tr><td>Dashboard</td><td>Basic complete, paid, has section scores</td><td>Gauge, section cards, diagnostics card, coach card (after a coach assessment), goals</td></tr>
+</table></div>
+<div class="phones" id="achPhones"></div>
+<p class="src">Source: <code>organisms/Achieve/index.tsx</code>, <code>MetabolicChart/index.tsx</code> (Recharts pie, start 230°, end -50°, radius 80 to 90, white 1 px slice stroke, slices sized by raw section values plus a fixed grey "locked" slice of 100), <code>ProgressMetabolicScoreCard.tsx</code>, <code>BioMarker.tsx</code>, <code>DiagnosticMissingParameter</code>, <code>PaidUserLandingPage</code>. The gauge ring is not a 0 to 100 fill: it shows each section's share. The sub-tab row is the RN Progress screen; its title bar above was not traced.</p>
+
+<h2 id="sheets">Sheets on the score page</h2>
+<div class="phones" id="sheetPhones"></div>
+
+<h2 id="free">Free users (web, <code>/locked-progress</code>)</h2>
+<p class="why">Shows only when the user has no score (<code>/score</code> returns 0). A score sends them to the result page. If the call fails, or the score comes back empty rather than 0, the skeleton never goes away.</p>
+<div class="phones" id="freePhones"></div>
+
+<h2 id="timeline">Section timeline (web, tap a section card)</h2>
+<div class="phones" id="tlPhones"></div>
+
+<h2 id="status">Programme status: "Your Metabolic Progress" (app)</h2>
+<div class="tbl"><table>
+<tr><th>State</th><th>Exact condition</th><th>Shows</th></tr>
+<tr><td>Hidden</td><td>No score document with <code>assessment_id &gt; 0</code> (questionnaire only)</td><td>Section left out of the page</td></tr>
+<tr><td>One assessment</td><td>1 coach assessment</td><td>Start score and date, dashed line, "Attend one more coach session to start receiving insights"</td></tr>
+<tr><td>Two or more</td><td>2+ assessments</td><td>Start score and date, dotted arrow, current score and date</td></tr>
+<tr><td>Loading / error</td><td>Fetching / failed</td><td>Coach-card shimmer / "Something went wrong!" with Retry</td></tr>
+</table></div>
+<div class="phones" id="stPhones"></div>
+<p class="src">Source: <code>MetabolicProgressSection.tsx</code>, <code>MetabolicProgress.tsx</code>, <code>status_page_service.js:584-711</code>. The "View Detailed Progress" button lives inside the Kaira analysis block, and <b>the backend never sends <code>aiAnalysis</code></b>, so neither the analysis nor the button ever shows. The 160 px middle has no rounded corners in code; the mesh image gives it its shape.</p>
+
+<h2 id="api">APIs</h2>
+<div class="tbl"><table>
+<tr><th>Endpoint (<code>/api/v8/…</code>)</th><th>Used by</th><th>Returns</th></tr>
+<tr><td><code>GET homepage/metabolic_score</code></td><td>Home card</td><td>title, description, descriptionBoldText, score, delta, lastUpdated, isScoreAvailable, lock animation URL, navigation</td></tr>
+<tr><td><code>GET patient/get_patient_latest_score?disease</code></td><td>Score page</td><td>assessmentId, score per section, coach info, basic/advanced complete, diagnostic scoring flag</td></tr>
+<tr><td><code>GET score_journey/score</code>, <code>/goals</code>; <code>POST /answer</code></td><td>Questionnaire, free page</td><td>Score and sections; goals; saves a section</td></tr>
+<tr><td><code>GET helper/diseaseScore?disease&amp;diagnosticPresent</code></td><td>"Know your score" sheet</td><td>The band list above</td></tr>
+<tr><td><code>GET patient/get_patient_score_timeline</code>, <code>get_patient_goal_info_basis_section</code></td><td>Section timeline</td><td>Score history per section; linked goals</td></tr>
+<tr><td><code>GET program_overview/metabolic_progress</code></td><td>Programme status</td><td>text, timeline, cta (never aiAnalysis)</td></tr>
+<tr><td><code>POST healthcoach/patient-assessment</code></td><td>Coach portal</td><td>Re-scores goals and writes a new score</td></tr>
+</table></div>
+
+<h2 id="bugs">Gaps and bugs</h2>
+<div class="tbl"><table>
+<tr><th>#</th><th>Issue</th><th>Effect</th><th>Where</th></tr>
+<tr><td>1</td><td><span class="tag r">Wrong copy</span> Home risk uses the "with labs" bands for everyone</td><td>A diabetes user with no labs and a score of 300 (Low without labs) reads "moderate metabolic risk"; any score under 135 reads "high"</td><td><code>homepage.js:427</code></td></tr>
+<tr><td>2</td><td><span class="tag r">Score inflates</span> Re-answering a section adds it to the total again</td><td>Metabolism = old total + new section score, while the section itself is replaced</td><td><code>score_journey/service.js:287</code></td></tr>
+<tr><td>3</td><td><span class="tag r">Trust</span> The questionnaire score comes from the app, not the server</td><td>The server sums whatever scores the request sends</td><td><code>score_journey/service.js:214</code></td></tr>
+<tr><td>4</td><td>"No Recent Changes" can never show</td><td>A delta of 0 shows "Your score indicates … risk" instead</td><td><code>homepage.js:434</code></td></tr>
+<tr><td>5</td><td>Home delta mixes conditions and record types</td><td>Compares the two newest documents of any condition, including the questionnaire one</td><td><code>homepage_model.js:506</code></td></tr>
+<tr><td>6</td><td>Error shows a blank card</td><td>Backend sends <code>"{}"</code>, the app draws an empty card that does nothing on tap</td><td><code>homepage.js:453</code>, card</td></tr>
+<tr><td>7</td><td>Card clips its content</td><td>Fixed 90 px height, 95.5 px frame, text under the frame</td><td><code>MetabolicScoreCard.tsx</code></td></tr>
+<tr><td>8</td><td>Score page never leaves the skeleton on error</td><td>Paid page and free page both wait forever</td><td><code>useProgressScore.ts:103</code>, <code>useFreeAchiveSection.ts:56</code></td></tr>
+<tr><td>9</td><td>Programme status button never shows</td><td>No <code>aiAnalysis</code> from the backend, so no "View Detailed Progress"</td><td><code>status_page_service.js</code></td></tr>
+<tr><td>10</td><td>Home and status page disagree</td><td>Questionnaire-only users see a score on Home but no progress section</td><td>Home vs <code>program_status_query.js</code></td></tr>
+<tr><td>11</td><td>Paid users without the Achieve sub-tab land on an empty Progress page</td><td>The card always asks for the Achieve tab</td><td><code>StatScreen.tsx</code></td></tr>
+<tr><td>12</td><td>Locked Diagnostic card tap usually does nothing</td><td>Its sheet only exists when the missing-tests card is on screen</td><td><code>ProgressMetabolicScoreCard.tsx:52</code></td></tr>
+<tr><td>13</td><td>Coach scoring can crash</td><td>A constant is reassigned when an answer isn't in the options, failing the whole assessment</td><td><code>Healthcoach_model.js:14054</code></td></tr>
+<tr><td>14</td><td>Analytics sends the phone number</td><td><code>mobile_number</code> on the card tap event</td><td><code>useNavigationHandler.ts</code></td></tr>
+</table></div>
+
+<h2 id="unv">Not verified</h2>
+<ul class="src" style="font-size:13px;color:var(--sub)">
+<li>Nothing was run on a device or in the logged-in web app; web screens are rebuilt from code (no test account data).</li>
+<li>The Goals skeleton, Kaira header, bottom sheet shell, Progress screen title bar and the "Know More" slides were not drawn from code (marked).</li>
+<li>Deployed backend and web may differ from the branches read.</li>
+</ul>
+</div>
+
+<script>
+/* ---------- shared bits ---------- */
+const SB='<div class="sbr">9:41<i>●●●</i></div>';
+const phone=(inner,cap,h)=>`<div class="pcol"><div class="phone"><div class="scr"${h?` style="height:${h}px"`:''}>${SB}${inner}</div></div><div class="cap">${cap}</div></div>`;
+const KAIRA=`<div class="klogo"><svg class="halo" width="32" height="32" viewBox="0 0 180 180"><defs><linearGradient id="hg" x1="20" y1="20" x2="160" y2="160" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#444ce7"/><stop offset="1" stop-color="#44e7e7"/></linearGradient></defs><path d="M90 15L155.9 52.5V127.5L90 165L24.1 127.5V52.5L90 15Z" fill="url(#hg)" opacity=".4"/><path d="M90 45L135.9 70.5V121.5L90 147L44.1 121.5V70.5L90 45Z" fill="url(#hg)" opacity=".3"/><path d="M90 60L120.9 78V114L90 132L59.1 114V78L90 60Z" fill="#fff" opacity=".8"/></svg><svg width="32" height="32" viewBox="0 0 36 40"><defs><linearGradient id="mg" x1="-2.74" y1="0" x2="41.6" y2="4.36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#444ce7"/><stop offset=".5" stop-color="#6366f1"/><stop offset="1" stop-color="#44e7e7"/></linearGradient></defs><path fill="url(#mg)" d="M32.965 8.04864C34.4835 8.92532 35.4189 10.5455 35.4189 12.2989V27.0811C35.4189 28.8345 34.4835 30.4546 32.965 31.3313L20.1629 38.7225C18.6444 39.5991 16.7736 39.5991 15.2551 38.7224L2.45382 31.3313C0.935387 30.4547 0 28.8345 0 27.0811V12.2988C0 10.5455 0.935386 8.92531 2.45381 8.04862L15.2551 0.657547C16.7736 -0.219161 18.6444 -0.219184 20.1629 0.657488L32.965 8.04864ZM6.94998 10.5516C5.43151 11.4282 4.49609 13.0484 4.49609 14.8018V24.2383C4.49609 25.9917 5.43151 27.6119 6.94997 28.4886L15.1223 33.2068C16.6408 34.0835 18.5116 34.0835 20.03 33.2068L28.2024 28.4886C29.7208 27.6119 30.6562 25.9917 30.6562 24.2383V14.8018C30.6562 13.0484 29.7208 11.4282 28.2024 10.5516L20.03 5.83328C18.5116 4.9566 16.6408 4.9566 15.1223 5.83328L6.94998 10.5516Z"/></svg></div>`;
+const ARR=`<svg class="marr" viewBox="0 0 22 22"><path fill="#299D6B" d="M11 2.0625C9.23233 2.0625 7.50436 2.58668 6.0346 3.56874C4.56483 4.55081 3.41929 5.94665 2.74283 7.57977C2.06637 9.21288 1.88938 11.0099 2.23424 12.7436C2.57909 14.4773 3.43031 16.0698 4.68024 17.3198C5.93017 18.5697 7.52268 19.4209 9.25638 19.7658C10.9901 20.1106 12.7871 19.9336 14.4202 19.2572C16.0534 18.5807 17.4492 17.4352 18.4313 15.9654C19.4133 14.4956 19.9375 12.7677 19.9375 11C19.935 8.6304 18.9926 6.35856 17.317 4.683C15.6414 3.00743 13.3696 2.065 11 2.0625ZM13.5489 11.4864L10.1114 14.9239C9.8601 15.1754 9.3899 15.1754 9.1386 14.9239C8.8873 14.6726 8.8873 14.2024 9.1386 13.9511L12.0906 11L9.1386 8.04891C8.8873 7.79761 8.8873 7.32739 9.1386 7.07609C9.3899 6.82479 9.8601 6.82479 10.1114 7.07609L13.5489 10.5136C13.8002 10.7649 13.8002 11.2351 13.5489 11.4864Z"/></svg>`;
+const LOTS=[];let lid=0;
+const lot=(path,cls,style)=>{const id='lot'+(lid++);LOTS.push([id,path]);return `<div id="${id}" class="${cls||''}" style="${style||''}"></div>`;};
+const I='img/metscore-ref/', W='img/metscore-ref/web/';
+
+/* ---------- home card ---------- */
+function card(o){
+  const head=o.ext?`<div class="mh">Your Metabolic Score</div>`:'';
+  const title=o.ext?'':`<p class="mtitle">${o.title??'Your Metabolic Score'}</p>`;
+  let desc='';
+  if(o.delta){desc=`<div class="mdc"><p class="mdescd">${o.delta>0?'Improved by':'Reduced by'}</p><span class="ptag ${o.delta>0?'up':'dn'}">${o.delta>0?'+':''}${o.delta} points</span></div><p class="mlast">Last updated - ${o.last}</p>`;}
+  else desc=`<div class="mdc"><p class="mdesc">${o.desc??''}</p>${o.bold?`<p class="mbold">${o.bold}</p>`:''}</div>`;
+  const ctr=o.score!=null?`<div class="mctr"><span class="mscore">${o.score}</span></div>`:o.lock?`<div class="mctr">${lot(I+'Lock.json','mlock')}</div>`:`<div class="mctr"></div>`;
+  return `<div style="height:12px"></div>${head}<div class="mwrap"><div class="mshadow"></div><div class="mcard"><div class="mrow"><div class="mcw">${KAIRA}<div class="mtc">${title}${desc}</div></div><div class="mimg"><img src="${I}outerFrame.webp" alt="">${ctr}</div>${ARR}</div></div></div>`;
+}
+const shim=`<div style="height:12px"></div><div class="msh"><div class="sk" style="width:24px;height:24px;border-radius:12px;flex:none"></div><div style="flex:1"><div class="sk" style="height:20px;border-radius:5px;margin-bottom:8px"></div><div class="sk" style="width:60%;height:12px;border-radius:4px;margin-top:4px"></div></div><div class="sk" style="width:85.71px;height:95.53px;border-radius:8px;flex:none"></div></div>`;
+const above='<div class="stub">Programme section, smart devices (paid) or banners (free) above</div>';
+const below='<div class="stub">Offering, health trackers below</div>';
+homePhones.innerHTML=[
+ phone(above+shim+below,'<strong>1. Loading</strong>First load only. Later refreshes keep the old card. Corner radius mvs12 and a 4 px right and bottom border: not the same shape as the real card.',360),
+ phone(above+card({lock:1,desc:'Start understanding your metabolic health'})+below,'<strong>2. No score, app below 6.0.0 or Anaya Care</strong>Title inside the card. Lock animation is <code>Lock.json</code> from Azure, playing on loop.',360),
+ phone(above+card({ext:1,lock:1,desc:'Start understanding your metabolic health'})+below,'<strong>3. No score, app 6.0.0+</strong>Heading moves above the card (Roboto SemiBold 16). Same card without its title.',360),
+ phone(above+card({ext:1,score:342,desc:'Your score indicates',bold:'moderate metabolic risk'})+below,'<strong>4. First score</strong>Bold line is "low", "moderate" or "high metabolic risk", from the "with labs" bands. Two-line text is clipped at the card\'s 90 px height.',360),
+ phone(above+card({score:228,desc:'Your score indicates',bold:'high metabolic risk'})+below,'<strong>5. First score, title inside</strong>Older app or Anaya Care. Title, then the risk line; the second line is cut by the card height.',360),
+ phone(above+card({ext:1,score:246,delta:18,last:'12 Sep'})+below,'<strong>6. Improved</strong>"Improved by", green tag "+18 points", "Last updated - 12 Sep" (DD MMM). Text switches to 14 px #101828.',360),
+ phone(above+card({ext:1,score:224,delta:-4,last:'12 Sep'})+below,'<strong>7. Reduced</strong>Red tag "-4 points" (no plus). Same layout.',360),
+ phone(above+card({ext:1,desc:''})+below,'<strong>8. Error</strong>Backend error sends <code>"{}"</code>: no copy, empty frame, tap does nothing. <span class="tag r">Bug</span>',360),
+].join("");
+
+/* ---------- web gauge ---------- */
+function pie(slices){
+  const tot=slices.reduce((a,s)=>a+s[1],0),cx=100,cy=120,R=90,r=80;let a=230;const sweep=280;
+  const pt=(ang,rad)=>[cx+rad*Math.cos(ang*Math.PI/180),cy-rad*Math.sin(ang*Math.PI/180)];
+  return `<svg class="pie" width="200" height="240">`+slices.map(([c,v])=>{const d=-sweep*v/tot,b=a+d;const [x1,y1]=pt(a,R),[x2,y2]=pt(b,R),[x3,y3]=pt(b,r),[x4,y4]=pt(a,r);const lg=Math.abs(d)>180?1:0;const p=`M${x1} ${y1}A${R} ${R} 0 ${lg} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${lg} 0 ${x4} ${y4}Z`;a=b;return `<path d="${p}" fill="${c}" stroke="#fff"/>`}).join("")+`</svg>`;
+}
+const COL={profile:['#eef4ff','#444ce7','colour_indigo'],wellness:['#eeffff','#44e7e7','colour_teal'],habit:['#fffbee','#e7c144','colour_gold'],diagnostic:['#E6FAF1','#299d6b','colour_green']};
+const LOCK=`<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#101828" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+const INFO=`<svg width="22" height="22" viewBox="0 0 24 24" fill="#101828" style="margin-top:12px"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>`;
+const TABS=`<div class="tabs unv"><span class="on">Achieve</span><span>Vitals</span><span>Devices</span></div>`;
+function gauge(score,secs,miss){
+  return `<div class="web"><div style="display:flex;justify-content:center;align-items:center;gap:8px;padding:24px 0 12px"><span class="wt20">Your Metabolic Score</span><svg width="16" height="16" viewBox="0 0 512 512" fill="#101828"><path d="M256 8C119 8 8 119.1 8 256c0 137 111 248 248 248s248-111 248-248C504 119.1 393 8 256 8zm0 110c23.2 0 42 18.8 42 42s-18.8 42-42 42-42-18.8-42-42 18.8-42 42-42zm56 254c0 6.6-5.4 12-12 12h-88c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h12v-64h-12c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h64c6.6 0 12 5.4 12 12v100h12c6.6 0 12 5.4 12 12v24z"/></svg></div>
+  <div class="gauge">${lot(W+'score-graph-outer-v2.json','lot')}<div class="gbox">${pie(secs.map(s=>[COL[s[0]][1],s[1]]).concat([['#F2F4F7',100]]))}<img class="sbg" src="${W}score_bg.webp" alt=""><div class="gctr">${miss?`<div style="border-bottom:1px solid #D92D20;padding:0 8px 8px;display:flex;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#D92D20" style="margin-top:8px"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div>`:''}<div class="gscore">${score}${INFO}</div>${miss?`<p style="margin:0;padding-top:4px;font:400 10px/1.2 Roboto;color:#101828;margin:0 2px">Complete Biomarker score to get an accurate metabolic score</p>`:''}</div></div></div>
+  <div class="scards">${['diagnostic','habit','wellness','profile'].filter(k=>secs.some(s=>s[0]===k)||(k==='diagnostic'&&miss)).map(k=>{const v=(secs.find(s=>s[0]===k)||[0,0])[1];const c=COL[k];return `<div class="scard" style="background:${c[0]};border-color:${c[1]}">${k==='diagnostic'&&miss?`<div style="position:absolute;top:0;left:0;width:26px;height:26px;background:#ef4444;border-radius:0 0 24px 0;padding:3px 0 0 4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div>`:''}<img class="ic" src="${W}${c[2]}.svg" alt="">${v?`<b>${v}</b>`:LOCK}<p>${k} Score</p></div>`}).join("")}</div></div>`;
+}
+const bio=`<div class="web" style="padding:16px 16px 0;margin-top:-4px"><div style="border:1px solid #299d6b;border-radius:12px;background:#fff;padding-bottom:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)"><div style="background:#e6faf1;padding-top:4px;display:flex;justify-content:space-between;align-items:center;gap:16px"><span class="wt20" style="padding-left:16px">Unlock Full Biomarker Insights</span><img src="${W}missingParameterImg.webp" style="width:116px;align-self:flex-end" alt=""></div><p style="margin:12px;color:#475467;font:400 16px/24px Roboto">You have seen a part of picture. Book a quick diagnostic test to complete your score</p><div class="wbtn s"><div class="d"></div><div class="b">Book Diagnostics <span>→</span></div></div></div></div>`;
+const missCard=`<div class="web" style="padding:16px 16px 0"><div style="border:1px solid #299d6b;border-radius:12px;background:#fff;padding-bottom:16px;overflow:hidden"><div style="background:#e6faf1;padding-top:4px;display:flex;justify-content:space-between;align-items:center"><span class="wt20" style="padding-left:16px">Unlock Full Biomarker Insights</span><img src="${W}missingParameterImg.webp" style="width:116px;align-self:flex-end" alt=""></div><div style="margin:12px;display:inline-flex;align-items:center;gap:8px;background:#FEE4E2;border-radius:99px;padding:4px 10px" class="unv"><span style="width:64px;height:4px;border-radius:2px;background:#FECDCA;position:relative"><i style="position:absolute;left:0;top:0;height:4px;width:37%;border-radius:2px;background:#D92D20"></i></span><span style="font:500 12px Roboto;color:#7A271A">03/08 Tests Pending</span><span style="color:#D92D20">›</span></div><p style="margin:0 12px 12px;color:#475467;font:400 16px/24px Roboto">To get a complete biomarker score, please <b>contact your relationship manager</b> to book the remaining tests</p><div class="wbtn p"><div class="d"></div><div class="b">Chat Now To Book</div></div></div></div>`;
+const coach=`<div class="stub unv">Coach card "Your Health Journey" (after a coach assessment), then goals: Short Term, Long Term, Behavioural</div>`;
+const SECS=[['profile',70],['wellness',80],['habit',65]];
+achPhones.innerHTML=[
+ phone(TABS+`<div class="web" style="padding:16px"><div class="unv" style="height:600px;border-radius:16px;background:#F2F4F7;display:flex;align-items:center;justify-content:center;color:#98A2B3;font-size:12px">Goals skeleton (GoalsLoader)</div></div>`,'<strong>9. Loading</strong>While <code>get_patient_latest_score</code> runs. Never ends if the call fails or there is no token. <span class="tag r">Bug</span>'),
+ phone(TABS+`<div class="web"><div class="stub unv" style="margin:12px 16px">Kaira header: "Hi! I am Kaira" and intro</div><img src="${W}heading-curved-surface-white.webp" style="width:100%;display:block" alt=""><p style="margin:8px 16px 4px;font:600 40px/44px 'Playfair Display';text-align:center">Unlock Your <span style="color:#2d3282">Metabolic Score</span></p><p style="margin:0 16px 8px;font:400 14px/21px Roboto;color:#475467;text-align:center">Your Metabolic Score is a holistic measure of your metabolic health, combining your lifestyle, family history, symptoms, and lab results. Unlock this essential health metric to gain actionable insights and track your progress</p>${lot(W+'score-graph-outer-v2.json','','max-width:260px;height:221px;margin:0 auto')}</div><div style="position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12px 0 18px;border-top:1px solid #F2F4F7"><div class="wbtn p"><div class="d"></div><div class="b">Get Your Metabolic Score</div></div></div>`,'<strong>10. Not started</strong>No section scores yet. Sticky "Get Your Metabolic Score" opens the questionnaire (<code>/score</code>). Below the fold: the 4 locked template cards and the goals preview (see free page).'),
+ phone(TABS+gauge(215,SECS,0)+bio,'<strong>11. Dashboard, basic score</strong>Profile 70, Wellness 80, Habit 65 = 215. Ring slices are each section\'s share plus a grey 100 "locked" slice. Cards in reverse order (Habit, Wellness, Profile). Diagnostic scoring on, labs not done: "Unlock Full Biomarker Insights".',840),
+ phone(TABS+gauge(342,[['profile',70],['wellness',80],['habit',65],['diagnostic',127]],1)+missCard,'<strong>12. Dashboard, labs with missing tests</strong>Advanced complete and some tests missing: warning above the score, red corner on the Diagnostic card, and the "03/08 Tests Pending" card with "Chat Now To Book".',840),
+ phone(TABS+gauge(342,[['profile',70],['wellness',80],['habit',65],['diagnostic',127]],0)+coach,'<strong>13. Dashboard, full score</strong>All four sections, no missing tests: no diagnostics card. After a coach assessment the coach card follows, then goals.',840),
+].join("");
+
+/* ---------- sheets ---------- */
+const BANDS=[["High Risk","135 – 299","#FEF3F2","linear-gradient(90deg,#7A271A,#912018,#7A271A)","colour_red","Immediate Action Required: Individuals in this range are at a significantly increased risk of developing type 2 diabetes. Studies indicate that those with impaired fasting glucose have a 21.9% chance of progressing to diabetes…"],["Moderate Risk","300 – 463","#FFFBEE","linear-gradient(90deg,#826E2D,#A68A2D,#826E2D)","colour_gold","Take Preventive Measures: Individuals in this range have a moderate risk of developing type 2 diabetes…"],["Low Risk","464 – 627","#E6FAF1","linear-gradient(90deg,#054F31,#05603A,#054F31)","colour_green","Maintain Vigilance: While individuals in this range currently have a lower risk, it's essential to continue healthy habits…"]];
+const bandSheet=`<div class="ov"></div><div class="sheet web unv" style="max-height:640px;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 16px"><span style="font:600 18px/26px Roboto">Know your score</span><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F2F4F7"/><path d="M8 8l8 8M16 8l-8 8" stroke="#475467" stroke-width="1.6" stroke-linecap="round"/></svg></div>${BANDS.map(b=>`<div class="band" style="background:${b[2]}"><div class="r"><b><img src="${I}${b[4]}.png" width="14" height="14" alt="">${b[1]}</b><span class="chip" style="background:${b[3]}">${b[0]}</span></div><p>${b[5]}</p></div>`).join("")}</div>`;
+const compSheet=`<div class="ov"></div><div class="sheet web unv" style="max-height:640px;overflow:hidden;padding:20px 16px"><p style="margin:0 0 6px;font:600 20px/28px Roboto">Components of <span style="color:#2d3282">metabolic score</span></p><p style="margin:0 0 16px;color:#475467;font:400 14px/21px Roboto">Your metabolic score combines your personal health data, lifestyle habits, and lab results to provide a comprehensive picture of your metabolic health.</p>${[["Biomarker Score","#E6FAF1","#2a805a","bubbles-green","Derived from lab test results, this score provides a detailed insight into your metabolic health…"],["Wellness Score","#EEFFFF","#2d8282","bubbles-blue","This score reflects your current symptoms and overall health status…"],["Habit Score","#FFFBEE","#826e2d","bubbles-yellow","This score evaluates your lifestyle choices, such as diet, exercise, and sleep…"]].map(c=>`<div style="background:${c[1]};border-radius:24px;padding:16px;margin-bottom:12px;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font:600 18px/26px Roboto;color:${c[2]}">${c[0]}</b><img src="${W}${c[3]}.webp" style="height:60px" alt=""></div><p style="margin:6px 0 0;font:400 14px/21px Roboto;color:#475467">${c[4]}</p></div>`).join("")}</div>`;
+sheetPhones.innerHTML=[
+ phone(TABS+gauge(215,SECS,0)+bandSheet,'<strong>14. Know your score</strong>Tap the score. Bands come from <code>/diseaseScore</code>: "with labs" when the user has a Diagnostic score or is not paid, otherwise "without labs". Diabetes shown. No error state: on failure the sheet is empty.'),
+ phone(TABS+gauge(215,SECS,0)+compSheet,'<strong>15. Components of metabolic score</strong>Opened from a locked template card (not-started and free pages). Four cards: Biomarker, Wellness, Habit, Profile ("This score is based on your demographics…").'),
+].join("");
+
+/* ---------- free ---------- */
+freePhones.innerHTML=[
+ phone(`<div class="tabs unv"><span class="on">Achieve</span><span>Vitals</span><span>Devices</span></div><div class="web"><div style="margin:16px;padding:16px;border-radius:16px;background:#F5F3FF" class="unv"><p style="margin:0;font:400 16px/23px Roboto">I'm <b>Kaira,</b> your <b>AI health companion.</b> The first step in your metabolic journey is understanding where you stand. <b>Take your metabolic score now!</b></p></div><div style="position:relative;height:250px">${lot(W+'score-graph-outer-v2.json','','max-width:260px;height:221px;margin:0 auto')}<img src="${W}metabolic_score.webp" style="position:absolute;left:50%;top:20px;transform:translateX(-50%);width:180px;height:180px" alt=""><span style="position:absolute;left:0;right:0;top:66%;text-align:center;font:400 16px/23px Roboto;color:#299d6b;text-decoration:underline">Know More</span></div><p style="margin:0 0 8px;text-align:center;font:400 14px Roboto;color:#667085">The score is made up of 4 elements:</p><div class="scards" style="margin-top:0">${['diagnostic','habit','wellness','profile'].map(k=>{const c=COL[k];return `<div class="scard" style="background:${c[0]};border-color:${c[1]}"><img class="ic" src="${W}${c[2]}.svg" alt="">${LOCK}<p>${k==='diagnostic'?'Biomarker':k} Score</p></div>`}).join("")}</div></div><div style="position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12px 0 18px;border-top:1px solid #F2F4F7"><div class="wbtn p"><div class="d"></div><div class="b">Get Your Metabolic Score</div></div></div>`,'<strong>16. Free user, no score</strong>Kaira card, ring with the template image, "Know More" (5-slide how it works), four locked cards that open the components sheet. Below: "Discover Your Personalised Goals and AI-powered insights" and, with the <code>show-kickstarter</code> flag, the kickstarter block. Sticky CTA opens the questionnaire. Kaira card background not traced.'),
+].join("");
+
+/* ---------- timeline ---------- */
+tlPhones.innerHTML=[
+ phone(`<div class="web"><div style="display:flex;align-items:center;gap:8px;padding:12px 16px" class="unv"><span style="font-size:20px">←</span></div><div style="margin:0 16px;border-radius:24px;padding:16px;background:#eef4ff;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font:600 32px/40px 'Playfair Display'">Profile Score</b><img src="${W}bubbles-purple.webp" style="height:60px" alt=""></div><p style="margin:6px 0 0;font:400 14px/21px Roboto;color:#475467">Section description from the API (<code>sectionDesc</code>)</p></div><p style="margin:20px 16px 8px;font:600 16px/24px Roboto">Score Timeline</p><div style="display:flex;align-items:center;padding:0 16px">${[['62','4th Aug 2026'],['66','2nd Sep 2026'],['70','30th Sep 2026']].map((t,i)=>`${i?'<span style="width:28px;border-top:1px dashed #D0D5DD;flex:none"></span>':''}<div style="min-width:100px;height:64px;border-radius:16px;background:#eef4ff;border:1px solid #444ce7;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none"><b style="font:600 18px/26px Roboto">${t[0]}</b><span style="font:400 12px/19px Roboto;color:#475467">${t[1]}</span></div>`).join("")}</div><p style="margin:24px 16px 2px;font:600 24px/32px 'Playfair Display'">Associated Goals</p><p style="margin:0 16px 12px;font:400 14px/21px Roboto;color:#475467">Quick Wins: Progress on Goals with Immediate Impact</p><div class="stub unv">Goal cards (280 x 314), or "No goals found"</div></div>`,'<strong>17. Section timeline</strong>Tap any section card with a value. Chips hold every score with its date (Do MMM YYYY); all chips keep the coloured border, so the selected one looks the same. With no history, the timeline is simply empty. Back replaces to Achieve. Chip colours follow the section.'),
+].join("");
+
+/* ---------- programme status ---------- */
+const AD=`<svg width="12" height="31" viewBox="0 0 12 41"><path fill="#98A2B3" d="M6.77344 1C6.77344 0.447715 6.32572 0 5.77344 0C5.22115 0 4.77344 0.447715 4.77344 1L5.77344 1L6.77344 1ZM5.77344 41L11.5469 31L0 31L5.77344 41ZM4.77344 4.33333C4.77344 4.88562 5.22115 5.33333 5.77344 5.33333C6.32572 5.33333 6.77344 4.88562 6.77344 4.33333L5.77344 4.33333L4.77344 4.33333ZM6.77344 11C6.77344 10.4477 6.32572 10 5.77344 10C5.22115 10 4.77344 10.4477 4.77344 11L5.77344 11L6.77344 11ZM4.77344 17.6667C4.77344 18.219 5.22115 18.6667 5.77344 18.6667C6.32572 18.6667 6.77344 18.219 6.77344 17.6667L5.77344 17.6667L4.77344 17.6667ZM6.77344 24.3333C6.77344 23.781 6.32572 23.3333 5.77344 23.3333C5.22115 23.3333 4.77344 23.781 4.77344 24.3333L5.77344 24.3333L6.77344 24.3333ZM4.77344 31C4.77344 31.5523 5.22115 32 5.77344 32C6.32572 32 6.77344 31.5523 6.77344 31L5.77344 31L4.77344 31ZM6.77344 37.6667C6.77344 37.1144 6.32572 36.6667 5.77344 36.6667C5.22115 36.6667 4.77344 37.1144 4.77344 37.6667L5.77344 37.6667L6.77344 37.6667ZM5.77344 1L4.77344 1L4.77344 4.33333L6.77344 4.33333L6.77344 1ZM5.77344 11L4.77344 11L4.77344 17.6667L6.77344 17.6667L6.77344 11ZM5.77344 24.3333L4.77344 24.3333L4.77344 31L6.77344 31L6.77344 24.3333Z"/></svg>`;
+function mp(o){
+  const top=`<div class="blk"><span class="mpv">${o.s}</span><span class="mpd">${o.sd}</span></div>`;
+  const mid=o.t?`<div class="dash">${'<i></i>'.repeat(13)}</div><div class="blk"><span class="mpt">${o.t}</span></div>`:'';
+  const arr=o.c?`<div>${AD}</div>`:'';
+  const bot=o.c?`<div class="blk"><span class="mpv">${o.c}</span><span class="mpd">${o.cd}</span></div>`:'';
+  return `<div class="stub">Weekly Consistency Score, Programme Activity above</div><p class="stitle">Your Metabolic Progress</p><div class="mpwrap"><div class="mp"><div class="mpc">${lot(I+'score-graph-outer.json','lot')}<div class="mpm"><img src="${I}mesh-gradiant.webp" alt=""><div class="mps">${top}${arr}${mid}${bot}</div></div></div></div></div><div class="stub">Visible changes so far (weight) below</div>`;
+}
+stPhones.innerHTML=[
+ phone(mp({s:212,sd:'04 Aug 2026',t:'Attend one more coach session to start receiving insights'}),'<strong>18. One coach assessment</strong>Start score and date, a dashed line, the nudge. No arrow and no current score. Content overflows the 160 px middle in code (scores block has a 17.5 px top margin plus 16 px padding); drawn as the code lays it out.',470),
+ phone(mp({s:212,sd:'04 Aug 2026',c:246,cd:'30 Sep 2026'}),'<strong>19. Two or more</strong>Start score, dotted arrow, current score. Text is null so no dashed line. A start or current score of 0 would hide that number.',470),
+ phone(`<div class="stub">Sections above</div><p class="stitle">Your Metabolic Progress</p><div style="margin:0 17.14px;border:1px solid #E4E7EC;border-radius:13.17px;padding:17.55px;min-height:119.4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px" class="unv"><span style="font:400 14px Roboto;color:#475467">Something went wrong!</span><span style="font:500 14px Roboto;color:#299D6B">↻ Retry</span></div>`,'<strong>20. Error</strong>"Something went wrong!" and Retry. Box border colour and icon not resolved to exact values.',470),
+].join("");
+
+/* ---------- play the animations ---------- */
+addEventListener("load",()=>{LOTS.forEach(([id,p])=>{const el=document.getElementById(id);if(el&&window.lottie)lottie.loadAnimation({container:el,renderer:"svg",loop:true,autoplay:true,path:p});});});
+</script>
+</body>
+</html>

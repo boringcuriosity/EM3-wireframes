@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pearl hero</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#101828; --sub:#475467; --mut:#667085; --line:#EAECF0; --brand:#299D6B; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 15px/1.6 Roboto, system-ui, sans-serif; }
+.wrap { max-width: 1260px; margin: 0 auto; padding: 48px 16px 96px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+.lead { margin: 0; color: var(--sub); max-width: 860px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; align-items: center; }
+.bar button { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: 600 14px Roboto; color: #344054; cursor: pointer; }
+.bar button[aria-pressed="true"] { background: #ECFDF3; border-color: #ABEFC6; color: #067647; }
+.bar .sp { width: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 40px 28px; margin-top: 28px; }
+.col { width: 390px; max-width: 100%; }
+.col h3 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+.tag { font: 600 12px/1 Roboto; padding: 5px 10px; border-radius: 999px; background: #ECFDF3; border: 1px solid #ABEFC6; color: #067647; }
+.col p { margin: 4px 0 0; font-size: 13px; line-height: 19px; color: var(--mut); min-height: 76px; }
+.cap { margin-top: 8px; font-size: 13px; } .cap a { color: var(--brand); }
+
+/* one stage is the top of Today at phone width: the motion may use all of it, the card only takes shape at the end */
+.stage { position: relative; width: 390px; height: 300px; margin-top: 12px; border-radius: 28px; background: #fff; overflow: hidden; cursor: pointer;
+  box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(16,24,40,.06); }
+.stage .date { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font: 600 14px Roboto; color: #344054; }
+.stage .card { position: absolute; left: 16px; top: 96px; width: 358px; height: 124px; border-radius: 24px; background: #fff; box-shadow: inset 0 0 0 1px #EAECF0; }
+.stage svg.trace { position: absolute; left: 16px; top: 96px; width: 358px; height: 124px; overflow: visible; pointer-events: none; }
+.stage .cdw { position: absolute; inset: 0; z-index: 1; will-change: transform; }
+.stage .cdw iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; pointer-events: none; }
+h2.sec { font-size: 22px; margin: 64px 0 4px; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage .tx { position: absolute; left: 130px; width: 228px; top: 96px; height: 124px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; z-index: 2; }
+.stage h4 { margin: 0; font: 600 20px/1.2 "Playfair Display", serif; color: #101828; }
+.stage .pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; margin-top: 10px; padding: 0 12px 0 16px; border: 0; border-radius: 10px; background: #299D6B; color: #fff;
+  font: 600 14px Roboto; box-shadow: 0 4px 0 #2A805A; }
+.stage .pill svg { width: 14px; height: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pearl hero</h1>
+  <p class="lead">The Today hero, born exactly the way the Eat, Move and Mind scores are: the first row runs the score's own Cloud Drop shader and intros, with no ring and no number, just the pearl. The motion uses the whole top of the screen. The card only takes shape around the pearl once it lands on the left. Inside the pearl the liquid clears, the pillar's pictogram surfaces, and the question and button arrive beside it. Tap a stage to replay.</p>
+  <div class="bar" role="group" aria-label="Pillar">
+    <button data-p="eat" aria-pressed="true">Eat</button><button data-p="move" aria-pressed="false">Move</button><button data-p="mind" aria-pressed="false">Mind</button>
+    <span class="sp"></span><button data-all>Replay all</button>
+  </div>
+  <div class="row" id="row"></div>
+  <h2 class="sec">Drawn variants</h2>
+  <p class="lead">Earlier ideas, redrawn on canvas in the same language rather than run on the score's own shader.</p>
+  <div class="row" id="row2"></div>
+</div>
+<script>
+/* ---------- the pillars: liquid colours from the score heroes (500, 400, 200, 800) and the settled pearl's tint ---------- */
+const P = {
+  eat:  { c5: '18,183,106',  c4: '50,213,131',  c2: '166,244,197', c8: '5,96,58',    tint: '210,244,226', tint2: '200,240,240', glow: '224,245,235', pic: 'a/pic-nutrition.png', q: 'What did you have for breakfast?', cta: 'Let’s log it' },
+  move: { c5: '97,114,243',  c4: '128,152,249', c2: '199,215,254', c8: '45,49,130',  tint: '222,229,255', tint2: '233,228,255', glow: '230,235,255', pic: 'a/pic-movement.png',  q: 'Ready to get moving this morning?', cta: 'Let’s go' },
+  mind: { c5: '231,193,68',  c4: '243,209,97',  c2: '253,232,164', c8: '166,138,45', tint: '253,242,210', tint2: '250,236,200', glow: '252,244,222', pic: 'a/pic-mind.png',      q: 'Shall we begin your day gently?', cta: 'Let’s begin' } };
+const IMG = {}; Object.entries(P).forEach(([k, p]) => { IMG[k] = new Image(); IMG[k].src = p.pic; });
+/* the real Cloud Drop, run in its pearl mode (?pearl=1): the score's own shader and intro, no ring or number, the pictogram in its middle */
+const CD = [
+  ['cd:', 'Cloud Drop', true, 'Exactly the score’s intro: ink blooms out from the middle in two spiral arms and draws back into the glass. Here it ends as the pearl, the pictogram fades in, and the pearl glides to the left as the card draws itself round it.'],
+  ['cd:murmuration', 'Cloud Drop: Murmuration', false, 'The Eat screen’s way in: droplets and orbs drift in from every side on a slow spiral and pool into the glass.'],
+  ['cd:feed', 'Cloud Drop: Feed', false, 'Droplets are let go one by one, left to right, and the bubble is made of them.'],
+  ['cd:ribbons', 'Cloud Drop: Ribbons', false, 'Three silk ribbons twist as they travel, spiral in and wrap round the bubble, then sink into the glass.'],
+  ['cd:topo', 'Cloud Drop: Topography', false, 'Contour lines draw themselves out round the bubble like a map, then close onto it.'],
+  ['cd:stream', 'Cloud Drop: Streamlines', false, 'Streamlines bend round the growing bubble like water round a stone, until the flow stills and the bubble draws them in.'],
+  ['cd:aurora', 'Cloud Drop: Aurora', false, 'Soft curtains of light sway across the top, then pour down into the glass, dripping droplets as they go.'],
+  ['cd:enso', 'Cloud Drop: Ensō', false, 'One brush stroke paints a zen circle, pressing in then drying out. Droplets flick off its tail, and the circle fills with liquid.']];
+const HERO_ORBS = { eat: null,
+  move: { colors: { "#246649": "#444CE7", "#79CCA8": "#8098F9", "#ABE6CC": "#A4BCFD", "#59B38C": "#6172F3", "0.160784 0 0 0 0 0.615686 0 0 0 0 0.419608": "0.502 0 0 0 0 0.596 0 0 0 0 0.976" }, shadow: [.176, .196, .51], introSky: ["indigo", "indigosoft"] },
+  mind: { colors: { "#246649": "#A68A2D", "#79CCA8": "#F9DD80", "#ABE6CC": "#FDE8A4", "#59B38C": "#E7C144", "0.160784 0 0 0 0 0.615686 0 0 0 0 0.419608": "0.906 0 0 0 0 0.757 0 0 0 0 0.267" }, shadow: [.3, .25, .1], introSky: ["gold", "mist"], gauge: [[.953, .82, .38], [.804, .663, .208]], tint: { grey: ".98" } } };
+const cdSrc = (intro, pk) => `../v7/r3/heroes/cloud/${intro ? 'intros' : 'index'}.html?embed=1&k=.88&y=.03&v=Cloud%20Drop&pearl=1&score=0${intro ? '&intro=' + intro : ''}&pic=${encodeURIComponent('../../../../home-lab/' + P[pk].pic)}&r=${Date.now()}`;
+const V = [
+  ['murmur', 'A. Beads', true, 'As the score heroes open: beads spiral in from all over the top of the screen and pool into liquid. A pearl of glass forms round it, the liquid clears and the pictogram surfaces. The pearl glides to the left as the card draws itself round it.'],
+  ['bloom', 'A2. Ink bloom', false, 'Cloud Drop’s own default. Ink blooms out from the middle in two spiral arms, then draws back into one drop, and the glass forms round it.'],
+  ['enso', 'A3. Ensō', false, 'One brush stroke paints a circle, pressing in, then lifting off. Drops flick off its tail. The circle it drew fills with glass and becomes the pearl.'],
+  ['aurora', 'A4. Aurora', false, 'Soft curtains of light sway across the top of the screen, then gather and pour down into the middle as liquid. The pearl forms round it.'],
+  ['contours', 'A5. Contours', false, 'Contour lines, wobbly like a map, close in from the edges and settle one by one onto the pearl as it grows.'],
+  ['petals', 'A6. Petals', false, 'Petals of the GoodFlip peacock flower drift in, turning over as they spiral. They fold into a point of light, and the pearl grows from it.'],
+  ['silk', 'A7. Silk', false, 'Silk threads in the pillar colour wind in from the edges, tapering as they go, and wrap into the pearl as it forms.'],
+  ['dust', 'A8. Stardust', false, 'Tiny four-point glints twinkle into view all over and drift in slowly. They gather into light, and the light sets as a pearl.'],
+  ['fizz', 'A9. Fizz', false, 'Small glass bubbles rise from the bottom of the screen, swaying, and run into liquid in the middle. The pearl forms round it.'],
+  ['icons', 'A10. Pictograms', false, 'Small copies of the pillar’s own pictogram spin in from all round and melt into light. The pearl forms, and one big pictogram surfaces inside it.'],
+  ['drip', 'B. Drop', false, 'One drop falls from above and lands on the card. It splashes, the splash runs back together and swells into a pearl. The liquid drains away from the pictogram, and the ripple carries the words out.'],
+  ['comet', 'C. Comet', false, 'A bead streaks in from off screen with a tail of smaller beads, circles twice and settles. The tail catches up and melts into it. The pearl clears, and tiny beads bud out round it and fade, like the beads of the score.']];
+const W = 390, H = 300, TAU = Math.PI * 2, DPR = Math.min(2, devicePixelRatio || 1);
+const CARD = { x: 16, y: 96, w: 358, h: 124 }, SLOT = { x: 74, y: 158, r: 42 }, C0 = { x: 195, y: 150 };
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => cl((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k;
+const eOut = x => 1 - (1 - x) ** 3, eIn = x => x * x * x, eIO = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+function rng(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+let pil = 'eat';
+
+/* ---------- liquid that merges (as score-intros.html): blobs summed at half size, cut at a threshold, so drops grow a neck and pinch ---------- */
+// ponytail: CPU threshold on a 390x300 field, fine for three stages; a shader if it ever runs on Home every visit
+const GS = 1;
+function goo(st, c, blobs, p) {
+  if (!blobs.length) return;
+  if (!st.g) { st.g = document.createElement('canvas'); st.g.width = W * GS; st.g.height = H * GS; st.gx = st.g.getContext('2d', { willReadFrequently: true }); }
+  const x = st.gx, g = st.g;
+  x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, g.width, g.height); x.globalCompositeOperation = 'lighter';
+  for (const b of blobs) { if (b.r < .4) continue; const bx = b.x * GS, by = b.y * GS, br = b.r * GS * 2, gr = x.createRadialGradient(bx, by, 0, bx, by, br);
+    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(bx - br, by - br, br * 2, br * 2); }
+  const im = x.getImageData(0, 0, g.width, g.height), d = im.data;
+  for (let i = 3; i < d.length; i += 4) { const v = (d[i] - 122) * 7; d[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
+  x.putImageData(im, 0, 0);
+  // the liquid is lit from the top left like everything else here: pale above, deep below
+  x.globalCompositeOperation = 'source-in'; const lg = x.createLinearGradient(0, 0, 0, g.height);
+  lg.addColorStop(0, `rgb(${p.c4})`); lg.addColorStop(1, `rgb(${p.c5})`); x.fillStyle = lg; x.fillRect(0, 0, g.width, g.height);
+  // volume: every big drop is lit at its upper left and deepens at its lower right, so the liquid reads round, not flat
+  x.globalCompositeOperation = 'source-atop';
+  for (const b of blobs) { if (b.r < 6) continue; const r = b.r;
+    let s = x.createRadialGradient(b.x - r * .3, b.y - r * .35, 0, b.x - r * .3, b.y - r * .35, r * 1.1); s.addColorStop(0, `rgba(${p.c2},.85)`); s.addColorStop(1, `rgba(${p.c2},0)`); x.fillStyle = s; x.fillRect(b.x - r * 2, b.y - r * 2, r * 4, r * 4);
+    s = x.createRadialGradient(b.x + r * .35, b.y + r * .45, 0, b.x + r * .35, b.y + r * .45, r * 1.1); s.addColorStop(0, `rgba(${p.c8},.28)`); s.addColorStop(1, `rgba(${p.c8},0)`); x.fillStyle = s; x.fillRect(b.x - r * 2, b.y - r * 2, r * 4, r * 4); }
+  c.drawImage(g, 0, 0, W, H);
+  for (const b of blobs) if (b.r > 3.5 && !b.noGlint) spot(c, b.x - b.r * .35, b.y - b.r * .4, b.r * .45, .7);   // a glint on every drop big enough to catch one
+}
+function spot(c, x, y, r, a) { const s = c.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, `rgba(255,255,255,${a})`); s.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = s; c.fillRect(x - r, y - r, r * 2, r * 2); }
+// a bead, as the score's orbs: lit upper left, deep at the foot, a soft shadow under it
+function bead(c, x, y, r, p, a = 1) {
+  if (r < .3 || a <= 0) return;
+  c.globalAlpha = a;
+  const sh = c.createRadialGradient(x, y + r * .5, 0, x, y + r * .5, r * 1.3); sh.addColorStop(0, `rgba(${p.c8},.16)`); sh.addColorStop(1, `rgba(${p.c8},0)`);
+  c.fillStyle = sh; c.fillRect(x - r * 1.4, y - r, r * 2.8, r * 2.8);
+  const g = c.createRadialGradient(x - r * .35, y - r * .4, 0, x, y, r);
+  g.addColorStop(0, `rgb(${p.c2})`); g.addColorStop(.45, `rgb(${p.c4})`); g.addColorStop(.88, `rgb(${p.c5})`); g.addColorStop(1, `rgb(${p.c8})`);
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+  spot(c, x - r * .38, y - r * .45, r * .42, .9);
+  c.globalAlpha = 1;
+}
+
+/* ---------- the pearl, as Cloud Drop's settled bubble: cool white glass, the edge tinted over its outer fifth,
+   a sharp key light upper left, a soft fill light lower right, a faint contact shadow and the pillar's pale glow behind ---------- */
+function pearl(c, x, y, r, t, p, o = {}) {
+  if (r < .5) return;
+  const glass = o.glass ?? 1, a = o.alpha ?? 1;
+  c.save(); c.globalAlpha = a;
+  c.globalCompositeOperation = 'destination-over';
+  const sh = c.createRadialGradient(x + r * .05, y + r * .2, r * .85, x + r * .05, y + r * .2, r * 1.2); sh.addColorStop(0, `rgba(16,24,40,${.07 * glass})`); sh.addColorStop(1, 'rgba(16,24,40,0)');
+  c.fillStyle = sh; c.fillRect(x - r * 1.4, y - r * 1.2, r * 2.8, r * 2.8);
+  const gR = r * 2.5, gl = c.createRadialGradient(x, y, r * .9, x, y, gR); gl.addColorStop(0, `rgba(${p.glow},${.75 * (o.glow ?? 1)})`); gl.addColorStop(.45, `rgba(${p.glow},${.3 * (o.glow ?? 1)})`); gl.addColorStop(1, `rgba(${p.glow},0)`);
+  c.fillStyle = gl; c.fillRect(x - gR, y - gR, gR * 2, gR * 2);
+  c.globalCompositeOperation = 'source-over';
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+  const f = c.createRadialGradient(x, y, 0, x, y, r);
+  f.addColorStop(0, '#FFFFFF'); f.addColorStop(.7, '#FFFFFF'); f.addColorStop(.86, `rgba(${p.tint},.35)`); f.addColorStop(.95, `rgba(${p.tint},.75)`); f.addColorStop(1, '#FBFCFC');
+  c.fillStyle = f; c.fillRect(x - r, y - r, r * 2, r * 2);
+  const ch = o.churn ?? .7;   // the settled liquid, still turning, barely there
+  for (let n = 0; n < 3; n++) { const bx = x + Math.cos(t * .37 + n * 2.1) * r * .38, by = y + Math.sin(t * .29 + n * 1.7) * r * .32 + r * .12, br = r * (.55 + .1 * n);
+    const col = n === 1 ? p.tint2 : p.tint, g2 = c.createRadialGradient(bx, by, 0, bx, by, br); g2.addColorStop(0, `rgba(${col},${.5 * ch})`); g2.addColorStop(1, `rgba(${col},0)`);
+    c.fillStyle = g2; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  // the pictogram, floating a hair, behind the glass's own lights
+  if (o.pic > 0 && IMG[o.pk].complete) { const s = r * 1.42 * mix(.55, 1, o.picS ?? 1), fy = Math.sin(t * 1.1) * r * .03 + (o.picY ?? 0) * r;
+    c.globalAlpha = a * o.pic; c.drawImage(IMG[o.pk], x - s / 2, y - s / 2 - r * .03 + fy, s, s); c.globalAlpha = a; }
+  // coloured liquid inside: a turning core while it forms, or a level that drains (with a wave on its surface)
+  if (o.core > 0) { const cr = r * o.core;
+    for (let n = 0; n < 4; n++) { const ang = t * (2.6 - n * .4) + n * 1.6, bx = x + Math.cos(ang) * cr * .28, by = y + Math.sin(ang) * cr * .28, br = cr * (1.05 - n * .12);
+      const g3 = c.createRadialGradient(bx, by, 0, bx, by, br), col = [p.c5, p.c4, p.c2, p.c4][n];
+      g3.addColorStop(0, `rgba(${col},${n ? .75 : 1})`); g3.addColorStop(.7, `rgba(${col},${n ? .45 : .9})`); g3.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g3; c.fillRect(x - r, y - r, r * 2, r * 2); } }
+  if (o.level > 0) { const surf = y + r - 2 * r * o.level, amp = (o.amp ?? 1) * r * .05, wave = xx => surf + amp * Math.sin(xx * .16 + t * 5) + amp * .6 * Math.sin(xx * .09 - t * 3.1);
+    c.beginPath(); c.moveTo(x - r, y + r); for (let xx = -r; xx <= r; xx += 2) c.lineTo(x + xx, wave(xx)); c.lineTo(x + r, y + r); c.closePath();
+    const lg = c.createLinearGradient(0, surf, 0, y + r); lg.addColorStop(0, `rgba(${p.c4},.95)`); lg.addColorStop(1, `rgba(${p.c5},1)`); c.fillStyle = lg; c.fill();
+    c.beginPath(); for (let xx = -r; xx <= r; xx += 2) c.lineTo(x + xx, wave(xx)); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.2; c.stroke(); }
+  // glass: fresnel at the rim, then the key light and the fill light
+  c.globalAlpha = a * glass;
+  const fr = c.createRadialGradient(x, y, r * .78, x, y, r); fr.addColorStop(0, `rgba(${p.tint},0)`); fr.addColorStop(.75, `rgba(${p.tint},.25)`); fr.addColorStop(1, 'rgba(255,255,255,.5)');
+  c.fillStyle = fr; c.fillRect(x - r, y - r, r * 2, r * 2);
+  spot(c, x - .367 * r, y - .557 * r, r * .55, .32); spot(c, x - .367 * r, y - .557 * r, r * .11, 1); spot(c, x + .283 * r, y + .429 * r, r * .34, .4);
+  c.restore(); c.restore();
+}
+const ring = (c, x, y, r, col, a, w = 1.4) => { if (a <= 0) return; c.strokeStyle = `rgba(${col},${a})`; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); };
+
+/* ---------- the three ways in. Each paints a frame at t seconds and says where the card and the words are ---------- */
+const rA = rng(7), FLOCK = Array.from({ length: 46 }, (_, j) => ({ a: rA() * TAU, r0: 150 + rA() * 140, d: rA() * .55, s: j < 14 ? 3 + rA() * 2.6 : 2 + rA() * 3.2, bead: j < 14, turns: .4 + rA() * .35 }));
+const rB = rng(3), SPLASH = Array.from({ length: 9 }, (_, j) => ({ vx: (j - 4) * 30 + (rB() - .5) * 20, vy: -150 - rB() * 110, r: 2 + rB() * 3 }));
+const BUDS = Array.from({ length: 12 }, (_, j) => ({ a: -Math.PI / 2 + (j - 5.5) * .42, r: j % 2 ? 2.2 : 3.2 }));
+/* ---------- the Murmuration family: how it arrives changes, the pearl it makes and where it lands never do ---------- */
+const flight = (f, k) => { const rr = f.r0 * (1 - eIO(k)), ang = f.a + f.turns * TAU * eOut(k); return [C0.x + Math.cos(ang) * rr, C0.y + Math.sin(ang) * rr * .78, ang]; };
+const rP = rng(21), PETALS = Array.from({ length: 30 }, () => ({ a: rP() * TAU, r0: 160 + rP() * 130, d: rP() * .55, s: 7 + rP() * 6, turns: .35 + rP() * .3, spin: (rP() - .5) * 8, tone: rP() }));
+const rS = rng(5), SILK = Array.from({ length: 9 }, (_, j) => ({ a: j / 9 * TAU + rS() * .4, r0: 210 + rS() * 70, d: rS() * .35, w: 2 + rS() * 2.5, turns: .9 + rS() * .4, col: j % 3 }));
+const rD = rng(13), DUST = Array.from({ length: 64 }, () => ({ a: rD() * TAU, r0: 70 + rD() * 200, d: rD() * .7, s: 1.6 + rD() * 3.4, turns: .25 + rD() * .3, tw: rD() * TAU }));
+const rF = rng(17), FIZZ = Array.from({ length: 38 }, () => ({ x0: 10 + rF() * 370, d: rF() * .6, s: 2.5 + rF() * 5, wob: rF() * TAU }));
+const rI = rng(29), ICONS = Array.from({ length: 13 }, () => ({ a: rI() * TAU, r0: 150 + rI() * 120, d: rI() * .55, s: 14 + rI() * 10, turns: .35 + rI() * .3, spin: (rI() - .5) * 5 }));
+const rE = rng(31), FLICK = Array.from({ length: 7 }, () => ({ v: 40 + rE() * 70, a: (rE() - .5) * .9, s: 1.6 + rE() * 2.4 }));
+function petal(c, x, y, l, w, rot, flip, p, a, tone) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(flip, 1); c.globalAlpha = a;
+  const g = c.createLinearGradient(0, -l, 0, l * .6); g.addColorStop(0, `rgba(${p.c2},.95)`); g.addColorStop(1, `rgba(${tone > .5 ? p.c4 : p.c5},.95)`);
+  c.fillStyle = g; c.beginPath(); c.moveTo(0, -l); c.bezierCurveTo(w, -l * .4, w * .9, l * .5, 0, l * .6); c.bezierCurveTo(-w * .9, l * .5, -w, -l * .4, 0, -l); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = .8; c.beginPath(); c.moveTo(0, -l * .75); c.lineTo(0, l * .4); c.stroke();
+  c.restore();
+}
+function star(c, x, y, s, a, p) {
+  if (a <= 0) return;
+  const g = c.createRadialGradient(x, y, 0, x, y, s * 2.4); g.addColorStop(0, `rgba(${p.c4},${.35 * a})`); g.addColorStop(1, `rgba(${p.c4},0)`); c.fillStyle = g; c.fillRect(x - s * 2.4, y - s * 2.4, s * 4.8, s * 4.8);
+  c.fillStyle = `rgba(${p.c5},${a})`; c.beginPath(); c.moveTo(x, y - s); c.quadraticCurveTo(x, y, x + s, y); c.quadraticCurveTo(x, y, x, y + s); c.quadraticCurveTo(x, y, x - s, y); c.quadraticCurveTo(x, y, x, y - s); c.fill();
+  c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.arc(x, y, s * .22, 0, TAU); c.fill();
+}
+const FLY = {
+  beads(c, t, p, blobs) { for (const f of FLOCK) { const k = seg(t, f.d, f.d + 1.05); if (k >= 1) continue; const [x, y] = flight(f, k), s = f.s * seg(t, f.d, f.d + .2) * (1 - seg(k, .82, 1) * .5);
+    if (k < .8) bead(c, x, y, s * (f.bead ? 1 : .8), p, f.bead ? 1 : .75); else blobs.push({ x, y, r: s }); } },
+  petals(c, t, p) { for (const f of PETALS) { const k = seg(t, f.d, f.d + 1.15); if (k >= 1) continue; const [x, y, ang] = flight(f, k), s = f.s * (1 - eIn(seg(k, .6, 1)) * .85);
+    petal(c, x, y, s, s * .55, ang + Math.PI / 2 + f.spin * k, Math.cos(t * 3 + f.a * 3), p, seg(t, f.d, f.d + .25) * (1 - seg(k, .85, 1)), f.tone); } },
+  silk(c, t, p) { c.lineCap = 'round'; const cols = [p.c5, p.c4, p.c2];
+    for (const f of SILK) { const k = seg(t, f.d, f.d + 1.25); if (k <= 0) continue; const kk = Math.min(k, 1) + Math.max(0, (t - f.d - 1.25)) ;
+      for (let i = 0; i < 16; i++) { const k0 = cl(kk - i * .016), k1 = cl(kk - (i + 1) * .016); if (k0 <= 0) break; const [x0, y0] = flight(f, k0), [x1, y1] = flight(f, k1);
+        c.strokeStyle = `rgba(${cols[f.col]},${.6 * (1 - i / 16) * (1 - seg(kk, .9, 1.15))})`; c.lineWidth = f.w * (1 - i / 18) * (1 - seg(k0, .7, 1) * .7); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } } },
+  dust(c, t, p) { for (const f of DUST) { const k = seg(t, f.d, f.d + 1.1); if (k >= 1) continue; const [x, y] = flight(f, k);
+    star(c, x, y, f.s * (1 - seg(k, .7, 1) * .7), seg(t, f.d, f.d + .2) * (1 - seg(k, .88, 1)) * (.55 + .45 * Math.sin(t * 9 + f.tw)), p); } },
+  fizz(c, t, p, blobs) { for (const f of FIZZ) { const k = seg(t, f.d, f.d + 1.1); if (k >= 1) continue; const e = eIO(k);
+    const x = mix(f.x0, C0.x, e) + Math.sin(t * 6 + f.wob) * 7 * (1 - k), y = mix(H + 12, C0.y, e), s = f.s * (1 - seg(k, .85, 1) * .4);
+    if (k > .8) { blobs.push({ x, y, r: s }); continue; }
+    c.fillStyle = `rgba(${p.c2},.25)`; c.strokeStyle = `rgba(${p.c5},.6)`; c.lineWidth = 1; c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 1.1; c.beginPath(); c.arc(x, y, s * .62, Math.PI * 1.1, Math.PI * 1.45); c.stroke(); } },
+  icons(c, t, p, blobs, st) { const im = IMG[st.pk]; if (!im.complete) return;
+    for (const f of ICONS) { const k = seg(t, f.d, f.d + 1.1); if (k >= 1) continue; const [x, y] = flight(f, k), s = f.s * (1 - eIn(seg(k, .55, 1)) * .8);
+      c.save(); c.globalAlpha = seg(t, f.d, f.d + .25) * (1 - seg(k, .86, 1)); c.translate(x, y); c.rotate(f.spin * (1 - k)); c.drawImage(im, -s / 2, -s / 2, s, s); c.restore(); } },
+  // Cloud Drop's own way in: ink blooms out from the middle in two spiral arms, then draws back into one drop
+  bloom(c, t, p, blobs) { const R = 95 * eOut(seg(t, 0, .85)) * (1 - eIO(seg(t, .85, 1.5)));
+    if (R > 1) for (let arm = 0; arm < 2; arm++) for (let i = 1; i <= 16; i++) { const k = i / 16, ang = arm * Math.PI + k * 2.6 + t * 1.4;
+      blobs.push({ x: C0.x + Math.cos(ang) * R * k, y: C0.y + Math.sin(ang) * R * k * .8, r: 11 * (1 - k * .8) * seg(t, 0, .3) }); } },
+  // one brush stroke paints a circle, pressing in then lifting; drops flick off its tail; the circle becomes the pearl's rim
+  enso(c, t, p) { const u = eIO(seg(t, .1, 1.25)), a0 = -2.1, R = 54, fade = 1 - seg(t, 1.3, 2);
+    if (u > 0 && fade > 0) { c.lineCap = 'round'; const n = 60;
+      for (let i = 0; i < n * u; i++) { const k = i / n, a = a0 + k * TAU * .93, b = a0 + (i + 1) / n * TAU * .93, w = 2 + 9 * Math.sin(Math.PI * Math.min(1, k * 1.08)) ** .8;
+        c.strokeStyle = `rgba(${k > .8 ? p.c4 : p.c5},${.85 * fade * (k > .85 ? 1 - (k - .85) * 3 : 1)})`; c.lineWidth = w;
+        c.beginPath(); c.moveTo(C0.x + Math.cos(a) * R, C0.y + Math.sin(a) * R); c.lineTo(C0.x + Math.cos(b) * R, C0.y + Math.sin(b) * R); c.stroke(); } }
+    const fk = seg(t, 1.1, 1.8), ae = a0 + TAU * .93;
+    if (fk > 0 && fk < 1) for (const f of FLICK) { const d = f.v * eOut(fk), a = ae + Math.PI / 2 + f.a; bead(c, C0.x + Math.cos(ae) * R + Math.cos(a) * d, C0.y + Math.sin(ae) * R + Math.sin(a) * d + 30 * fk * fk, f.s, p, 1 - fk); } },
+  // soft curtains of light sway across the top, then gather and pour down into the middle
+  aurora(c, t, p, blobs) { const pour = eIO(seg(t, .7, 1.5)), cols = [p.c2, p.c4, p.c5];
+    for (let j = 0; j < 3; j++) { const a = seg(t, j * .12, .4 + j * .12) * (1 - seg(t, 1.3, 1.7)); if (a <= 0) continue;
+      const cx = mix(110 + j * 85, C0.x, pour), hw = mix(70, 6, pour), top = mix(8 + j * 8, C0.y - 40, pour), bot = mix(110 + j * 10, C0.y, pour);
+      // drawn as thin vertical strands, brightest in the middle of the curtain and gone at its sides, so it has no edges
+      const g = c.createLinearGradient(0, top, 0, bot); g.addColorStop(0, `rgba(${cols[j]},0)`); g.addColorStop(1, `rgba(${cols[j]},${.45 * a})`); c.fillStyle = g;
+      for (let x = -hw; x < hw; x += 3) { const y0 = top + Math.sin(x * .05 + t * 2.2 + j) * 6, y1 = bot + Math.sin(x * .07 + t * 3 + j * 2) * 10 * (1 - pour);
+        c.globalAlpha = Math.sin(Math.PI * (x + hw) / (2 * hw)) ** 1.5 * (.75 + .25 * Math.sin(x * .3 + t * 4)); c.fillRect(cx + x, y0, 3.2, y1 - y0); }
+      c.globalAlpha = 1; }
+    const dk = seg(t, 1.1, 1.6); if (dk > 0 && dk < 1) for (let i = 0; i < 6; i++) blobs.push({ x: C0.x + Math.sin(i * 2.4) * 4, y: mix(C0.y - 60, C0.y, seg(dk, i * .1, i * .1 + .4)), r: 4 - i * .4 }); },
+  // contour lines, wobbly like a map, close in from the edges and settle onto the pearl
+  contours(c, t, p) { for (let j = 0; j < 6; j++) { const k = eIO(seg(t, j * .1, .9 + j * .12)), R = mix(230 - j * 18, 54, k), a = seg(t, j * .1, j * .1 + .3) * (1 - seg(k, .85, 1));
+    if (a <= 0) continue; c.strokeStyle = `rgba(${j % 2 ? p.c4 : p.c5},${.5 * a})`; c.lineWidth = 1.2; c.beginPath();
+    for (let i = 0; i <= 64; i++) { const an = i / 64 * TAU, w = 1 + .07 * (1 - k) * Math.sin(an * 3 + j + t * 1.5) + .04 * (1 - k) * Math.sin(an * 5 - t); c.lineTo(C0.x + Math.cos(an) * R * w, C0.y + Math.sin(an) * R * w * .8); }
+    c.closePath(); c.stroke(); } } };
+function murmur(kind, liquid, o = {}) {
+  return (c, t, st, p) => {
+    const blobs = [];
+    FLY[kind](c, t, p, blobs, st);
+    let g, r0;
+    if (liquid) {   // what arrives pools as liquid in the middle, and the glass forms round it
+      const rm = 30 * eOut(seg(t, o.pool ?? .55, (o.pool ?? .55) + 1)), sw = t * 3, wo = rm * .3 * (1 - seg(t, 1.3, 2));
+      g = seg(t, 1.3, 2.0); r0 = mix(rm, 54, eOut(g));
+      if (rm > 0) blobs.push({ x: C0.x, y: C0.y, r: rm }, { x: C0.x + Math.cos(sw) * wo, y: C0.y + Math.sin(sw) * wo, r: rm * .6 });
+      if (g < .35) goo(st, c, blobs.map(b => ({ ...b, noGlint: b.r > 20 })), p);
+    } else if (o.fixed) {   // the ensō: the glass fills the circle the brush drew
+      g = seg(t, 1.05, 1.8); r0 = 54;
+    } else {        // petals, silk, dust, icons and contours are not liquid: they gather as light, and the pearl grows from that light
+      g = seg(t, .75, 1.95); r0 = mix(3, 54, eOut(g));
+    }
+    if (g > 0) {
+      // born big in the middle, then it glides to its seat on the left on a shallow arc
+      const lk = eIO(seg(t, 2.2, 3.0)), x = mix(C0.x, SLOT.x, lk), y = mix(C0.y, SLOT.y, lk) - Math.sin(lk * Math.PI) * 10, r = mix(r0, SLOT.r, lk);
+      const rk = seg(t, 2.95, 3.8); ring(c, SLOT.x, SLOT.y, SLOT.r * (1 + rk * 1.3), p.c5, .28 * (1 - rk) * (rk > 0));   // the landing leaves a ring on the card
+      pearl(c, x, y, r, t, p, { glass: eOut(g), core: 1 - eIO(seg(t, 1.8, 2.5)), churn: .7, pic: seg(t, 1.95, 2.6), picS: eOut(seg(t, 1.95, 2.7)), picY: .12 * (1 - eOut(seg(t, 1.95, 2.7))), pk: st.pk, glow: eOut(g) });
+    }
+    return { trace: eIO(seg(t, 2.35, 3.15)), card: seg(t, 2.6, 3.2), h: seg(t, 2.8, 3.5), btn: seg(t, 3.05, 3.65) };
+  };
+}
+const DRAW = {
+  murmur: murmur('beads', true), bloom: murmur('bloom', true, { pool: .2 }), enso: murmur('enso', false, { fixed: true }), aurora: murmur('aurora', true, { pool: 1 }), contours: murmur('contours'),
+  petals: murmur('petals'), silk: murmur('silk'), dust: murmur('dust'), fizz: murmur('fizz', true), icons: murmur('icons'),
+  drip(c, t, st, p) {
+    const T0 = .6, blobs = [], S = SLOT;
+    if (t < T0) { const k = eIn(seg(t, 0, T0)), y = mix(-24, S.y, k);   // the drop stretches as it gathers speed
+      blobs.push({ x: S.x, y, r: 8 }, { x: S.x, y: y - 9 - k * 6, r: 5.5 }, { x: S.x, y: y - 17 - k * 12, r: 3.2 }); }
+    for (const [d, a] of [[0, .32], [.22, .2], [.45, .12]]) { const k = seg(t, T0 + d, T0 + d + 1.3); if (k > 0 && k < 1) ring(c, S.x, S.y, 8 + eOut(k) * 150, p.c5, a * (1 - k), 1.2); }   // ripples run out across the card
+    const tau = t - T0;
+    if (tau > 0) {
+      for (const s of SPLASH) { const fly = Math.min(tau, .5), back = eIO(seg(tau, .45, .95)); if (back >= 1) continue;
+        const x0 = S.x + s.vx * fly, y0 = S.y + s.vy * fly + 600 * fly * fly;
+        blobs.push({ x: mix(x0, S.x, back), y: mix(Math.min(y0, S.y + 6), S.y, back), r: s.r * (1 - back * .4) }); }
+      const rm = SLOT.r * .8 * eOut(seg(tau, .05, .85)), sq = 1 - eOut(seg(tau, .05, .8));   // the puddle rounds up, wide first
+      if (rm > 0) blobs.push({ x: S.x - rm * .35 * sq, y: S.y + rm * .15 * sq, r: rm * (1 - .2 * sq) }, { x: S.x + rm * .35 * sq, y: S.y + rm * .15 * sq, r: rm * (1 - .2 * sq) });
+    }
+    const g = seg(t, 1.2, 1.7);
+    if (g < .35) goo(st, c, blobs.map(b => ({ ...b, noGlint: b.r > 20 })), p);
+    if (g > 0) pearl(c, S.x, S.y, S.r, t, p, { glass: eOut(g), level: 1 - eIO(seg(t, 1.55, 2.35)), amp: 1 + 2 * seg(t, 1.55, 1.9), churn: .7, pic: 1, pk: st.pk, glow: eOut(g) });
+    return { trace: 1, card: 1, ripple: eOut(seg(t, 1.9, 2.9)), h: seg(t, 1.9, 2.6), btn: seg(t, 2.15, 2.8) };
+  },
+  comet(c, t, st, p) {
+    const S = SLOT, U = u => { const e = eIO(cl(u)), R = 320 * (1 - e) ** 1.25, th = -.5 - e * TAU * 2.1; return [S.x + Math.cos(th) * R * 1.05, S.y + Math.sin(th) * R * .5]; };
+    const u = t / 1.7, blobs = [];
+    if (u < 1.35) {   // the tail: beads lag the head along the same path, smaller and fainter, then catch up and melt in
+      c.lineCap = 'round';
+      for (let j = 0; j < 26; j++) { const a0 = U(u - j * .006), a1 = U(u - (j + 1) * .006); c.strokeStyle = `rgba(${p.c4},${.22 * (1 - j / 26) * (1 - seg(u, 1, 1.15))})`; c.lineWidth = 5 * (1 - j / 26);
+        c.beginPath(); c.moveTo(...a0); c.lineTo(...a1); c.stroke(); }
+      for (let j = 12; j >= 1; j--) { const uj = u - j * .03, [x, y] = U(uj), rr = 4.6 * (1 - j / 14); if (uj <= 0) continue;
+        if (uj >= .98) blobs.push({ x, y, r: rr }); else bead(c, x, y, rr, p, 1 - j / 14); }
+      if (u < 1) { const [x, y] = U(u); if (u > .96) blobs.push({ x, y, r: 6.5 }); else bead(c, x, y, mix(4, 7, u), p); }
+    }
+    const g = seg(t, 1.95, 2.45), rm = S.r * .8 * eOut(seg(t, 1.6, 2.2)), wo = rm * .3 * (1 - g); if (rm > 0) blobs.push({ x: S.x, y: S.y, r: rm }, { x: S.x + Math.cos(t * 4) * wo, y: S.y + Math.sin(t * 4) * wo, r: rm * .6 });
+    if (g < .35) goo(st, c, blobs.map(b => ({ ...b, noGlint: b.r > 20 })), p);
+    if (g > 0) {
+      const fk = seg(t, 2.3, 3.1); ring(c, S.x, S.y, S.r * (1 + eOut(fk) * 1.1), p.c4, .45 * (1 - fk) * (fk > 0), 1.2);
+      pearl(c, S.x, S.y, S.r, t, p, { glass: eOut(g), core: 1 - eIO(seg(t, 2.2, 2.9)), churn: .7, pic: seg(t, 2.35, 2.9), picS: eOut(seg(t, 2.35, 3)), pk: st.pk, glow: eOut(g) });
+      const bk = seg(t, 2.45, 3.6);   // beads bud out round the pearl, like the score's own beads, and fade
+      if (bk > 0 && bk < 1) BUDS.forEach((b, i) => { const kk = seg(bk, i * .03, .55 + i * .03), rr = S.r + 4 + eOut(kk) * 16;
+        bead(c, S.x + Math.cos(b.a) * rr, S.y + Math.sin(b.a) * rr, b.r * (1 - seg(bk, .55, 1) * .7) * eOut(kk), p, 1 - seg(bk, .5, 1)); });
+    }
+    return { trace: 1, card: 1, h: seg(t, 2.55, 3.25), btn: seg(t, 2.8, 3.45) };
+  } };
+
+/* ---------- stages ---------- */
+const stages = [];
+function makeStage(el, v) {
+  const cv = el.querySelector('canvas'); cv.width = W * DPR; cv.height = H * DPR;
+  const st = { el, v, c: cv.getContext('2d'), t0: performance.now(), card: el.querySelector('.card'), trace: el.querySelector('.trace rect'), tx: el.querySelector('.tx'), h: el.querySelector('h4'), btn: el.querySelector('.pill'), pk: pil };
+  st.replay = () => { st.t0 = performance.now(); };
+  if (v.startsWith('cd:')) {   // the shader's clock starts when its frame loads, so ours does too; the pearl's centre is read from the frame itself
+    st.cd = el.querySelector('.cdw'); const f = st.cd.querySelector('iframe');
+    f.onload = () => { st.t0 = performance.now(); st.c0 = null; st.doc = f.contentDocument; };
+    st.replay = () => { st.t0 = Infinity; st.cd.style.transform = ''; f.src = cdSrc(v.slice(3), st.pk); };
+    st.replay();
+  }
+  el.onclick = st.replay;
+  stages.push(st);
+}
+function frame(now) {
+  for (const st of stages) {
+    const t = RM ? 99 : window.HOLD ?? (now - st.t0) / 1000, c = st.c, p = P[st.pk];
+    c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+    let o;
+    if (st.cd) {   // Cloud Drop forms the pearl in the middle; once it has, the whole frame glides and shrinks so the pearl lands on its seat
+      if (!st.c0 && st.doc && t > 2.2) { const l = st.doc.getElementById('lock'), r = l && l.getBoundingClientRect(); if (r && r.width) st.c0 = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+      const k = st.c0 ? eIO(seg(t, 2.4, 3.3)) : 0, sc = mix(1, SLOT.r / 64.6, k);
+      if (st.c0) { st.cd.style.transformOrigin = `${st.c0.x}px ${st.c0.y}px`; st.cd.style.transform = `translate(${(SLOT.x - st.c0.x) * k}px,${(SLOT.y - st.c0.y) * k}px) scale(${sc})`; }
+      o = { trace: eIO(seg(t, 2.55, 3.35)), card: seg(t, 2.8, 3.4), h: seg(t, 3.0, 3.7), btn: seg(t, 3.25, 3.85) };
+    } else if (t > 6) {   // settled: the same rest for every way in
+      pearl(c, SLOT.x, SLOT.y, SLOT.r * (1 + .008 * Math.sin(t * 1.3)), t, p, { pic: 1, pk: st.pk });
+      o = { trace: 1, card: 1, h: 1, btn: 1 };
+    } else o = DRAW[st.v](c, t, st, p);
+    st.card.style.opacity = o.card; st.trace.style.strokeDashoffset = 1 - o.trace; st.trace.style.opacity = 1 - o.card;
+    const h = eOut(o.h), b = eOut(o.btn);
+    st.h.style.opacity = h; st.h.style.filter = h < 1 ? `blur(${(1 - h) * 6}px)` : ''; st.h.style.transform = h < 1 ? `translateX(${(1 - h) * -10}px)` : '';
+    st.btn.style.opacity = b; st.btn.style.transform = b < 1 ? `translateY(${(1 - b) * 10}px)` : '';
+    st.tx.style.clipPath = o.ripple != null && o.ripple < 1 ? `circle(${o.ripple * 300}px at ${SLOT.x - 130}px ${SLOT.y - CARD.y}px)` : '';
+  }
+  requestAnimationFrame(frame);
+}
+function build() {
+  const p = P[pil]; stages.length = 0;
+  window.HERO_ORB = HERO_ORBS[pil];   // Cloud Drop reads its pillar colours from its parent, as on the Move and Mind screens
+  const col = ([k, t, rec, d]) => `<div class="col"><h3>${t}${rec ? '<span class="tag">Recommended</span>' : ''}</h3><p>${d}</p>
+    <div class="stage" data-v="${k}" role="button" tabindex="0" aria-label="Replay ${t}"><div class="date">Today</div><div class="card"></div>
+    <svg class="trace" viewBox="0 0 358 124" aria-hidden="true"><rect x=".5" y=".5" width="357" height="123" rx="24" fill="none" stroke="#D0D5DD" stroke-width="1" pathLength="1" stroke-dasharray="1"/></svg>
+    ${k.startsWith('cd:') ? '<div class="cdw"><iframe title="" tabindex="-1" aria-hidden="true"></iframe></div>' : ''}<canvas></canvas><div class="tx"><h4>${p.q}</h4><span class="pill">${p.cta}${CHEV}</span></div></div>
+    <div class="cap"><a href="#" data-r="${k}">Replay</a></div></div>`;
+  document.getElementById('row').innerHTML = CD.map(col).join('');
+  document.getElementById('row2').innerHTML = V.map(col).join('');
+  document.querySelectorAll('.stage').forEach(el => makeStage(el, el.dataset.v));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-p]');
+  if (b) { pil = b.dataset.p; document.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b)); return build(); }
+  if (e.target.closest('[data-all]')) return stages.forEach(s => s.replay());
+  const r = e.target.closest('[data-r]'); if (r) { e.preventDefault(); stages.find(s => s.v === r.dataset.r).replay(); }
+});
+document.fonts.ready.then(() => { build(); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+/* Next action portal, the component alone (classes np-*), so it can sit inside any screen.
+   Used by portal.html and injected into home-lab/screen.html by home-lab/portal-on-home.html */
+.np-slot{--dark:#090c11;--ease:cubic-bezier(.65,0,.35,1);--out:cubic-bezier(.22,1,.36,1);font-family:Roboto,system-ui,sans-serif;letter-spacing:.2px;-webkit-font-smoothing:antialiased}
+:where(.np-slot) *{box-sizing:border-box;margin:0;padding:0}
+:where(.np-slot) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* the slot the portal opens in: grows from a line, pushing the page below down */
+.np-slot{position:relative;height:0;margin:20px 16px 0;overflow:visible}
+.np-portal{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:var(--ph)}
+.np-win{position:absolute;inset:0;background:var(--dark);border-radius:26px;overflow:hidden;transform:translateZ(0)}
+.np-win canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+
+/* inside the window */
+.np-body{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;padding:16px 22px 0}
+.np-pic{width:36px;height:36px;object-fit:contain;opacity:0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.np-qrow{display:flex;align-items:flex-end;gap:14px;margin-top:8px;min-height:58px}
+.np-q{flex:1;font-size:22px;line-height:29px;font-weight:500;color:#fff;letter-spacing:-.2px}
+.np-q .np-w{display:inline-block;white-space:nowrap}
+.np-go{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);
+  -webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px -10px rgba(0,0,0,.6);
+  transition:transform .2s var(--out),background .3s;opacity:0;transform:scale(.8)}
+.np-go:active{transform:scale(.94)!important;background:rgba(255,255,255,.2)}
+.np-scores{margin:auto -22px 0;display:grid;background:linear-gradient(180deg,rgba(9,12,17,.38),rgba(9,12,17,.58));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:0 0 26px 26px;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.12)}
+.np-sc{display:block;padding:10px 0 12px 22px;border-left:1px solid rgba(255,255,255,.12);opacity:0;transform:translateY(8px);text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent;transition:background .3s}
+.np-sc:active{background:rgba(255,255,255,.06)}
+.np-sc:first-child{border-left:0}
+.np-sc small{display:flex;align-items:center;gap:2px;font-size:11px;font-weight:600;line-height:14px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.82);transition:color .6s var(--ease)}
+.np-sc small svg{width:14px;height:14px;opacity:.8}
+.np-sc b{display:block;margin-top:2px;font-size:22px;line-height:26px;font-weight:300;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.np-sc b sup{font-size:11px;font-weight:400;vertical-align:8px;margin-left:2px;color:rgba(255,255,255,.6)}
+
+@media (prefers-reduced-motion:reduce){:where(.np-slot) *{transition:none!important;animation:none!important}}
+/* full width: edge to edge, square corners, text on the page's 16px gutter */
+.np-full .np-win,.np-full .np-scores{border-radius:0}
+.np-full .np-body{padding:16px 16px 0}
+.np-full .np-scores{margin:auto -16px 0}
+.np-full .np-sc{padding-left:16px}
+/* light mode: the pillar's palest tint as the window, ink text, a frosted white score row */
+.np-light .np-win{background:var(--pt,#F3FCF8);transition:background .9s var(--ease);box-shadow:inset 0 0 0 1px rgba(16,24,40,.06)}
+.np-light .np-q{color:#101828}
+.np-light .np-pic{filter:drop-shadow(0 4px 10px rgba(16,24,40,.18))}
+.np-light .np-go{color:#101828;background:rgba(255,255,255,.55);border-color:rgba(16,24,40,.12);box-shadow:inset 0 1px 0 #fff,0 6px 18px -10px rgba(16,24,40,.35)}
+.np-light .np-scores{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.78));border-top-color:rgba(16,24,40,.08)}
+.np-light .np-sc{border-left-color:rgba(16,24,40,.08)}
+.np-light .np-sc small{color:#344054}
+.np-light .np-sc b{color:#101828}
+.np-light .np-sc b sup{color:#667085}
+/* orb dots: no blur under the score row (it smears the orbs), a flat dim instead */
+.np-dots .np-scores{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(9,12,17,.55)}
+.np-dots.np-light .np-scores{background:rgba(255,255,255,.66)}
+/* dots background with a frosted score row (Spiral) */
+.np-dots.np-sblur .np-scores{-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);background:rgba(9,12,17,.42)}
+.np-dots.np-sblur.np-light .np-scores{background:rgba(255,255,255,.55)}
+/* a score that just went up: the cell glows softly and a +N% chip floats over it */
+.np-sc{position:relative}
+.np-sc.np-up b{color:var(--uc,#8FE0BB);transition:color .4s}   /* the pillar that went up, not the next action's */
+.np-light .np-sc.np-up b{color:#101828}
+.np-plus{position:absolute;right:12px;top:10px;font:600 11px/16px Roboto,sans-serif;font-style:normal;padding:0 6px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;animation:npPlus 2.6s cubic-bezier(.22,1,.36,1) both}
+.np-light .np-plus{background:#ECFDF3;color:#067647}
+@keyframes npPlus{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.np-portal{cursor:pointer}
+/* CTA layouts for the full-width portal (?cta=): */
+/* 1. inline: the arrow follows the question's last word */
+.np-cta-inline .np-qrow{display:block;min-height:58px}
+.np-cta-inline .np-q{display:inline;font-size:24px;line-height:31px;letter-spacing:-.3px}
+.np-cta-inline .np-go{display:inline-grid;vertical-align:middle;position:relative;top:-3px;margin-left:8px;width:28px;height:28px}   /* centred on the capitals, not hanging below */
+.np-cta-inline .np-go svg{width:14px;height:14px}
+/* 4. big: a larger question fills the width up to the arrow */
+.np-cta-big .np-q{font-size:24px;line-height:31px;letter-spacing:-.3px}
+.np-cta-big .np-qrow{min-height:68px}
+/* score cells without a number: "Start" at zero, Locked before a plan, a line for free users */
+.np-static,.np-static .np-body{cursor:default}
+.np-static .np-go{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;opacity:.85}
+.np-sc b em{display:flex;align-items:center;gap:5px;font:400 13px/26px Roboto,sans-serif;font-style:normal;color:rgba(255,255,255,.72);white-space:nowrap}
+.np-sc b em svg{width:14px;height:14px;flex:none}
+.np-light .np-sc b em{color:#475467}
+/* the all-done line: no pictogram, the line sits centred above the scores */
+.np-nopic .np-pic{display:none}
+.np-nopic .np-qrow{margin:auto 0}
+/* static heroes (free user, before a plan, all done): the arrow is a small cue right after the line, and Milind stands on the score row */
+.np-static .np-qrow{display:block}
+.np-static .np-q{display:inline}
+.np-static .np-go{display:inline-grid;vertical-align:middle;position:relative;top:-2px;margin-left:6px;width:24px;height:24px}
+.np-static .np-go svg{width:18px;height:18px}
+.np-fig{position:absolute;z-index:1;right:24px;bottom:65px;height:126px;width:auto;pointer-events:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent);animation:npFig .9s cubic-bezier(.22,1,.36,1) .3s both}
+.np-full .np-fig{right:28px}
+.np-hasfig .np-q{display:inline;max-width:none}
+.np-hasfig .np-qrow{max-width:58%}
+@keyframes npFig{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

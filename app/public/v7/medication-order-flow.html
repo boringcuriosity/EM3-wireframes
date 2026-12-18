@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medicine Order Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101828;--sub:#475467;--mute:#98A2B3;--line:#E4E7EC;--soft:#F9FAFB}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.5 Roboto,system-ui,sans-serif}
+code{font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:21px;margin:60px 0 4px;scroll-margin-top:70px}
+h3{font-size:15px;margin:26px 0 8px}
+.lead{color:var(--sub);max-width:900px;margin:0 0 14px}
+.src{font-size:12px;color:var(--mute);max-width:900px}
+nav.toc{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);margin:20px -16px 0;padding:10px 16px;display:flex;gap:6px;overflow-x:auto}
+nav.toc a{flex:none;font-size:12.5px;text-decoration:none;color:var(--sub);padding:5px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.key{border:1px solid var(--line);background:var(--soft);padding:12px 16px;border-radius:12px;color:var(--sub);font-size:13.5px;margin:16px 0;max-width:920px}
+.key b{color:var(--ink)}.key ul{margin:6px 0 0;padding-left:18px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;margin:2px 4px 0 0;background:#EEF4FF;color:#3538CD;white-space:nowrap}
+.tag.w{background:#FFFAEB;color:#B54708}.tag.r{background:#FEF3F2;color:#B42318}.tag.g{background:#ECFDF3;color:#027A48}.tag.n{background:#F2F4F7;color:#475467}
+.sample{text-decoration:underline dotted #F79009 2px;text-underline-offset:3px}
+.unv{outline:2px dashed #F79009;outline-offset:2px}
+.phones{display:flex;gap:24px;overflow-x:auto;padding:8px 2px 16px;align-items:flex-start}
+.pcol{flex:none;width:391px}
+.cap{font-size:12.5px;color:var(--sub);margin-top:10px}
+.cap strong{display:block;color:var(--ink);font-size:13px}
+/* flow map */
+.map{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0}
+.mbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-size:12.5px;color:var(--sub);min-width:150px;flex:1}
+.mbox b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+.mbox.pu{background:#F4F3FF;border-color:#D9D6FE}.mbox.ok{background:#ECFDF3;border-color:#ABEFC6}
+.arr{align-self:center;color:var(--mute);font-size:18px}
+
+/* ===== replica at 375x812: s ×1.0714, vs ×1.1941, mvs ×1.0971 ===== */
+.phone{width:391px;border:8px solid #101828;border-radius:44px;overflow:hidden;background:#fff;position:relative}
+.scr{height:780px;overflow:hidden;position:relative;display:flex;flex-direction:column;font-family:Roboto,sans-serif;letter-spacing:.25px;color:#101828;background:#fff}
+.sbr{height:47px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:600 15px -apple-system,system-ui;color:#000;background:#fff}
+.hdr{flex:none;display:flex;align-items:center;gap:6.43px;padding:14.33px 17.14px;border-bottom:1px solid #EDF0F2;background:#fff}
+.hdr img{width:24px;height:24px}
+.hdr span{font:400 17.55px/20px -apple-system,"SF Pro Display",system-ui;color:#1D1B20}
+.body{flex:1;overflow:hidden;padding:17.14px 17.14px 47.76px;display:flex;flex-direction:column;gap:19.11px}
+.eyb{font-size:13.17px;color:#667085;margin-bottom:-9.56px}
+/* summary card */
+.sum{background:#fff;border:1px solid #E6E9EC;border-radius:19.75px;padding:16.46px;display:flex;flex-direction:column;gap:14.33px}
+.sum .r{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sum .nm{font:700 17.55px/21.06px Roboto;color:#101828}
+.sum .st{font-size:13.17px;line-height:15.8px;color:#667085;margin-top:3px}
+.prog{display:flex;align-items:center;gap:12.86px}
+.bar{flex:1;height:7px;border-radius:99px;background:#EDF0F2;overflow:hidden}.bar i{display:block;height:100%;background:#299D6B;border-radius:99px}
+.prog span{font-size:13.17px;color:#667085;white-space:nowrap}
+/* pills (app StatusPill) */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3.58px 8.57px;border-radius:99px;font:700 10.97px/15.36px Roboto;letter-spacing:.3px;white-space:nowrap;flex:none}
+.p-default{background:#F2F4F7;color:#667085}.p-info{background:#F6EDFF;color:#7D6299}.p-success{background:#CBF0E0;color:#299D6B}.p-warning{background:#FDF7D7;color:#938120}.p-error{background:#FADADA;color:#892B2B}
+/* banners */
+.ban{display:flex;gap:12px;border-radius:13.17px;padding:14.33px;border:1px solid transparent;font-size:13.17px;line-height:17.55px}
+.ban img{width:16px;height:16px;flex:none;margin-top:1px}
+.ban .bt{font:700 15.36px/18.43px Roboto;margin-bottom:3px}
+.ban .x{margin-left:auto;font-size:15.36px;flex:none}
+.b-info{background:#EEF4FF;border-color:#DAE6F8;color:#3B5A85}.b-info .x{color:#8A939B}
+.b-error{background:#FEF4F3;border-color:#F3D9D6;color:#9A554E}.b-error .bt{color:#8E2F28}.b-error .x{color:#B98A85}
+.b-default{background:#F2F4F7;color:#667085;border:0}
+.ban.cmp{font-size:12.07px;line-height:15.8px}
+.dh{font:700 13.17px Roboto;color:#8A939B;letter-spacing:.4px;margin-bottom:-4.78px}
+/* dose card */
+.dose{background:#fff;border:1px solid #E6E9EC;border-radius:17.55px;padding:15.36px;display:flex;flex-direction:column;gap:14.33px}
+.dose.av{background:#F7FAF8;border-color:#CBE5D5}.dose.up{opacity:.72}.dose.add{border-style:dashed;border-color:#F2F4F7}
+.dose .r{display:flex;gap:10.71px;align-items:flex-start}
+.seq{width:41.69px;height:41.69px;border-radius:12.07px;background:#F2F4F7;color:#667085;font:700 13.17px Roboto;display:grid;place-items:center;flex:none}
+.av .seq{background:#E6FAF1;color:#299D6B}
+.dose .tt{font:700 15.36px/23.04px Roboto;color:#101828;flex:1}
+.dose .ln{font-size:13.17px;line-height:15.8px;color:#667085}
+.dose .tl{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48.27px;padding:9.55px 15px;border-radius:8.78px;font:700 15.36px Roboto;background:#299D6B;color:#fff;border:1.5px solid #299D6B}
+.btn.o{background:#fff;color:#299D6B}.btn.dis{opacity:.6}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:4}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#fff;border-radius:21.94px 21.94px 0 0;display:flex;flex-direction:column;max-height:92%}
+.sheet.full{top:62px}
+.shh{flex:none;height:54.86px;display:flex;align-items:center;gap:8.57px;padding:0 17.14px;border-bottom:1px solid #EDF0F2;font:700 17.55px Roboto}
+.shh img{width:24px;height:24px}
+.shb{flex:1;overflow:hidden;padding:19.11px 17.14px 14.33px;display:flex;flex-direction:column;gap:19.11px}
+.shf{flex:none;padding:14.33px 17.14px 19px;border-top:1px solid #EDF0F2}
+.h3{font:700 15.36px/18.43px Roboto;color:#101828}
+.req{font:700 13.17px Roboto;color:#E54848}
+.help{font-size:13.17px;line-height:17.55px;color:#667085}
+.tiles{display:flex;gap:10.71px}
+.tile{flex:1;border:1px dashed #C9D0D6;border-radius:15.36px;padding:17.91px 10.71px;background:#FAFBFB;text-align:center;display:flex;flex-direction:column;gap:4px;font-size:13.17px}
+.tile b{color:#101828}.tile span{color:#8A939B}
+.att{display:flex;align-items:center;gap:10.71px;background:#F7FAF8;border:1px solid #CBE5D5;border-radius:15.36px;padding:13.17px}
+.thumb{width:37.3px;height:46.08px;border-radius:6.58px;background:#fff;border:1px solid #E1E6E9;display:grid;place-items:center;font:700 8.78px Roboto;color:#E54848;flex:none}
+.thumb.doc{background:#FBF3F2;border-color:#F0DAD8}
+.att .f{flex:1;min-width:0}.att .m{font-size:13.17px;color:#667085}
+.rm{font:700 13.17px Roboto;color:#E54848}
+.addr{border-top:1px solid #EDF0F2;padding-top:19.11px;display:flex;flex-direction:column;gap:9.55px}
+.addr .r{display:flex;justify-content:space-between;align-items:center}
+.chg{font:700 13.17px Roboto;color:#299D6B}
+.acard{background:#FAFBFB;border:1px solid #E6E9EC;border-radius:15.36px;padding:14.26px;display:flex;flex-direction:column;gap:5px}
+.atag{align-self:flex-start;background:#E6FAF1;border-radius:99px;padding:4.78px 9.64px;font:700 13.17px Roboto;color:#299D6B}
+.al{font-size:13.17px;color:#667085}
+.note{text-align:center;font-size:13.17px;line-height:17.55px;color:#8A939B}
+.fld{display:flex;flex-direction:column;gap:4.78px}
+.fld label{font:700 13.17px Roboto;color:#101828}.fld label i{font-style:normal;color:#E54848}
+.inp{border:1px solid #DDE2E6;border-radius:13.17px;padding:14.33px 12.86px;font-size:15.36px;color:#8A939B;background:#fff;display:flex;justify-content:space-between;align-items:center}
+.inp.ro{background:#F5F7F8;color:#667085}.inp.v{color:#101828}
+.err{font-size:13.17px;color:#E54848}
+.rec{display:flex;align-items:center;gap:10.71px;border:1px solid #E6E9EC;border-radius:15.36px;padding:14.26px;background:#fff}
+.rec .f{flex:1}.rec .chev{font:400 21.94px Roboto;color:#8A939B}
+.radio{width:21.94px;height:21.94px;border-radius:50%;border:2px solid #C9D0D6;flex:none;display:grid;place-items:center}
+.radio.on{border-color:#299D6B}.radio.on::after{content:"";width:10.97px;height:10.97px;border-radius:50%;background:#299D6B}
+.chips{display:flex;gap:10.71px}
+.chip{min-width:85.71px;text-align:center;border-radius:99px;border:1px solid #E1E6E9;padding:8.36px 12px;font:700 13.17px Roboto;color:#667085}
+.chip.on{border-color:#299D6B;background:#E6FAF1;color:#299D6B}
+.src-row{display:flex;align-items:center;gap:10.71px;border:1px solid #E6E9EC;border-radius:15.36px;padding:14.26px}
+.well{width:37.3px;height:37.3px;border-radius:8.78px;background:#F5F7F8;display:grid;place-items:center}.well img{width:26px;height:26px}
+.toast{position:absolute;left:0;right:0;top:0;z-index:9;background:#1BBB33;color:#fff;padding:52px 18px 14px;font:500 15.36px -apple-system,system-ui}
+.toast p{margin:3px 0 0;font:400 13.17px -apple-system,system-ui}
+/* program section card */
+.sec-t{font:700 21.94px/26.33px Roboto;color:#101828}
+.ncard{position:relative;margin-right:2px}
+.ncard::before{content:"";position:absolute;left:2px;top:3px;right:-2px;bottom:-3px;background:#000;border-radius:19.11px}
+.ncard .in{position:relative;border:1px solid #444CE7;border-radius:19.11px;background:#EEF4FE;padding:11.94px 12.86px;display:flex;flex-direction:column;gap:11.94px;height:100px;overflow:hidden}
+.ico{width:68px;height:68px;border-radius:12px;background:repeating-linear-gradient(45deg,#DDE6FB 0 6px,#E9EFFD 6px 12px);display:grid;place-items:center;font-size:9px;color:#667085;text-align:center;flex:none}
+/* next step sheet */
+.ns{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#fff;border-radius:23.88px 23.88px 0 0;padding:14.33px 17.14px 24px}
+.hnd{width:48.2px;height:4.78px;border-radius:9px;background:#E0E0E0;margin:0 auto 4.78px}
+.eychip{display:inline-block;background:#E6FAF1;border-radius:23.88px;padding:7.16px 10.71px;font:700 12.07px Roboto;color:#299D6B;letter-spacing:.4px}
+.xb{width:34.29px;height:34.29px;border-radius:50%;background:#F2F4F7;display:grid;place-items:center;font:400 24px/1 Roboto;color:#49454F}
+.stp{display:flex;margin:14px 0 23.88px;position:relative}
+.stp div{flex:1;text-align:center;position:relative;font-size:13.17px;line-height:16px}
+.stp div::before{content:"";position:absolute;top:15.52px;left:50%;width:100%;height:2.39px;background:#E4E7EC}
+.stp div.dn::before{background:#299D6B}.stp div:last-child::before{display:none}
+.stp .c{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;margin:0 auto 9.55px;display:grid;place-items:center;font:700 14.26px Roboto;background:#299D6B;color:#fff}
+.stp b{display:block}.stp small{font-size:13.17px;color:#667085}
+.stp .cur small{color:#299D6B;font-weight:500}
+.nsc{border:1px solid #E4E7EC;border-radius:19.11px;padding:16.72px 15px 7.16px;margin-bottom:19.11px}
+.nsc .top{display:flex;gap:10px;align-items:center;padding-bottom:14.33px;border-bottom:1px solid #E4E7EC}
+.ck{width:21.43px;height:21.43px;border-radius:50%;background:#299D6B;color:#fff;font-size:12px;display:grid;place-items:center}
+.nsc .row{display:flex;justify-content:space-between;padding:11.94px 0;font-size:15.36px;color:#667085}.nsc .row b{color:#101828}
+.b3{position:relative;margin-bottom:16px}
+.b3 .face{position:relative;z-index:1;border-radius:8px;min-height:40px;display:flex;align-items:center;justify-content:center;gap:6px;font:700 14px/18px Roboto}
+.b3::after{content:"";position:absolute;left:0;right:0;top:8px;height:48px;border-radius:8px}
+.b3.g .face{background:#299D6B;color:#fff}.b3.g::after{background:#2A805A}
+.b3.o .face{background:#fff;color:#299D6B;border:1px solid #299D6B;font-weight:600}.b3.o::after{background:#CBF0E0}
+/* order history */
+.ohbg{background:#F2F4F7}
+.ohc{position:relative;background:#fff;border:1px solid #E4EAE6;border-radius:10.36px;padding:14.33px 12.86px;box-shadow:0 3px 12px rgba(20,40,30,.05);overflow:hidden}
+.ohc .tint{position:absolute;inset:0;opacity:.3}
+.ohc .r{position:relative;display:flex;gap:12px;align-items:center}
+.kic{width:47.14px;height:47.14px;border-radius:13.46px;background:#fff;border:1px solid #E4EAE6;display:grid;place-items:center;flex:none}
+.kl{font:700 10.97px Roboto;letter-spacing:.4px;text-transform:uppercase}
+.ohc .t{font:700 17.55px Roboto;color:#1C211E}.ohc .s{font-size:15.36px;color:#8A918C}
+.ohp{display:inline-flex;align-items:center;gap:4px;padding:5.97px 9.64px;border-radius:8.29px;font:700 12.07px Roboto}
+.mon{font:500 13.17px/17.55px Roboto;letter-spacing:.6px;color:#667085;margin:9.55px 0 -7px}
+.dcard{background:#fff;border:1px solid #F0F0F0;border-radius:17.55px;padding:15px;display:flex;flex-direction:column;gap:14.33px}
+.tlv{display:flex;flex-direction:column;gap:0}
+.tlv div{display:flex;gap:10px;align-items:flex-start;font-size:13.17px;color:#667085;padding-bottom:12px;position:relative}
+.tlv div::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #D0D5DD;flex:none;margin-top:2px;background:#fff}
+.tlv div.d::before{background:#299D6B;border-color:#299D6B}.tlv div.d{color:#101828;font-weight:500}
+/* desktop (coach portal) */
+.desk{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px;max-width:560px;font-family:Roboto}
+.badge{display:inline-block;color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px}
+.dbtn{display:inline-block;border-radius:6px;padding:6px 12px;font-size:13px;background:#0d6efd;color:#fff;margin:4px 4px 0 0;border:1px solid #0d6efd}
+.dbtn.o{background:#fff;color:#0d6efd}
+.lst{margin:6px 0 0;padding-left:18px}.lst li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Medicine order flow</h1>
+<p class="lead">Every way a patient can order medicine today, every screen it passes through, what happens after the order leaves the app, and who can see it. The only real order flow is the <b>GLP-1 dose ledger</b> fulfilled by the <b>PillUp</b> pharmacy. Vivitra (oncology) has its own free-drug claim, covered at the end.</p>
+<p class="src">Sources: MyTatva-RN <code>origin/master</code> 8f42d0c (24 Nov 2026), MyTatvaCore <code>origin/main</code> 01cc683 (25 Nov), MyTatva-Coach-React <code>origin/master</code> e370752 (12 Nov), goodflip <code>origin/master</code> 8412f3e (2 Nov). Screens are redrawn at 375×812 from code values (s ×1.0714, vs ×1.1941, mvs ×1.0971). <span class="sample">Dotted orange underline</span> = sample data. <span class="unv">Dashed orange outline</span> = not verifiable from code (remote image, backend value not in repo, or device-only behaviour).</p>
+
+<nav class="toc">
+<a href="#map">Flow map</a><a href="#entry">Entry points</a><a href="#ledger">Order Medicine screen</a><a href="#sheet">Order sheet</a><a href="#status">Statuses</a><a href="#history">Order History</a><a href="#notify">Notifications</a><a href="#vis">Who sees what</a><a href="#coach">Coach portal</a><a href="#vivitra">Vivitra</a><a href="#bugs">Bugs</a>
+</nav>
+
+<h2 id="map">1. The whole flow on one line</h2>
+<div class="map">
+<div class="mbox"><b>Plan assigned or bought</b>Ops (Retool assign-plan) or app renewal adds Medication. One row per dose is created in <code>order_master</code>. Dose 1 = AVAILABLE, the rest UPCOMING.</div><div class="arr">→</div>
+<div class="mbox"><b>Doctor consult completed</b>Visit event sets the appointment to F. Prescription arrives as a Records file. WhatsApps go out.</div><div class="arr">→</div>
+<div class="mbox"><b>Patient opens Order Medicine</b>From Program, Home next step, Medication Logs or a link.</div><div class="arr">→</div>
+<div class="mbox"><b>Initiate Order sheet</b>Attach prescription, pick address, submit. Dose → REQUESTED.</div><div class="arr">→</div>
+<div class="mbox pu"><b>PillUp</b>Validates the prescription. Sends CONFIRMED, SHIPPED, DELIVERED or REJECTED by webhook.</div><div class="arr">→</div>
+<div class="mbox ok"><b>Delivered</b>Next dose unlocks on its date. Patient initiates it again. Invoice after 7 days.</div>
+</div>
+<div class="key"><b>What does not exist</b><ul>
+<li>No cart, no in-app payment for medicine, no cancel, no refund, no courier tracking or AWB for PillUp orders.</li>
+<li>No coach-created, doctor-created or automatic refill orders. Every dose is started by the patient.</li>
+<li>No medicine checkout on GoodFlip web. Medicines sold elsewhere go through shop.goodflip.in and glp.goodflip.in, which are not in any repo.</li>
+<li>The Wallet is never used for medicine; coins only pay for lab tests.</li>
+</ul></div>
+
+<h2 id="entry">2. Entry points</h2>
+<p class="lead">Four ways in. All of them land on the same Order Medicine screen (route <code>ProgramMedicationLedgerScreen</code>).</p>
+<div class="tbl"><table>
+<tr><th>#</th><th>Where</th><th>Shows when</th><th>Goes to</th><th>Event</th></tr>
+<tr><td>E1</td><td>Program tab, "Medication" section card<br><code>ProgramsV2/MedicationSection.tsx:53</code></td><td>Program config sends a <code>MedicationSection</code> (app ≥ 5.3.20). Status line "You are eligible for N prepaid doses", or "Order your GLP-1 medication" with no dose rows.</td><td>Order Medicine</td><td><code>order_medicine_clicked</code></td></tr>
+<tr><td>E2</td><td>Home "Next step" pill and sheet, step 3 <code>medicines</code><br><code>Home/NextStep/*</code></td><td>Programme ACTIVE, type <code>lab_consult_medicines</code>, consult completed (status F) and a dose is AVAILABLE. Not checked: whether a prescription exists.</td><td>Backend <code>navigation</code> → <code>ProgramMedicationLedgerScreen</code>. No app fallback.</td><td><code>next_step_*</code></td></tr>
+<tr><td>E2b</td><td>Home next-action card "Initiate Your Medicine Order"</td><td>Same rule as E2</td><td>Order Medicine</td><td>none found</td></tr>
+<tr><td>E3</td><td>Medication Logs screen, "Order Medicine" pill and summary card<br><code>MedicationListScreen.tsx:393</code></td><td><code>user.isMedicationAvailable</code></td><td>Order Medicine (no programId)</td><td>none</td></tr>
+<tr><td>E4</td><td>Links: <code>…programs/medication[/{id}][/address]</code>, WhatsApp <code>link.goodflip.in/d/zQ6xDWACkE</code> and <code>/app/medicine-doses</code> <span class="tag w">placeholder link</span></td><td>Any</td><td>Order Medicine. <code>/address</code> opens the sheet straight at the address list.</td><td>none</td></tr>
+<tr><td>E5</td><td>Drawer "Order History" (Onco drawer: "Orders")</td><td>Always</td><td>Order History, where doses appear as "Medicine Delivery" rows</td><td><code>order_history_landing</code></td></tr>
+</table></div>
+<p class="src">Kaira, chat and care plan have no medicine-order CTA. Kaira's only medicine action is "Log medicine".</p>
+
+<div class="phones">
+<div class="pcol"><div class="phone"><div class="scr">
+<div class="sbr"><span>9:41</span><span>●●● ▮</span></div>
+<div style="padding:9.55px 17.14px 0;display:flex;flex-direction:column;gap:9.55px">
+<div class="sec-t unv">Medication</div>
+</div>
+<div style="padding:14px 17.14px 0">
+<div class="ncard"><div class="in">
+<div style="display:flex;gap:12px">
+<div class="ico unv">remote icon<br>68×68</div>
+<div style="flex:1"><div style="font:700 15.36px/23.04px Roboto">Order Medicine</div><div style="font-size:13.17px;line-height:15.8px;color:#667085">You are eligible for <span class="sample">3</span> prepaid doses</div></div>
+<img src="img/medorder-ref/navigation-arrow-rebuilt.svg" width="24" height="24" alt="">
+</div>
+<div class="prog"><div class="bar" style="height:6px"><i style="width:0"></i></div><span>0 / 3 delivered</span></div>
+</div></div>
+<div class="ban b-default" style="margin-top:19.11px;font-size:12.07px;line-height:15.8px"><img src="img/medorder-ref/infoCircle.svg" alt="">Your medicine updates are sent over WhatsApp. Keep your number updated in Profile.</div>
+</div>
+</div></div>
+<div class="cap"><strong>E1 · Program tab, Medication section</strong>uistorybook Card: 1px #444CE7 border, black offset block (+2, +3), fill #EEF4FE, fixed 100px tall. The progress row is likely clipped by that fixed height (bug 9). Section title and icon come from the backend.</div></div>
+
+<div class="pcol"><div class="phone"><div class="scr" style="background:#E9F7EF">
+<div class="sbr" style="background:transparent"><span>9:41</span><span>●●● ▮</span></div>
+<div class="dim"></div>
+<div class="ns">
+<div class="hnd"></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="eychip">STEP 3 OF 3 · NEXT STEP</span><span class="xb">×</span></div>
+<div class="stp">
+<div class="dn"><span class="c">✓</span><b>Lab test</b><small>Done</small></div>
+<div class="dn"><span class="c">✓</span><b>Doctor consult</b><small>Done</small></div>
+<div class="cur"><span class="c">3</span><b>Medicines</b><small>Now</small></div>
+</div>
+<div style="font:700 24.14px/30.72px Roboto;margin-bottom:9.55px">Order your medicines</div>
+<div style="font-size:15.36px;line-height:24.14px;color:#667085;margin-bottom:19.11px">Your doctor has sent your prescription. Order now so you can start your medicines on time.</div>
+<div class="nsc"><div class="top"><span class="ck">✓</span><div><div style="font-size:13.17px;color:#667085">Included in your program</div><div style="font:700 15.36px Roboto;color:#299D6B" class="sample">GLP-1 Weight Loss Program</div></div></div>
+<div class="row"><span>Delivery</span><b>In 3–5 business days</b></div></div>
+<div class="b3 g"><div class="face">Order medicines <img src="img/medorder-ref/white_arrow_right.svg" width="19" alt=""></div></div>
+<div class="b3 o"><div class="face">Don't show again</div></div>
+</div>
+</div></div>
+<div class="cap"><strong>E2 · Home next step, step 3</strong>Opens on its own 800 ms after Home, once per step per session. The pill reads "Next: Order your medicines". The copy claims a prescription was sent, but the gate is only "consult completed" (bug 4).</div></div>
+
+<div class="pcol"><div class="phone"><div class="scr ohbg">
+<div class="sbr" style="background:#fff"><span>9:41</span><span>●●● ▮</span></div>
+<div class="hdr"><img src="img/medorder-ref/arrowLeft.svg" alt=""><span>Order History</span></div>
+<div style="padding:0 17.14px;display:flex;flex-direction:column;gap:11.94px">
+<div class="mon">DECEMBER 2026</div>
+<div class="ohc"><div class="tint" style="background:linear-gradient(135deg,#EEFBF4,transparent 70%)"></div><div class="r">
+<div class="kic unv"><img src="img/medorder-ref/file.svg" width="24" alt=""></div>
+<div style="flex:1"><div class="kl" style="color:#1A7F56">Medicine Delivery</div><div class="t sample">Semaglyn 5mg</div><div class="s">Dose 1</div></div>
+</div><div style="position:relative;margin-top:10px"><span class="ohp p-info">🕓 WITH PHARMACY</span></div></div>
+<div class="ohc"><div class="tint" style="background:linear-gradient(135deg,#EEFBF4,transparent 70%)"></div><div class="r">
+<div class="kic unv"><img src="img/medorder-ref/home-design-care-program.svg" width="24" alt=""></div>
+<div style="flex:1"><div class="kl" style="color:#299D6B">Program</div><div class="t sample">GLP-1 Weight Loss Pro…</div><div class="s sample">Paid ₹24,999</div></div>
+</div><div style="position:relative;margin-top:10px"><span class="ohp p-success">✓ CONFIRMED</span></div></div>
+</div>
+</div></div>
+<div class="cap"><strong>E5 · Drawer → Order History</strong>Each dose is its own "Medicine Delivery" row (accent #1A7F56), title = medicine name, subtitle "Dose N". Rows only show while the plan is ACTIVE. Every non-delivered pill is forced to <code>info</code> here (purple, green clock icon).</div></div>
+</div>
+
+<h2 id="ledger">3. Order Medicine screen (dose ledger)</h2>
+<p class="lead">Route <code>ProgramMedicationLedgerScreen</code>, API <code>GET /api/v8/medication/ledger</code>. All copy below comes from the backend (<code>constants/medicine_order.js</code>) except the screen title, empty and error states. Only one dose can be actionable at a time: the first one not delivered, with nothing in flight, and either unlocked by date or rejected.</p>
+<div class="phones" id="ledgerPhones"></div>
+<div class="tbl"><table>
+<tr><th>State</th><th>When</th><th>UI</th></tr>
+<tr><td>Loading</td><td>First load</td><td><code>ProgramShimmer</code></td></tr>
+<tr><td>Error</td><td>Request fails, no cached data</td><td>Grey box (1px #9E9E9E, radius 13.17) with the error and a "Retry" text button with the refresh icon</td></tr>
+<tr><td>Empty</td><td>No medicine name and no doses</td><td>"No medication doses available" / "Your dose schedule will appear here once it is ready."</td></tr>
+<tr><td>No doses yet</td><td>Summary but empty dose list</td><td>"No doses yet", #8A939B, centred</td></tr>
+</table></div>
+
+<h2 id="sheet">4. Order sheet</h2>
+<p class="lead">One modal sheet with five steps (<code>MedicationOrderSheet.tsx</code>). Backdrop tap does not close it and there is no drag handle. Root step shows ✕, sub-steps show ←. Submit calls <code>POST /api/v8/medication/initiate</code>.</p>
+<div class="phones" id="sheetPhones"></div>
+<div class="tbl"><table>
+<tr><th>Footer button label</th><th>Shown when (checked top to bottom)</th></tr>
+<tr><td>Uploading prescription...</td><td>A file is uploading</td></tr>
+<tr><td>Complete patient details to continue</td><td>Email invalid or missing, or no date of birth, or no gender on the profile</td></tr>
+<tr><td>Add prescription to continue</td><td>No prescription attached</td></tr>
+<tr><td>Add delivery address to continue</td><td>No address</td></tr>
+<tr><td>Submit request</td><td>Ready, additional (unpaid) dose</td></tr>
+<tr><td>Submit order request</td><td>Ready, prepaid dose</td></tr>
+</table></div>
+<div class="key"><b>Upload rules.</b> Camera, Gallery or File (PDF only). Max 5 MB, else "Please use file size upto 5 mb". Uploaded to Records as type Prescriptions with status "Under Review" (<code>POST /patient/updated_records</code>). "From records" lists Prescriptions records 10 at a time (<code>POST /patient/get_records</code>). The backend never checks the file against the medicine, expiry or strength. PillUp does that and may reject.<br><b>Errors after submit</b> show in a red banner inside the sheet for 3 s: "Could not submit your request. Please try again.", "Dose not found", "Medication is not part of your plan", "Delivery address not found", "Prescription file could not be resolved", "Could not create additional dose".</div>
+
+<h2 id="status">5. Statuses</h2>
+<p class="lead">One dose = one row in <code>order_master</code> (<code>service_type='glp_medicine'</code>, <code>vendor='pillup'</code>). The backend sends the pill label and variant; the app only colours it.</p>
+<div class="tbl"><table>
+<tr><th>Stored <code>process_status</code></th><th>Set by</th><th>Order Medicine pill</th><th>Dose line under the title</th><th>Order History</th><th>WhatsApp</th><th>MoEngage (server)</th></tr>
+<tr><td>UPCOMING</td><td>Plan assign (dose 2+)</td><td><span class="pill p-default">UPCOMING</span></td><td>Unlocks D MMM YYYY · after Dose N-1 is delivered</td><td>Shown as a row (bug 2)</td><td></td><td></td></tr>
+<tr><td>AVAILABLE</td><td>Plan assign (dose 1), PillUp rejection, failed send</td><td><span class="pill p-success">AVAILABLE</span></td><td>Prepaid · ready to order</td><td>Shown as a row (bug 2)</td><td></td><td></td></tr>
+<tr><td>REQUESTED</td><td>Patient submits a prepaid dose</td><td><span class="pill p-warning unv">WITH PHARMACY</span></td><td>With pharmacy for validation</td><td><span class="ohp p-info">🕓 WITH PHARMACY</span></td><td>goodflip_medicine_requested_v0</td><td>meds_order_created</td></tr>
+<tr><td>PAYMENT_PENDING</td><td>Patient submits an additional dose</td><td><span class="pill p-warning">PAYMENT PENDING</span></td><td>Payment pending · our team will contact you to complete payment.</td><td><span class="ohp p-warning">🕓 Payment Pending</span></td><td>goodflip_medicine_requested_v0</td><td>meds_order_created</td></tr>
+<tr><td>CONFIRMED</td><td>PillUp webhook</td><td><span class="pill p-info">CONFIRMED</span></td><td>Confirmed — order created</td><td><span class="ohp p-info">🕓 CONFIRMED</span></td><td>goodflip_medicine_confirmed_v0</td><td>meds_order_confirmed</td></tr>
+<tr><td>SHIPPED</td><td>PillUp webhook</td><td><span class="pill p-info">SHIPPED</span></td><td>Shipped — on its way</td><td><span class="ohp p-info">🕓 SHIPPED</span></td><td>goodflip_medicine_shipped_v0</td><td>meds_order_shipped</td></tr>
+<tr><td>DELIVERED</td><td>PillUp webhook</td><td><span class="pill p-success">DELIVERED</span></td><td>Delivered</td><td><span class="ohp p-success">✓ DELIVERED</span></td><td>goodflip_medicine_delivered_v0</td><td>meds_order_delivered</td></tr>
+<tr><td>(REJECTED)</td><td>PillUp webhook. Dose goes back to AVAILABLE, reason saved</td><td><span class="pill p-success">AVAILABLE</span></td><td>Rejected · submit a corrected prescription</td><td>Cancelled</td><td>goodflip_medicine_rejected (reason not sent)</td><td>meds_order_request_rejected</td></tr>
+</table></div>
+<p class="src">The WITH PHARMACY variant is <code>warn</code>, which the app's own StatusPill may not recognise (only the uistorybook pill maps warn → warning), so it may render as the default grey pill. Pill colours: default #F2F4F7/#667085, info #F6EDFF/#7D6299, success #CBF0E0/#299D6B, warning #FDF7D7/#938120, error #FADADA/#892B2B. PillUp statuses other than the five (for example CANCELLED, RTO) are refused with 422 and lost.</p>
+
+<h2 id="history">6. Order History detail</h2>
+<p class="lead"><code>GET /api/v8/orders/:rowId</code>. The header title is literally "Back". There is no courier or tracking link for PillUp; the timeline is the only tracking.</p>
+<div class="phones">
+<div class="pcol"><div class="phone"><div class="scr ohbg">
+<div class="sbr" style="background:#fff"><span>9:41</span><span>●●● ▮</span></div>
+<div class="hdr"><img src="img/medorder-ref/arrowLeft.svg" alt=""><span>Back</span></div>
+<div style="padding:19.11px 17.14px;display:flex;flex-direction:column;gap:9.55px">
+<div class="ohc"><div class="tint" style="background:linear-gradient(135deg,#EEFBF4,transparent 70%)"></div><div class="r">
+<div class="kic unv"><img src="img/medorder-ref/file.svg" width="24" alt=""></div>
+<div style="flex:1"><div class="kl" style="color:#1A7F56">Medicine Delivery</div><div class="t sample">Semaglyn 5mg</div><div class="s">Dose 1</div></div>
+</div><div style="position:relative;margin-top:10px"><span class="ohp p-info">🕓 SHIPPED</span></div></div>
+<div style="background:#EAF6F0;border-radius:12.43px;padding:13.14px 12.86px;font:700 14.26px Roboto;color:#149A5B">Part of <span class="sample">GLP-1 Weight Loss Program</span> ›</div>
+<div class="dcard">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15.36px">Delivery</b><span class="ohp p-info">🕓 SHIPPED</span></div>
+<div class="tlv"><div class="d">WITH PHARMACY</div><div class="d">CONFIRMED</div><div class="d">SHIPPED</div><div>DELIVERED</div></div>
+</div>
+<div class="dcard"><b style="font-size:15.36px">Invoice</b><div style="background:#F2F4F7;border-radius:13.17px;padding:7.16px 8.57px;font-size:13.17px;color:#667085">Invoice will be available within 7 days of delivery.</div></div>
+</div>
+</div></div>
+<div class="cap"><strong>Order detail, shipped dose</strong>"Part of …" links back to the programme purchase. Seven days after delivery the invoice card reads "Your tax invoice is ready to download." with "Download invoice" (fetched from PillUp).</div></div>
+</div>
+
+<h2 id="notify">7. Messages the patient gets</h2>
+<p class="lead">All patient messages are WhatsApp only. There is no push and no medicine SMS. Template wording lives in Meta and is not in any repo.</p>
+<div class="tbl"><table>
+<tr><th>When</th><th>Template</th><th>Link in it</th></tr>
+<tr><td>Consult completed (all users)</td><td><code>duplicate_of_visit_doctor_completed</code> + SMS "…Please check the record section of your GoodFlip app for the prescription."</td><td></td></tr>
+<tr><td>Consult completed (GLP)</td><td><code>goodflip_visit_meds_diagnostic</code></td><td>diagnostic booking link</td></tr>
+<tr><td>Consult completed, patient has doses</td><td><code>medicine_order</code></td><td>link.goodflip.in/d/zQ6xDWACkE</td></tr>
+<tr><td>Prescription uploaded by Visit, GLP, +5 min</td><td><code>goodflip_medicine_initiation_v3</code></td><td>link.goodflip.in/app/medicine-doses <span class="tag w">marked placeholder</span></td></tr>
+<tr><td>Patient submits</td><td><code>goodflip_medicine_requested_v0</code></td><td></td></tr>
+<tr><td>PillUp confirmed / shipped / delivered</td><td><code>goodflip_medicine_confirmed_v0</code> / <code>_shipped_v0</code> / <code>_delivered_v0</code></td><td></td></tr>
+<tr><td>PillUp rejected</td><td><code>goodflip_medicine_rejected</code> (id has 17 digits, others 16)</td><td>Reason not included</td></tr>
+</table></div>
+<p class="src">Right after a consult a GLP patient can get up to four WhatsApps and one SMS. Ops also get an email "GLP Consultation Prescription Generated – {name} | {date}" with the prescription attached.</p>
+
+<h2 id="vis">8. Who can see a medicine order</h2>
+<div class="tbl"><table>
+<tr><th>Who</th><th>Where</th><th>What they see</th><th>Can act?</th></tr>
+<tr><td>Patient</td><td>Program card, Home next step, Medication Logs, Order Medicine, Order History</td><td>Every dose, status, rejection reason, invoice</td><td>Initiate each dose, add address, upload prescription</td></tr>
+<tr><td>Patient</td><td>WhatsApp</td><td>Each status change</td><td>Links back to the app</td></tr>
+<tr><td>Coach (coach.mytatva.in)</td><td><span class="tag r">nothing</span></td><td>No dose list, PillUp order or GLP prescription view anywhere. Prescriptions only appear as generic Records cards; "Current medications" is free text.</td><td>No</td></tr>
+<tr><td>Doctor (Visit)</td><td>Visit's own tools</td><td>Issues the prescription</td><td>No order access in our code</td></tr>
+<tr><td>Ops</td><td>Ops API <code>GET /medicine_order/medication-details</code> (secret header)</td><td>Patient, drug, doses with status, unlock date, PillUp ids, rejection, 50-event history</td><td>Read only. Which tool calls it is unverified.</td></tr>
+<tr><td>Ops</td><td>Retool assign-plan</td><td>Medicine picker when assigning a plan</td><td>Seeds doses only</td></tr>
+<tr><td>Ops</td><td>Retool Sales Console <code>/retool/orders</code></td><td><span class="tag r">no PillUp</span> ShipRocket orders only</td><td>PillUp approval returns "Approval is not available for this provider yet"</td></tr>
+<tr><td>Ops</td><td>Email</td><td>New GLP prescription</td><td>Manual follow-up</td></tr>
+<tr><td>Growth</td><td>MoEngage</td><td>App: <code>order_medicine_clicked</code>, <code>order_medicine_landing</code>, <code>initiate_order_clicked</code>, <code>submit_order_clicked</code>. Server: <code>meds_order_created</code>, <code>_confirmed</code>, <code>_shipped</code>, <code>_delivered</code>, <code>_request_rejected</code>. <code>purchase_addi_dose_clicked</code> is defined but never sent.</td><td></td></tr>
+<tr><td>Reports</td><td>Cron exports</td><td><span class="tag r">excluded</span> Lab exports filter out <code>glp_medicine</code>. No medicine export exists.</td><td></td></tr>
+</table></div>
+
+<h2 id="coach">9. Coach portal: oncology free-drug orders (Care Navigator)</h2>
+<p class="lead">The only order handling in the coach portal is for oncology support programmes (Nivolumab, Tucatinib, Sigrima, Vivitra). Pages run inside an iframe from a token link: New Patients → Verify Documents → Patient Summary → Cycle Details.</p>
+<div class="phones">
+<div class="pcol" style="width:560px"><div class="desk">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>📄 Doctor Prescription</b><span class="badge" style="background:#ffc107">Pending</span></div>
+<p style="font-size:13px;color:#475467;margin:10px 0 4px">Greetings! Here are the insights for the uploaded document:</p>
+<ul class="lst" style="font-size:13px;color:#475467"><li>Primary drug, quantity, cancer type, next cycle date … <span class="sample">OCR keys</span></li></ul>
+<div><span class="dbtn">View Document</span><span class="dbtn o">View Analysis</span><span class="dbtn">Approve</span><span class="dbtn o">Request to upload again</span></div>
+<p style="font-size:12px;color:#98A2B3;margin:12px 0 0">Badge: Upload Pending #17a2b8 · Pending #ffc107 · Approved #28a745 · Rejected #dc3545, all white text.</p>
+</div><div class="cap"><strong>Verify Documents, prescription card</strong>Approving unlocks "Create Current Cycle/Session". Rejecting asks "Write a reason to reject this document?".</div></div>
+<div class="pcol" style="width:560px"><div class="desk">
+<b>Free Drugs: <span class="sample">Vivitra</span></b>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:13px">
+<label>Address<div class="inp" style="padding:8px;font-size:13px;border-radius:6px">Enter delivery address</div></label>
+<label>Select Status<div class="inp" style="padding:8px;font-size:13px;border-radius:6px">Ordered / Shipped / Delivered ▾</div></label>
+<label>Date<div class="inp" style="padding:8px;font-size:13px;border-radius:6px">Enter Status Date</div></label>
+</div>
+<div style="margin-top:10px"><span class="dbtn">Save</span></div>
+</div><div class="cap"><strong>Cycle Details, free-drug order block</strong>Shows only when a drug in the cycle is marked "Free Drug". The coach types the delivery status by hand; there is no partner integration.</div></div>
+</div>
+
+<h2 id="vivitra">10. Vivitra in the patient app</h2>
+<p class="lead">Zydus/Anaya oncology patients claim a free Trastuzumab drug. It is a separate flow with its own orange theme (#F15223, Manrope).</p>
+<div class="tbl"><table>
+<tr><th>Step</th><th>Screen</th><th>Copy</th></tr>
+<tr><td>1</td><td>Sigrima detail card → <code>VivitraLandingModal</code></td><td>"Proceed". Price card: "Free" (#4CAF51) beside "₹40,750" struck through</td></tr>
+<tr><td>2</td><td><code>ClaimVivitraScreen</code>: prescription, cycle date, address</td><td>"It takes about 48 to 72 hours for the drug to reach you…"</td></tr>
+<tr><td>3</td><td><code>ReviewClaimVivitraDetails</code></td><td>"Confirm Details" → <code>schedule_patient_visit</code> with <code>vivitra_status:'Ordered'</code></td></tr>
+<tr><td>4</td><td><code>VivitraDetailSubmitSuccess</code></td><td>"Details Submitted Successfully" / "Once approved, your free Vivitra (Trastuzumab) will be delivered to the given address"</td></tr>
+<tr><td>Later</td><td>Cycle details → "Claim Now"</td><td>"Your order for the free Vivitra (Trastuzumab) has been placed". Tracker Ordered → Shipped → Delivered, each "on DD/MM/YYYY", set by the coach in section 9</td></tr>
+</table></div>
+
+<h2 id="bugs">11. Bugs and gaps</h2>
+<div class="tbl"><table>
+<tr><th>#</th><th>Where</th><th>Problem</th><th>Effect</th></tr>
+<tr><td>1</td><td>Core <code>medicine_order/service.js:1043, 820</code></td><td>A rejected additional dose goes back to AVAILABLE and is re-sent as prepaid (<code>isPaid:true</code>, price null)</td><td><span class="tag r">money</span> Unpaid dose can ship free</td></tr>
+<tr><td>2</td><td>Core <code>orders_query.js:86</code></td><td>Order History includes doses that were never ordered (UPCOMING, AVAILABLE)</td><td>Fake "deliveries" in the list</td></tr>
+<tr><td>3</td><td>Core <code>service.js:805</code></td><td><code>/initiate</code> does not check the dose is actionable or already sent; no double-tap guard</td><td>Delivered or locked doses can be re-ordered as paid</td></tr>
+<tr><td>4</td><td>Core <code>homepage_program_service.js:352</code></td><td>Step 3 says "Your doctor has sent your prescription" but only checks consult completed</td><td>Patient may have no prescription to attach</td></tr>
+<tr><td>5</td><td>Core <code>service.js:1025</code></td><td>Webhook has no order check; CANCELLED/RTO refused with 422</td><td>Status can go backwards; cancellations are lost</td></tr>
+<tr><td>6</td><td>Core <code>service.js:493</code></td><td>PillUp sends free-text reasons, the label lookup expects fixed codes</td><td>Dose line always says "Rejected"; dismiss ✕ comes back after refresh (no dismiss API)</td></tr>
+<tr><td>7</td><td>Core <code>Patient_plans_model.js:3073</code></td><td>Doses are created for unpaid (HOLD) plans; ledger and initiate don't check plan status</td><td>Possible order before payment (unverified)</td></tr>
+<tr><td>8</td><td>App <code>DoseCard.tsx:76</code></td><td>Ignores the backend's <code>cta.enabled</code></td><td>Disabled CTA still opens the sheet</td></tr>
+<tr><td>9</td><td>App <code>MedicineDosesEntryCard.tsx:74</code></td><td>Card fixed at 100px; content needs ~115px</td><td>Progress row clipped (check on device)</td></tr>
+<tr><td>10</td><td>App ledger + deeplink</td><td><code>programId</code> is passed but never sent to the API</td><td>Patients with two programmes see one ledger</td></tr>
+<tr><td>11</td><td>App <code>MedicationOrderSheet.tsx:316</code></td><td>Attached file always labelled "PDF", records list says "DOC"</td><td>Photo shows as PDF</td></tr>
+<tr><td>12</td><td>App address form</td><td>Chip value is <code>'Work '</code> with a space; saved as "Work"</td><td>Saved Work address doesn't re-select its chip</td></tr>
+<tr><td>13</td><td>Postpaid-only patients</td><td>Get the Program card but never the Home step or WhatsApps; "Payment pending" shows before anything is requested</td><td>Inconsistent across surfaces</td></tr>
+<tr><td>14</td><td>Coach portal <code>CycleDetails.tsx:974</code>, <code>VerifyDocuments.tsx:513</code></td><td>"No" in the Approve dialog still approves</td><td><span class="tag r">clinical</span> Prescription approved by mistake</td></tr>
+<tr><td>15</td><td>Coach portal <code>CycleDetails.tsx:930, 1480, 1500</code></td><td>"Data saved successfully!" fires before saving; address field reads the wrong key; date can't be in the past</td><td>Free-drug status can't be logged reliably</td></tr>
+<tr><td>16</td><td>Everywhere</td><td>No coach or ops view of GLP medicine orders outside Retool and a secret API</td><td>Coaches can't answer "where's my medicine?"</td></tr>
+</table></div>
+</div>
+
+<script>
+const I="img/medorder-ref/";
+const sb='<div class="sbr"><span>9:41</span><span>●●● ▮</span></div>';
+const hdr=t=>`<div class="hdr"><img src="${I}arrowLeft.svg" alt=""><span>${t}</span></div>`;
+const pill=(l,v,u)=>`<span class="pill p-${v}${u?' unv':''}">${l}</span>`;
+const dose=(o)=>`<div class="dose ${o.c||''}"><div class="r"><div class="seq">${o.n}</div><div style="flex:1;min-width:0"><div class="tl"><div class="tt">${o.t}</div>${o.p}</div><div class="ln sample">Semaglyn 5mg</div><div class="ln" style="${o.lc?'color:'+o.lc:''}">${o.s}</div></div></div>${o.cta?`<div class="btn ${o.o?'o':''}">${o.cta}</div>`:''}</div>`;
+const sum=(d,sub,badge)=>`<div class="eyb">INCLUDED IN YOUR PROGRAM</div><div class="sum"><div class="r"><div><div class="nm sample">Semaglyn 5mg</div><div class="st">${sub||'3 doses prepaid at purchase'}</div></div>${badge||pill('PREPAID','success',1)}</div><div class="prog"><div class="bar"><i style="width:${d/3*100}%"></i></div><span>${d} / 3 delivered</span></div></div>`;
+const note=`<div class="ban b-info"><img src="${I}infoCircle.svg" alt=""><div><b>Please note:</b> Your program covers the cost of GLP-1 medication only. If your doctor prescribes any additional medicines, these are not covered under the program and will be charged separately if you choose to purchase them.</div></div>`;
+const phone=(inner,cap,bg)=>`<div class="pcol"><div class="phone"><div class="scr" style="${bg||''}">${inner}</div></div><div class="cap">${cap}</div></div>`;
+const ledger=(body)=>sb+hdr("Order Medicine")+`<div class="body">${body}</div>`;
+const up2=dose({n:2,t:"Dose 2 of 3",p:pill('UPCOMING','default'),s:'Unlocks <span class="sample">9 Jan 2027</span> · after Dose 1 is delivered',c:'up'});
+const up3=dose({n:3,t:"Dose 3 of 3",p:pill('UPCOMING','default'),s:'Unlocks <span class="sample">8 Feb 2027</span> · after Dose 2 is delivered',c:'up'});
+ledgerPhones.innerHTML=[
+ phone(ledger(sum(0)+note+'<div class="dh">ALL DOSES</div>'+dose({n:1,t:"Dose 1 of 3",p:pill('AVAILABLE','success'),s:'Prepaid · ready to order',c:'av',cta:'Initiate Order'})+up2),
+  '<strong>A · First dose ready</strong>Dose 1 is green and the only one with a button. Later doses are faded to 72% and unlock by date after the one before is delivered. Badge variant for PREPAID is not visible in code.'),
+ phone(ledger(sum(0)+note+'<div class="dh">ALL DOSES</div>'+dose({n:1,t:"Dose 1 of 3",p:pill('WITH PHARMACY','warning',1),s:'With pharmacy for validation'})+up2+up3),
+  '<strong>B · Sent to pharmacy</strong>After submit. No button anywhere until PillUp answers. Then CONFIRMED "Confirmed — order created", SHIPPED "Shipped — on its way", DELIVERED "Delivered".'),
+ phone(ledger(sum(0)+`<div class="ban b-error"><img src="${I}infoCircle.svg" alt=""><div><div class="bt">Dose 1 · Prescription couldn't be validated</div><span class="sample">Prescription expired</span></div><span class="x">✕</span></div><div class="dh">ALL DOSES</div>`+dose({n:1,t:"Dose 1 of 3",p:pill('AVAILABLE','success'),s:'Rejected · submit a corrected prescription',c:'av',cta:'Initiate Order'})+up2),
+  '<strong>C · Rejected by pharmacy</strong>The red banner shows PillUp\'s raw reason. The dose goes back to AVAILABLE so the patient can try again. ✕ hides the banner until the next refresh.'),
+ phone(ledger(sum(3)+note+'<div class="dh">ALL DOSES</div>'+dose({n:3,t:"Dose 3 of 3",p:pill('DELIVERED','success'),s:'Delivered'})+dose({n:'+',t:"Need another dose?",p:'',s:'All 3 prepaid doses are delivered. An additional dose isn\'t prepaid — our team will contact you to complete payment.',c:'add',cta:'Purchase Additional Dose',o:1})),
+  '<strong>D · All prepaid doses delivered</strong>A dashed card offers an extra dose. It is not paid in the app: after "Submit request" the dose shows PAYMENT PENDING "Payment pending · our team will contact you to complete payment." How the money is collected is not in code.'),
+ phone(ledger(`<div style="text-align:center;padding:64.48px 0"><div style="font:700 17.55px Roboto">No medication doses available</div><div style="font-size:15.36px;color:#667085;margin-top:9.55px">Your dose schedule will appear here once it is ready.</div></div>`),
+  '<strong>E · Empty</strong>No medicine on the plan yet.')
+].join("");
+
+const sheetWrap=(title,icon,body,foot,full)=>`${sb}<div class="dim"></div><div class="sheet ${full?'full':''}"><div class="shh"><img src="${I}${icon}" alt="">${title}</div><div class="shb">${body}</div>${foot?`<div class="shf">${foot}</div>`:''}</div>`;
+const info=`<div class="ban b-info cmp"><img src="${I}infoCircle.svg" alt="">This dose is already paid for in your plan. Attach a fresh prescription and confirm your address to release it.</div>`;
+const rxHead=`<div style="display:flex;flex-direction:column;gap:9.55px"><div style="display:flex;gap:6.43px;align-items:baseline"><span class="h3">Prescription</span><span class="req">(Required)</span></div><div class="help">A fresh prescription naming this medicine is needed before our pharmacy partner can process the dose.</div>`;
+const addrBlock=(sel)=>`<div class="addr"><div class="r"><span class="h3">Delivery address</span>${sel?'<span class="chg">Change</span>':''}</div>${sel?`<div class="acard"><span class="atag">Home</span><div class="h3 sample">Flat 402, Sunrise Towers</div><div class="al"><span class="sample">Near City Mall</span> · <span class="sample">380015</span></div></div>`:'<div class="chg" style="text-align:center;padding:8px">+  Add new address</div>'}</div>`;
+const foot=`<div class="note">Our pharmacy partner validates the prescription before dispatch. You'll be notified on <b>WhatsApp</b>.</div>`;
+sheetPhones.innerHTML=[
+ phone(sheetWrap("Order dose 1 of 3","closeIcon.svg",info+rxHead+`<div class="tiles"><div class="tile"><b>Upload new</b><span>PDF or photo</span></div><div class="tile"><b>From records</b><span>Saved documents</span></div></div></div>`+addrBlock(1)+foot,`<div class="btn dis">Add prescription to continue</div>`,1),
+  '<strong>1 · Order step, nothing attached</strong>The first saved address is picked for you. Button stays disabled (60% opacity) until a prescription is attached.'),
+ phone(sheetWrap("Order dose 1 of 3","closeIcon.svg",info+rxHead+`<div class="att"><div class="thumb">PDF</div><div class="f"><div class="h3 sample">Prescription_Dr_Mehta.jpg</div><div class="m">Uploaded just now</div></div><span class="rm">Remove</span></div></div>`+addrBlock(1)+foot,`<div class="btn">Submit order request</div>`,1),
+  '<strong>2 · Ready to submit</strong>Thumbnail always says "PDF", even for a photo (bug 11). On success a green banner drops from the top and the sheet closes.'),
+ phone(sheetWrap("Order dose 1 of 3","closeIcon.svg",info+`<div style="display:flex;flex-direction:column;gap:14.33px"><span class="h3">Patient details</span><div class="fld"><label>Email <i>*</i></label><div class="inp">Your email</div><span class="err">Please enter email</span></div><div class="fld"><label>Date of birth <i>*</i></label><div class="inp">Select date of birth</div></div><div class="fld"><label>Gender <i>*</i></label><div class="inp">Select gender <img src="${I}dropdownIcon.svg" width="16" alt=""></div></div></div>`,`<div class="btn dis">Complete patient details to continue</div>`,1),
+  '<strong>3 · Profile incomplete</strong>Shown above the prescription block only when email, date of birth or gender is missing, because PillUp needs them. Gender options: Male, Female. Age range 16 to 120.'),
+ phone(sheetWrap("Choose from records","arrowLeft.svg",`<div class="help" style="text-align:center">Choose a document you previously uploaded in Records.</div>`+[["Prescription","02 Dec 2026"],["Rx Dr Mehta","18 Nov 2026"],["GLP prescription","30 Oct 2026"]].map(r=>`<div class="rec"><div class="thumb doc">DOC</div><div class="f"><div class="h3 sample">${r[0]}</div><div class="al sample">${r[1]}</div></div><span class="chev">›</span></div>`).join(""),"",1),
+  '<strong>4 · From records</strong>Only Prescriptions records, 10 per page. Empty: "No prescription found in your records. Kindly upload the prescription to proceed".'),
+ phone(sheetWrap("Delivery address","arrowLeft.svg",[1,0].map(on=>`<div class="rec" style="${on?'border-color:#299D6B':''}"><span class="radio ${on?'on':''}"></span><div class="f" style="display:flex;flex-direction:column;gap:5px"><span class="atag">${on?'Home':'Work'}</span><div class="h3 sample">${on?'Flat 402, Sunrise Towers':'5th floor, Tatva House'}</div><div class="al sample">${on?'Near City Mall · 380015':'SG Highway · 380054'}</div></div></div>`).join(""),`<div class="btn o">Add new address</div>`,1),
+  '<strong>5 · Address list</strong>Tap a row to pick it and go back. Empty: "No saved addresses. Add a new address to continue."'),
+ phone(sheetWrap("Add new address","arrowLeft.svg",`<div class="chips"><span class="chip on">Home</span><span class="chip">Work</span><span class="chip">Other</span></div><div class="fld"><label>Full address <i>*</i></label><div class="inp" style="min-height:85.98px;align-items:flex-start">Flat / House no., building, street, area</div></div><div class="fld"><label>Landmark <i>*</i></label><div class="inp">Nearby landmark</div></div><div class="fld"><label>Pincode <i>*</i></label><div class="inp">6-digit pincode</div></div><div style="display:flex;gap:11.79px"><div class="fld" style="flex:1"><label>City <i>*</i></label><div class="inp ro">&nbsp;</div></div><div class="fld" style="flex:1"><label>State <i>*</i></label><div class="inp ro">&nbsp;</div></div></div>`,`<div class="btn dis">Save address</div>`,1),
+  '<strong>6 · Add address</strong>City and state fill in from the pincode (Google Geocode). Saved with the patient\'s own name and phone. Toast: "Address saved and set as delivery address."'),
+ phone(`${sb}<div class="dim"></div><div class="sheet" style="border-radius:17.14px 17.14px 0 0"><div class="shh">Upload prescription</div><div class="shb" style="gap:11.94px">${[["camera.svg","Camera"],["gallery.svg","Gallery"],["file.svg","File"]].map(r=>`<div class="src-row"><span class="well"><img src="${I}${r[0]}" alt=""></span><span class="h3" style="flex:1">${r[1]}</span><img src="${I}chevronRightGrey.svg" width="17.55" alt=""></div>`).join("")}</div></div>`,
+  '<strong>7 · Upload new</strong>Separate sheet over the order sheet. Swipe to close. File = PDF only, max 5 MB.'),
+ phone(`<div class="toast">Success<p>Request sent to our pharmacy partner for validation.</p></div>`+ledger(sum(0)+note+'<div class="dh">ALL DOSES</div>'+dose({n:1,t:"Dose 1 of 3",p:pill('WITH PHARMACY','warning',1),s:'With pharmacy for validation'})),
+  '<strong>8 · Submitted</strong>Green drop-down for 2 s (#1BBB33). The backend message is "Your medicine request has been submitted"; the app shows it when sent, else its own line above.')
+].join("");
+</script>
+</body>
+</html>

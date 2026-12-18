@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nutrition sufficiency guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Every number in this guide comes from the scoring engine in v7/sufficiency-sandbox.html (credit(), weight()),
+     run on its sample plan, with the PRD rule that meals under 20 kcal carry no share (v7/eat-prd.html, section 4). -->
+<style>
+  :root{
+    --green:#299d6b; --deep:#2a805a; --tint:#f3fcf8; --tint2:#e6faf1; --mint:#cbf0e0; --g300:#79cca8;
+    --ink:#101828; --body:#344054; --muted:#667085; --faint:#98a2b3;
+    --line:#e4e7ec; --line2:#f2f4f7; --soft:#f9fafb; --page:#f2f4f7;
+    --amber:#b54708; --amber-t:#fffaeb; --amber-l:#fedf89;
+    --red:#b42318; --red-t:#fef3f2; --red-l:#fecdca;
+    --indigo:#444ce7; --indigo-t:#eef4ff;
+  }
+  @page{size:A4;margin:13mm 13mm 15mm;
+    @bottom-left{content:"GoodFlip · Nutrition sufficiency guide";font:500 8pt Onest,sans-serif;color:#98a2b3}
+    @bottom-right{content:"Page " counter(page) " of " counter(pages);font:500 8pt Onest,sans-serif;color:#98a2b3}}
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;background:var(--page);font:400 9.5pt/1.5 Onest,system-ui,sans-serif;color:var(--body)}
+  h1,h2,h3{font-family:Montserrat,Onest,sans-serif;color:var(--ink);margin:0}
+  b,strong{color:var(--ink);font-weight:600}
+  p{margin:0}
+  .doc{width:210mm;margin:24px auto 48px;padding:13mm;background:#fff;border-radius:4px;box-shadow:0 1px 3px var(--line)}
+  @media print{body{background:#fff}.doc{width:auto;margin:0;padding:0;box-shadow:none;border-radius:0}}
+  @media screen and (max-width:820px){.doc{width:auto;margin:12px;padding:20px 16px}}
+  .pg{break-before:page}
+
+  /* head, as on the Move and Mind plan PDFs */
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;padding-bottom:5mm;margin-bottom:6mm;border-bottom:1.5px solid var(--green)}
+  .head img{display:block;height:22px;margin-bottom:4mm}
+  h1{font-size:22pt;line-height:1.12;font-weight:800}
+  .who{margin-top:1.5mm;font-size:9.5pt}
+  .dates{flex:none;text-align:right;font:600 9.5pt Onest,sans-serif;color:var(--ink)}
+  .dates small{display:block;font-weight:500;color:var(--muted)}
+
+  /* section heads */
+  .sh{display:flex;align-items:center;gap:3.5mm;margin:0 0 4mm}
+  .num{flex:none;width:9mm;height:9mm;border-radius:8px;background:var(--deep);color:#fff;display:grid;place-items:center;font:800 11pt Montserrat,sans-serif}
+  .sh h2{font-size:14pt;font-weight:800;line-height:1.2}
+  .sh p{font-size:9pt;color:var(--muted);margin-top:.5mm}
+  .lab{font:700 7pt Onest,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 2mm}
+  .gap{height:6mm}
+
+  /* stat cards, as on the Mind PDF */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;padding:3mm;border-radius:12px;background:var(--tint)}
+  .stat{background:#fff;border-radius:9px;padding:3mm 3.5mm}
+  .stat .k{display:flex;align-items:center;gap:1.5mm;font:700 6.5pt Onest,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .stat .k i{width:6px;height:6px;border-radius:50%;background:var(--green)}
+  .stat .v{font:800 16pt Montserrat,sans-serif;color:var(--deep);line-height:1.2;margin-top:1mm}
+  .stat .s{font-size:8pt;color:var(--muted)}
+
+  /* cover hero */
+  .hero{display:grid;grid-template-columns:52mm 1fr;gap:7mm;align-items:center;margin-bottom:6mm}
+  .hero .q{font:700 15pt/1.35 Montserrat,sans-serif;color:var(--ink)}
+  .hero .q em{font-style:normal;color:var(--green)}
+  .hero .sub{margin-top:3mm;font-size:9.5pt;color:var(--body)}
+
+  /* three step flow */
+  .flow{display:grid;grid-template-columns:1fr 6mm 1fr 6mm 1fr;align-items:stretch}
+  .fs{border:1px solid var(--line);border-radius:12px;padding:3.5mm;background:#fff}
+  .fs .t{display:flex;align-items:center;gap:2mm;font:700 10pt Montserrat,sans-serif;color:var(--ink)}
+  .fs .t span{width:5.5mm;height:5.5mm;border-radius:50%;background:var(--tint2);color:var(--deep);display:grid;place-items:center;font:700 8pt Onest,sans-serif}
+  .fs p{margin-top:1.5mm;font-size:8.5pt;color:var(--muted)}
+  .arrow{display:grid;place-items:center;color:var(--g300)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+  .card{border:1px solid var(--line);border-radius:12px;padding:4mm}
+  .card h3{font-size:10pt;font-weight:700;margin-bottom:2mm}
+  .card.ok{background:var(--tint);border-color:var(--mint)}
+  .ul{list-style:none;margin:0;padding:0}
+  .ul li{position:relative;padding-left:5mm;margin-top:1.6mm;font-size:9pt}
+  .ul li::before{content:"";position:absolute;left:0;top:1.9mm;width:2.4mm;height:1.5px;background:var(--green);box-shadow:0 0 0 0 transparent}
+  .ul.no li::before{background:var(--faint)}
+
+  /* coach builder steps */
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:2.5mm}
+  .st{position:relative;border-radius:10px;background:var(--soft);padding:3mm;min-height:31mm}
+  .st .n{font:800 15pt Montserrat,sans-serif;color:var(--mint);line-height:1}
+  .st b{display:block;margin-top:1.5mm;font-size:9pt;line-height:1.3}
+  .st p{margin-top:1mm;font-size:8pt;color:var(--muted);line-height:1.4}
+  .st.flag{background:var(--red-t)}
+  .st.flag .n{color:var(--red-l)}
+
+  /* share bar */
+  .share{display:flex;gap:2px;height:11mm;border-radius:8px;overflow:hidden}
+  .share div{display:flex;flex-direction:column;justify-content:center;padding:0 2mm;color:var(--ink);font:700 9pt Onest,sans-serif;white-space:nowrap;overflow:hidden}
+  .share div small{font:500 7pt Onest,sans-serif;color:var(--body)}
+  .meals{display:grid;grid-template-columns:repeat(5,1fr);gap:2.5mm;margin-top:3mm}
+  .meal{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .meal .art{height:15mm;background-size:cover;background-position:center 30%;position:relative}
+  .meal .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 30%,#fff)}
+  .meal .bd{padding:0 2.5mm 2.5mm}
+  .meal .nm{font:700 9pt Montserrat,sans-serif;color:var(--ink)}
+  .meal .kc{font-size:7.5pt;color:var(--muted)}
+  .meal .pc{display:inline-block;margin-top:1.5mm;padding:.4mm 2mm;border-radius:99px;background:var(--tint2);color:var(--deep);font:700 8pt Onest,sans-serif}
+  .meal .mac{margin-top:1.5mm;display:grid;grid-template-columns:repeat(3,1fr);gap:1mm;text-align:center}
+  .meal .mac span{border-radius:6px;background:var(--soft);padding:.8mm 0;font:600 8pt Onest,sans-serif;color:var(--ink);line-height:1.2}
+  .meal .mac small{display:block;font:500 6.5pt Onest,sans-serif;color:var(--muted)}
+  .note{display:flex;gap:2.5mm;align-items:flex-start;margin-top:3mm;padding:2.5mm 3.5mm;border-radius:10px;background:var(--soft);font-size:8.5pt;color:var(--body)}
+  .note svg{flex:none;margin-top:.6mm}
+
+  /* macro chart */
+  .chart{border:1px solid var(--line);border-radius:12px;padding:3mm 3mm 2mm}
+  .chart svg{display:block;width:100%;height:auto}
+  .zones{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-top:3mm}
+  .zone{border-radius:10px;padding:3mm 3.5mm}
+  .zone .zt{font:700 9.5pt Montserrat,sans-serif;color:var(--ink)}
+  .zone .zf{margin-top:1mm;font:600 8.5pt Onest,sans-serif}
+  .zone p{margin-top:1mm;font-size:8.5pt}
+  .z1{background:var(--amber-t)} .z1 .zf{color:var(--amber)}
+  .z2{background:var(--tint)} .z2 .zf{color:var(--deep)}
+  .z3{background:var(--red-t)} .z3 .zf{color:var(--red)}
+  .buf{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:3mm;align-items:stretch}
+  .buf .bx{border-radius:10px;border:1px solid var(--line);padding:2.5mm 3mm;font-size:8.5pt}
+  .buf .bx b{display:block;font:800 12pt Montserrat,sans-serif;color:var(--deep)}
+  .buf .lead{background:var(--tint);border-color:var(--mint)}
+  .buf .lead b{font-size:10pt;color:var(--ink)}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:8.8pt}
+  th{text-align:left;font:700 6.8pt Onest,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);padding:0 2mm 1.6mm;border-bottom:1px solid var(--line)}
+  td{padding:2.1mm 2mm;border-bottom:1px solid var(--line2);vertical-align:top}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;padding:.3mm 2mm;border-radius:99px;font:700 7.8pt Onest,sans-serif;white-space:nowrap}
+  .p-ok{background:#ecfdf3;color:#067647}.p-mid{background:var(--amber-t);color:var(--amber)}.p-bad{background:var(--red-t);color:var(--red)}.p-na{background:var(--line2);color:var(--muted)}
+
+  /* formula chain */
+  .chain{display:grid;grid-template-columns:1fr 5mm 1fr 5mm 1fr 5mm 1fr;align-items:stretch}
+  .fx{border-radius:12px;background:var(--soft);padding:3.5mm}
+  .fx .k{font:700 6.5pt Onest,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .fx .e{margin-top:1.5mm;font:700 10pt/1.35 Montserrat,sans-serif;color:var(--ink)}
+  .fx .e i{font-style:normal;color:var(--green)}
+  .fx p{margin-top:1.5mm;font-size:8pt;color:var(--muted)}
+  .fx.last{background:var(--deep)}
+  .fx.last .k{color:var(--mint)} .fx.last .e{color:#fff} .fx.last .e i{color:var(--mint)} .fx.last p{color:#d1f2e3}
+
+  /* bars */
+  .bars .row{display:grid;grid-template-columns:44mm 1fr 15mm;gap:3mm;align-items:center;padding:1.9mm 0;border-bottom:1px solid var(--line2)}
+  .bars .row:last-child{border-bottom:0}
+  .bars .nm{font-size:9pt;color:var(--ink);font-weight:600;line-height:1.3}
+  .bars .nm small{display:block;font-weight:400;color:var(--muted);font-size:7.8pt}
+  .track{position:relative;height:4.2mm;border-radius:4px;background:var(--line2)}
+  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--green)}
+  .fill.lo{background:var(--g300)}
+  .bars .v{text-align:right;font:700 10pt Montserrat,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+  .bars .v small{font:500 7pt Onest,sans-serif;color:var(--muted)}
+  .segs{display:flex;gap:1.2mm;margin-top:1mm;flex-wrap:wrap}
+  .segs span{font:500 7pt Onest,sans-serif;color:var(--muted);background:var(--soft);border-radius:4px;padding:.2mm 1.4mm}
+  .segs span.neg{background:var(--red-t);color:var(--red)}
+
+  /* day timeline */
+  .tl{position:relative}
+  .ev{display:grid;grid-template-columns:17mm 1fr 30mm;gap:4mm;align-items:center;padding:2.8mm 0;border-bottom:1px solid var(--line2)}
+  .ev:last-child{border-bottom:0}
+  .ev .tm{font:600 8.5pt Onest,sans-serif;color:var(--muted)}
+  .ev .what b{display:block;font-size:9.5pt}
+  .ev .what .mk{margin-top:1mm;display:flex;gap:1.2mm;flex-wrap:wrap}
+  .ev .sc{display:flex;align-items:center;justify-content:flex-end;gap:2.5mm}
+  .ring{position:relative;width:13mm;height:13mm}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 10pt Montserrat,sans-serif}
+
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm}
+  .rule{display:flex;gap:3mm;border-radius:10px;background:var(--soft);padding:3mm}
+  .rule .ic{flex:none;width:7mm;height:7mm;border-radius:7px;background:#fff;display:grid;place-items:center;border:1px solid var(--line)}
+  .rule b{display:block;font-size:9pt}
+  .rule p{font-size:8.3pt;color:var(--muted);margin-top:.5mm;line-height:1.4}
+
+  .tag{display:inline-block;font:700 6.8pt Onest,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:.4mm 1.8mm;border-radius:4px;background:var(--indigo-t);color:var(--indigo)}
+  .take{margin-top:4mm;display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+  .take div{border-left:2px solid var(--green);padding:.5mm 0 .5mm 3mm;font-size:8.6pt}
+  .take b{display:block;font-size:9.2pt}
+  .end{margin-top:6mm;padding-top:4mm;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:8pt;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="doc">
+
+<!-- ============ 1. cover ============ -->
+<header class="head">
+  <div>
+    <img src="../img/coach/goodflip_logo_large.png" alt="GoodFlip">
+    <h1>Nutrition sufficiency</h1>
+    <div class="who">How the <b>Eat score</b> works, from the coach's plan to every meal a person logs</div>
+  </div>
+  <div class="dates">Eat score guide<small>18 December 2026</small></div>
+</header>
+
+<section class="hero">
+  <svg viewBox="0 0 200 200" width="196" height="196" role="img" aria-label="A score of 81 out of 100">
+    <defs><linearGradient id="gg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#79cca8"/><stop offset="1" stop-color="#299d6b"/></linearGradient>
+      <radialGradient id="bb" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3fcf8"/><stop offset="1" stop-color="#cbf0e0"/></radialGradient></defs>
+    <g id="pearls"></g>
+    <circle cx="100" cy="100" r="58" fill="url(#bb)"/>
+    <path id="trk" fill="none" stroke="#e4e7ec" stroke-width="5" stroke-linecap="round"/>
+    <path id="arc" fill="none" stroke="url(#gg)" stroke-width="5" stroke-linecap="round"/>
+    <text x="100" y="104" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="40" fill="#101828">81<tspan font-size="15" font-weight="600" dy="-16">%</tspan></text>
+    <text x="100" y="126" text-anchor="middle" font-family="Onest" font-size="12" fill="#475467">Sufficient</text>
+    <text x="56" y="178" text-anchor="middle" font-family="Onest" font-size="10" fill="#98a2b3">0</text>
+    <text x="144" y="178" text-anchor="middle" font-family="Onest" font-size="10" fill="#98a2b3">100</text>
+  </svg>
+  <div>
+    <div class="lab">In one line</div>
+    <p class="q">How closely each meal matched the <em>coach's plan</em> on protein, carbs and fats, added up for the day.</p>
+    <p class="sub">It starts at 0 every morning and grows with each meal logged. A day eaten as planned reaches 100. The 81 here is the sample day on page 5.</p>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><div class="k"><i></i>Out of</div><div class="v">100</div><div class="s">Starts at 0 each day</div></div>
+  <div class="stat"><div class="k"><i></i>Checked</div><div class="v">Per meal</div><div class="s">Each meal against its own target</div></div>
+  <div class="stat"><div class="k"><i></i>Scored on</div><div class="v">3 macros</div><div class="s">Protein, carbs and fats</div></div>
+</div>
+
+<div class="gap"></div>
+<div class="lab">How it comes together</div>
+<div class="flow">
+  <div class="fs"><div class="t"><span>1</span>The coach plans</div><p>The Eat Coach builds a diet plan with targets for every meal and assigns it.</p></div>
+  <div class="arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+  <div class="fs"><div class="t"><span>2</span>The person logs</div><p>They tick plan foods, search, or snap and speak to KAIRA, one meal at a time.</p></div>
+  <div class="arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+  <div class="fs"><div class="t"><span>3</span>The score moves</div><p>Each log is marked against that meal's target, and the day's score updates at once.</p></div>
+</div>
+
+<div class="gap"></div>
+<div class="two">
+  <div class="card ok">
+    <h3>What counts</h3>
+    <ul class="ul">
+      <li><b>Protein, carbs and fats</b>, per meal, against the coach's target</li>
+      <li><b>Calories</b>, only to decide how much each meal is worth</li>
+      <li><b>Every meal logged</b>, even one marked as not eaten</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>What does not</h3>
+    <ul class="ul no">
+      <li>Calories on their own. They are shown, not scored</li>
+      <li>Meals under 20 kcal, such as water or plain tea</li>
+      <li>Meals not logged yet. They wait at 0</li>
+      <li>Food quality. Junk that fits the macros still scores (see page 7)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ 2. coach ============ -->
+<section class="pg">
+  <div class="sh"><div class="num">1</div><div><h2>How the coach sets it up</h2><p>Done once, in the coach portal's Create Diet Plan builder. The score is fixed to this plan.</p></div></div>
+
+  <div class="steps">
+    <div class="st"><div class="n">01</div><b>Picks the meals</b><p>Up to 7 slots, from pre-breakfast to bedtime, each with a suggested time.</p></div>
+    <div class="st"><div class="n">02</div><b>Adds options</b><p>Each meal can have options. They are alternatives: the person eats one.</p></div>
+    <div class="st"><div class="n">03</div><b>Targets fill in</b><p>A meal's target is its middle option's protein, carbs and fats. It recalculates after every edit.</p></div>
+    <div class="st flag"><div class="n">04</div><b>Red dot on unfair options</b><p>If eating an option exactly would score any macro under 60, it gets a red dot.</p></div>
+    <div class="st"><div class="n">05</div><b>Assign</b><p>Blocked while any option is red. Once assigned, targets and shares are stored.</p></div>
+  </div>
+
+  <div class="gap"></div>
+  <div class="lab">Each meal's share of the day</div>
+  <p style="font-size:9pt;margin-bottom:3mm">A meal is worth its share of the day's planned calories. <b>Meal share = meal calories ÷ day calories.</b> All shares add up to 100, so a big lunch matters more than a small snack.</p>
+  <div class="share" role="img" aria-label="Shares: breakfast 23.5, lunch 28.5, evening snack 17.1, dinner 27.3, bedtime 3.6">
+    <div style="flex:23.5;background:#cbf0e0">23.5%<small>Breakfast</small></div>
+    <div style="flex:28.5;background:#79cca8">28.5%<small style="color:#101828">Lunch</small></div>
+    <div style="flex:17.1;background:#e6faf1">17.1%<small>Snack</small></div>
+    <div style="flex:27.3;background:#abe6cc">27.3%<small>Dinner</small></div>
+    <div style="flex:3.6;background:#f3fcf8;padding:0" title="Bedtime 3.6%"></div>
+  </div>
+
+  <div class="meals">
+    <div class="meal"><div class="art" style="background-image:url(../icons/meals/bg/bf.webp)"></div><div class="bd"><div class="nm">Breakfast</div><div class="kc">382 kcal planned</div><span class="pc">23.5%</span><div class="mac"><span>24g<small>Protein</small></span><span>31g<small>Carbs</small></span><span>18g<small>Fats</small></span></div></div></div>
+    <div class="meal"><div class="art" style="background-image:url(../icons/meals/bg/lunch.webp)"></div><div class="bd"><div class="nm">Lunch</div><div class="kc">464 kcal planned</div><span class="pc">28.5%</span><div class="mac"><span>19g<small>Protein</small></span><span>65.5g<small>Carbs</small></span><span>14g<small>Fats</small></span></div></div></div>
+    <div class="meal"><div class="art" style="background-image:url(../icons/meals/bg/snack.webp)"></div><div class="bd"><div class="nm">Evening snack</div><div class="kc">278 kcal planned</div><span class="pc">17.1%</span><div class="mac"><span>12g<small>Protein</small></span><span>45g<small>Carbs</small></span><span>5.5g<small>Fats</small></span></div></div></div>
+    <div class="meal"><div class="art" style="background-image:url(../icons/meals/bg/dinner.webp)"></div><div class="bd"><div class="nm">Dinner</div><div class="kc">444 kcal planned</div><span class="pc">27.3%</span><div class="mac"><span>18g<small>Protein</small></span><span>61.5g<small>Carbs</small></span><span>14g<small>Fats</small></span></div></div></div>
+    <div class="meal"><div class="art" style="background-image:url(../icons/meals/bg/bed.webp)"></div><div class="bd"><div class="nm">Bedtime</div><div class="kc">58 kcal planned</div><span class="pc">3.6%</span><div class="mac"><span>1.2g<small>Protein</small></span><span>1.5g<small>Carbs</small></span><span>5.2g<small>Fats</small></span></div></div></div>
+  </div>
+  <div class="note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>The sample plan's <b>pre-breakfast</b> is black tea with cinnamon, 10 kcal. It is under 20 kcal, so it carries no target and no share. The day is 1,626 kcal across these five meals.</span></div>
+
+  <div class="gap"></div>
+  <div class="lab">What the coach sees afterwards</div>
+  <div class="two">
+    <div class="card"><h3>Nutrition Sufficiency chart</h3><p style="font-size:9pt">In the patient's overview: daily, weekly or monthly bars of the score, with protein, carbs and fats lines. Tapping a bar opens that day.</p></div>
+    <div class="card"><h3>When the plan changes</h3><p style="font-size:9pt">Today is rescored against the new plan straight away. Past days keep the plan they were eaten against.</p></div>
+  </div>
+</section>
+
+<!-- ============ 3. macro marks ============ -->
+<section class="pg">
+  <div class="sh"><div class="num">2</div><div><h2>How one macro is marked</h2><p>Protein, carbs and fats are each marked out of 100 against the meal's target. Same rule for all three.</p></div></div>
+
+  <div class="chart">
+    <svg viewBox="0 -22 640 292" role="img" aria-label="Points rise from 0 to 100 at 80 percent of target, stay at 100 up to target plus buffer, then fall one point per percent over, down to minus 50">
+      <g font-family="Onest" font-size="11" fill="#667085">
+        <!-- plot area x 56..620 for 0..300%, y 20..230 for 100..-50 -->
+        <rect x="56" y="20" width="150.4" height="210" fill="#fffaeb"/>
+        <rect x="206.4" y="20" width="75.2" height="210" fill="#f3fcf8"/>
+        <rect x="281.6" y="20" width="338.4" height="210" fill="#fef3f2"/>
+        <line x1="56" x2="620" y1="20" y2="20" stroke="#e4e7ec"/>
+        <line x1="56" x2="620" y1="160" y2="160" stroke="#98a2b3" stroke-dasharray="0"/>
+        <line x1="56" x2="620" y1="230" y2="230" stroke="#e4e7ec"/>
+        <text x="48" y="24" text-anchor="end">100</text><text x="48" y="164" text-anchor="end">0</text><text x="48" y="234" text-anchor="end">−50</text>
+        <line x1="244" x2="244" y1="20" y2="236" stroke="#101828" stroke-dasharray="3 3"/>
+        <text x="244" y="252" text-anchor="middle" fill="#101828" font-weight="600">Target</text><text x="244" y="-8" text-anchor="middle" fill="#2a805a" font-family="Montserrat" font-weight="700" font-size="12">Full marks</text>
+        <text x="206" y="252" text-anchor="middle">80%</text>
+        <text x="284" y="252" text-anchor="middle">120%</text>
+        <text x="526" y="252" text-anchor="middle">250%</text>
+        <text x="56" y="252" text-anchor="middle">0</text>
+        <text x="338" y="266" text-anchor="middle" font-size="10">Eaten, as a share of the target</text>
+      </g>
+      <polyline points="56,160 206.4,20 281.6,20 563.6,230 620,230" fill="none" stroke="#299d6b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <g fill="#fff" stroke="#299d6b" stroke-width="2.5"><circle cx="206.4" cy="20" r="5"/><circle cx="281.6" cy="20" r="5"/><circle cx="563.6" cy="230" r="5"/></g>
+      <g font-family="Montserrat" font-weight="700" font-size="12">
+        <text x="120" y="48" fill="#b54708" text-anchor="middle">Under</text>
+        <text x="460" y="48" fill="#b42318" text-anchor="middle">Over</text>
+      </g>
+      <text x="594" y="220" font-family="Onest" font-size="10" fill="#b42318" text-anchor="middle">floor −50</text>
+    </svg>
+  </div>
+
+  <div class="zones">
+    <div class="zone z1"><div class="zt">Under</div><div class="zf">Eaten ÷ (80% of target) × 100</div><p>Partial credit for what was eaten. Half of 80% earns 50.</p></div>
+    <div class="zone z2"><div class="zt">Full marks</div><div class="zf">100 points</div><p>From 80% of the target up to the target plus its buffer.</p></div>
+    <div class="zone z3"><div class="zt">Over</div><div class="zf">Lose 1 point for every 1% over</div><p>Counted past the buffer, as a share of the target. Never below −50.</p></div>
+  </div>
+
+  <div class="gap"></div>
+  <div class="lab">The buffer: a little extra is fine</div>
+  <div class="buf">
+    <div class="bx lead"><b>20% of the target, or 3 g</b>whichever is bigger, so small targets are not touchy</div>
+    <div class="bx">Lunch carbs, 65.5 g<b>+13.1 g</b>full marks up to 78.6 g</div>
+    <div class="bx">Breakfast protein, 24 g<b>+4.8 g</b>full marks up to 28.8 g</div>
+    <div class="bx">Snack fats, 5.5 g<b>+3 g</b>20% would be only 1.1 g</div>
+  </div>
+
+  <div class="gap"></div>
+  <div class="lab">Worked example: breakfast, with the eggs skipped</div>
+  <table>
+    <thead><tr><th>Macro</th><th class="r">Target</th><th class="r">Eaten</th><th>Where it lands</th><th>Working</th><th class="r">Points</th></tr></thead>
+    <tbody>
+      <tr><td><b>Protein</b></td><td class="r">24 g</td><td class="r">12 g</td><td><span class="pill p-mid">Under</span></td><td>12 ÷ 19.2 (80% of 24) × 100</td><td class="r"><b>62.5</b></td></tr>
+      <tr><td><b>Carbs</b></td><td class="r">31 g</td><td class="r">29 g</td><td><span class="pill p-ok">Full marks</span></td><td>29 is above 24.8 (80% of 31)</td><td class="r"><b>100</b></td></tr>
+      <tr><td><b>Fats</b></td><td class="r">18 g</td><td class="r">8 g</td><td><span class="pill p-mid">Under</span></td><td>8 ÷ 14.4 (80% of 18) × 100</td><td class="r"><b>55.6</b></td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="background:var(--tint)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#299d6b" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span>Breakfast's score is the average, <b>(62.5 + 100 + 55.6) ÷ 3 = 72.7</b>. Breakfast is 23.5% of the day, so it adds <b>23.5 × 72.7 ÷ 100 = 17.1 points</b>.</span></div>
+</section>
+
+<!-- ============ 4. meal to day ============ -->
+<section class="pg">
+  <div class="sh"><div class="num">3</div><div><h2>From one meal to the day</h2><p>Four steps, worked out again after every log.</p></div></div>
+
+  <div class="chain">
+    <div class="fx"><div class="k">Each macro</div><div class="e">Points out of 100</div><p>Under, full marks or over, as on page 3.</p></div>
+    <div class="arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <div class="fx"><div class="k">Meal score</div><div class="e">Average of <i>P, C, F</i></div><p>A macro with a target of 0 is left out.</p></div>
+    <div class="arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <div class="fx"><div class="k">Meal adds</div><div class="e">Share <i>×</i> meal score</div><p>Divided by 100. A meal not logged adds 0.</p></div>
+    <div class="arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <div class="fx last"><div class="k">Day score</div><div class="e">Sum of <i>every meal</i></div><p>Rounded. Never shown below 0, never above 100.</p></div>
+  </div>
+
+  <div class="gap"></div>
+  <div class="lab">One lunch, six ways · lunch is worth up to 28.5 points</div>
+  <div class="bars">
+    <div class="row"><div class="nm">As planned<small>P 100 · C 100 · F 100</small></div><div class="track"><div class="fill" style="width:100%"></div></div><div class="v">+28.5</div></div>
+    <div class="row"><div class="nm">Instant noodles instead<small>P 96 · C 67 · F 58</small></div><div class="track"><div class="fill" style="width:73.7%"></div></div><div class="v">+21.0</div></div>
+    <div class="row"><div class="nm">Half the portion<small>P 63 · C 62 · F 62</small></div><div class="track"><div class="fill lo" style="width:62.5%"></div></div><div class="v">+17.8</div></div>
+    <div class="row"><div class="nm">Plan, plus grilled chicken<small>P −43 · C 100 · F 93</small></div><div class="track"><div class="fill lo" style="width:49.8%"></div></div><div class="v">+14.2</div></div>
+    <div class="row"><div class="nm">Double the portion<small>P 20 · C 20 · F 21</small></div><div class="track"><div class="fill lo" style="width:20.4%"></div></div><div class="v">+5.8</div></div>
+    <div class="row"><div class="nm">Marked as not eaten<small>Nothing eaten, meal closed</small></div><div class="track"></div><div class="v">0</div></div>
+  </div>
+
+  <div class="take">
+    <div><b>Over is not better</b>An extra 100 g of chicken takes lunch from 28.5 to 14.2. Protein lands at 263% of its target.</div>
+    <div><b>Double costs more than half</b>Eating twice the plan scores lower than eating half of it.</div>
+    <div><b>Macros, not quality</b>Noodles still earn 21 of 28.5. Their macros sit near lunch's targets. See open question Q1.</div>
+  </div>
+
+  <div class="gap"></div>
+  <div class="lab">The floor: how far one meal can pull the day down</div>
+  <div class="two">
+    <div class="card"><h3>−50 per macro</h3><p style="font-size:9pt">Fats target 9 g, 30 g eaten. The buffer is 3 g, so full marks run to 12 g. 18 g past is 200% of the target, which would be −100. It stops at <b>−50</b>.</p></div>
+    <div class="card"><h3>Half a share, at most</h3><p style="font-size:9pt">A meal at −50 takes back half its share. A very heavy lunch can take back up to 14.3 points, never more. The day never shows below 0.</p></div>
+  </div>
+</section>
+
+<!-- ============ 5. a day as you log ============ -->
+<section class="pg">
+  <div class="sh"><div class="num">4</div><div><h2>How the score changes through a day</h2><p>One person's Tuesday on the sample plan, logged meal by meal.</p></div></div>
+
+  <div class="tl" id="tl"></div>
+
+  <div class="note" style="background:var(--tint)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#299d6b" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span>The day ends at <b>81</b>. The two biggest wins were the meals eaten as planned. The fried snack still earned 8.2 of 17.1, because its fats hit the −50 floor while its protein and carbs scored well.</span></div>
+
+  <div class="gap"></div>
+  <div class="lab">The rules while logging</div>
+  <div class="rules">
+    <div class="rule"><div class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>Not logged yet</b><p>The meal adds 0 and waits. The score can still grow later.</p></div></div>
+    <div class="rule"><div class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div><div><b>Marked as not eaten</b><p>Counts as logged with nothing eaten. Adds 0, and the meal is done.</p></div></div>
+    <div class="rule"><div class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><path d="M5 12h14"/></svg></div><div><b>A plan food skipped</b><p>The meal is marked on what was eaten, with 0 for that food.</p></div></div>
+    <div class="rule"><div class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div><div><b>Something extra</b><p>Added to that meal. Within the buffer it is free, past it the meal loses points.</p></div></div>
+    <div class="rule"><div class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div><div><b>Food logged to another meal</b><p>It counts only for the meal it is logged in. A whole day at breakfast scores breakfast low.</p></div></div>
+    <div class="rule"><div class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><div><b>A log edited or removed</b><p>The meal is marked again from scratch, so the score can go down.</p></div></div>
+  </div>
+</section>
+
+<!-- ============ 6. whole days ============ -->
+<section class="pg">
+  <div class="sh"><div class="num">5</div><div><h2>What real days score</h2><p>Seven whole days on the same plan, run through the scoring engine. Per meal: breakfast, lunch, snack, dinner, bedtime.</p></div></div>
+  <div class="bars" id="days"></div>
+
+  <div class="take">
+    <div><b>Following the plan wins</b>Small extras, like a banana, cost a few points. Doubling a macro costs a lot.</div>
+    <div><b>Timing matters</b>The right food in the wrong meal scores low. Each meal is marked on its own.</div>
+    <div><b>Half a day is half a score</b>Breakfast and lunch as planned make 52, with the evening still open.</div>
+  </div>
+
+  <div class="gap"></div>
+  <div class="lab">What the person sees, by state</div>
+  <table>
+    <thead><tr><th>State</th><th>Score</th><th>Macros</th><th>Calories</th></tr></thead>
+    <tbody>
+      <tr><td><b>No plan yet</b><br><span style="color:var(--muted)">Before the diet consultation</span></td><td>Padlock, no number</td><td>Grams only, if food is logged</td><td>"1,213 kcal so far today"</td></tr>
+      <tr><td><b>Free user</b></td><td>Hidden</td><td>Grams only</td><td>Day total</td></tr>
+      <tr><td><b>Plan set, nothing logged</b></td><td>0, "Log your first meal"</td><td>0 of each target</td><td>"1,626 kcal goal for today"</td></tr>
+      <tr><td><b>Day in progress</b></td><td>Rises with each log</td><td>Real grams</td><td>Real numbers</td></tr>
+      <tr><td><b>Every target met</b></td><td>100, with a medal from 80</td><td>All at target</td><td>At the goal</td></tr>
+      <tr><td><b>Over the plan</b></td><td>Pulled down</td><td>Shown past target</td><td>Over the goal, and says so</td></tr>
+      <tr><td><b>A past day</b></td><td>That day's score, still</td><td>That day's</td><td>That day's</td></tr>
+      <tr><td><b>A past day, nothing logged</b></td><td>Empty</td><td>"Nothing was logged that day"</td><td>"No calories logged"</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 7. open questions ============ -->
+<section class="pg">
+  <div class="sh"><div class="num">6</div><div><h2>Still to settle</h2><p>Open questions from the Eat PRD. Each changes a number in this guide.</p></div></div>
+  <table>
+    <thead><tr><th style="width:9mm">#</th><th>Question</th><th style="width:30mm">Owner</th></tr></thead>
+    <tbody>
+      <tr><td><b>Q1</b></td><td>Add a food quality signal, so junk whose macros fit a meal cannot score well? Noodles earn 21 of lunch's 28.5 today.</td><td><span class="tag">Product</span></td></tr>
+      <tr><td><b>Q2</b></td><td>Water as an option in a food meal scores near 0. Remove those options, or skip scoring them?</td><td><span class="tag">Product</span> <span class="tag">Coaches</span></td></tr>
+      <tr><td><b>Q3</b></td><td>Meal targets can add up past the calorie goal, for example 1,466 against 1,200. Which one wins?</td><td><span class="tag">Coaches</span></td></tr>
+      <tr><td><b>Q4</b></td><td>Small targets are touchy: a 1.2 g gap can halve protein points. Raise the 3 g floor?</td><td><span class="tag">Product</span></td></tr>
+      <tr><td><b>Q5</b></td><td>How far back can a person log a past day?</td><td><span class="tag">Product</span></td></tr>
+      <tr><td><b>Q6</b></td><td>The score sheet in the app says "more than 20% over". Add the 3 g rule and the 80% line?</td><td><span class="tag">Design</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="gap"></div>
+  <div class="lab">The whole rule, on one card</div>
+  <div class="card ok">
+    <table>
+      <tbody>
+        <tr><td style="width:46mm"><b>Meal target</b></td><td>The middle option's protein, carbs and fats</td></tr>
+        <tr><td><b>Meal share</b></td><td>Meal calories ÷ day calories. Meals under 20 kcal carry none</td></tr>
+        <tr><td><b>Under 80% of target</b></td><td>Eaten ÷ (0.8 × target) × 100</td></tr>
+        <tr><td><b>80% up to target + buffer</b></td><td>100. Buffer = 20% of target, or 3 g if bigger</td></tr>
+        <tr><td><b>Past the buffer</b></td><td>100 − (eaten − target − buffer) ÷ target × 100, lowest −50</td></tr>
+        <tr><td><b>Meal score</b></td><td>Average of its macro points</td></tr>
+        <tr><td><b>Day score</b></td><td>Sum of share × meal score ÷ 100, rounded, shown 0 to 100</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="gap"></div>
+  <div class="lab">Where this lives</div>
+  <div class="two">
+    <div class="card"><h3>Score maths</h3><p style="font-size:9pt">The score sandbox, <b>v7/sufficiency-sandbox.html</b>. Every number in this guide comes from its engine.</p></div>
+    <div class="card"><h3>Screens and requirements</h3><p style="font-size:9pt">The Eat PRD, <b>v7/eat-prd.html</b>, and the screens in <b>v7/nutrition-sufficiency.html</b>. If anything conflicts, the PRD wins.</p></div>
+  </div>
+  <div class="end"><span>Buffer of 20% shown on the chart. With a 3 g buffer the flat part is wider for small targets.</span><span>GoodFlip Design · 18 December 2026</span></div>
+</section>
+
+</main>
+<script>
+// cover gauge: 270° arc from bottom-left, filled to 81, with pearls around it
+(function(){
+  var cx=100,cy=100,r=74,start=135,sweep=270,score=81;
+  function pt(a,rr){a=a*Math.PI/180;return [cx+rr*Math.cos(a),cy+rr*Math.sin(a)]}
+  function arc(a0,a1){var p0=pt(a0,r),p1=pt(a1,r),lg=(a1-a0)>180?1:0;return 'M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A'+r+' '+r+' 0 '+lg+' 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2)}
+  document.getElementById('trk').setAttribute('d',arc(start,start+sweep));
+  document.getElementById('arc').setAttribute('d',arc(start,start+sweep*score/100));
+  var g=document.getElementById('pearls'),n=26,html='';
+  for(var i=0;i<n;i++){var a=start+sweep*i/(n-1),big=i%2===0,p=pt(a,big?88:95),on=i/(n-1)<=score/100;
+    html+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(big?4.2:2.6)+'" fill="'+(on?(big?'#299d6b':'#79cca8'):'#e4e7ec')+'"/>'}
+  g.innerHTML=html;
+})();
+
+// the day, as logged (numbers from the scoring engine)
+(function(){
+  var ev=[
+    ['8:40 AM','Breakfast, eggs skipped',[['P',62,'mid'],['C',100,'ok'],['F',56,'mid']],17.1,17],
+    ['1:30 PM','Lunch, as planned',[['P',100,'ok'],['C',100,'ok'],['F',100,'ok']],28.5,46],
+    ['5:45 PM','Samosas with chai, instead of the snack',[['P',94,'ok'],['C',100,'ok'],['F',-50,'bad']],8.2,54],
+    ['9:00 PM','Dinner, as planned',[['P',100,'ok'],['C',100,'ok'],['F',100,'ok']],27.3,81],
+    ['10:30 PM','Bedtime, marked as not eaten',[],0,81]];
+  var C=2*Math.PI*15.9,h='';
+  ev.forEach(function(e){
+    var mk=e[2].length?e[2].map(function(m){return '<span class="pill p-'+m[2]+'">'+m[0]+' '+m[1]+'</span>'}).join(''):'<span class="pill p-na">Nothing eaten · meal done</span>';
+    var d=e[3]>0?'<span class="pill p-ok">+'+e[3].toFixed(1)+'</span>':'<span class="pill p-na">+0</span>';
+    h+='<div class="ev"><div class="tm">'+e[0]+'</div><div class="what"><b>'+e[1]+'</b><div class="mk">'+mk+'</div></div>'+
+       '<div class="sc">'+d+'<div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#e4e7ec" stroke-width="3"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="#299d6b" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+(C*e[4]/100).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+e[4]+'</b></div></div></div>';
+  });
+  document.getElementById('tl').innerHTML=h;
+})();
+
+// whole days (numbers from the scoring engine)
+(function(){
+  var D=[
+    ['Followed the plan','',100,[23.5,28.5,17.1,27.3,3.6]],
+    ['Plan, plus a banana at breakfast','',95,[18.2,28.5,17.1,27.3,3.6]],
+    ['Plan, plus extra protein','Whey at breakfast, chicken at lunch',79,[17.2,14.2,17.1,27.3,3.6]],
+    ['Whole day at breakfast, then the plan','1,268 kcal at breakfast',70,[-6.0,28.5,17.1,27.3,3.6]],
+    ['Plan, then a junk evening','Samosas, pizza, cola, ice cream',57,[23.5,28.5,8.2,-6.7,3.6]],
+    ['Plan till lunch','Evening not logged yet',52,[23.5,28.5,null,null,null]],
+    ['Junk all day','Paratha, noodles, samosas, pizza',42,[11.0,21.0,8.2,2.7,-0.7]]];
+  var L=['B','L','S','D','Bt'],h='';
+  D.forEach(function(d){
+    var segs=d[3].map(function(v,i){return v==null?'<span>'+L[i]+' not logged</span>':'<span'+(v<0?' class="neg"':'')+'>'+L[i]+' '+(v>0?'+':'')+v.toFixed(1)+'</span>'}).join('');
+    h+='<div class="row"><div class="nm">'+d[0]+(d[1]?'<small>'+d[1]+'</small>':'')+'</div><div><div class="track"><div class="fill'+(d[2]<80?' lo':'')+'" style="width:'+d[2]+'%"></div></div><div class="segs">'+segs+'</div></div><div class="v">'+d[2]+'</div></div>';
+  });
+  document.getElementById('days').innerHTML=h;
+})();
+</script>
+</body>
+</html>

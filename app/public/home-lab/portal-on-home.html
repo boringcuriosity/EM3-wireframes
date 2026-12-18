@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal on Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  The next action portal (v7/home-portal) on the real Home lab screen.
+  Each phone loads screen.html (Today tab, care program, Eat, Move and Mind plans), then swaps its hero
+  (.hscene) and Eat, Move, Mind tiles (.vStrip) for the portal. screen.html itself is not edited.
+-->
+<style>
+  body{margin:0;background:#f2f4f7;font-family:Roboto,system-ui,sans-serif;color:#101828;letter-spacing:.2px}
+  header{max-width:1280px;margin:0 auto;padding:40px 24px 8px}
+  h1{font-size:28px;line-height:34px;margin:0}
+  header p{max-width:780px;font-size:15px;line-height:24px;color:#475467;margin:10px 0 0}
+  .grid{max-width:1320px;margin:0 auto;padding:24px 24px 64px;display:flex;flex-wrap:wrap;gap:40px 32px;justify-content:center}
+  figure{margin:0;width:390px}
+  .ph{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;background:#fff;box-shadow:0 0 0 11px #101828,0 0 0 13px #344054,0 40px 70px -24px rgba(16,24,40,.5)}
+  .ph::before{content:"";position:absolute;z-index:5;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;border-radius:20px;background:#000;pointer-events:none}
+  iframe{width:390px;height:844px;border:0;display:block}
+  figcaption{margin-top:28px;display:flex;align-items:flex-start;gap:12px}
+  figcaption div{flex:1}
+  figcaption b{display:flex;align-items:center;gap:8px;font-size:16px;line-height:22px}
+  figcaption em{font-style:normal;font:600 11px/18px Roboto,sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:0 8px;border-radius:6px;background:#e6faf1;color:#2a805a}
+  figcaption em.was{background:#f2f4f7;color:#667085}
+  figcaption span{display:block;font-size:13px;line-height:19px;color:#667085;margin-top:2px}
+  figcaption button{flex:none;height:36px;padding:0 14px;border-radius:10px;border:1px solid #d0d5dd;background:#fff;font:500 13px Roboto,sans-serif;cursor:pointer}
+  figcaption button:hover,figcaption a:hover{background:#f9fafb}
+  figcaption .acts{flex:none;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+  figcaption a{display:flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;border:1px solid #d0d5dd;background:#fff;font:500 13px Roboto,sans-serif;color:#101828;text-decoration:none;white-space:nowrap}
+  /* ?only=<variant>: the screen alone, filling the window, no phone frame */
+  body.only{background:#fff} body.only header,body.only .grid{display:none}
+  body.only>iframe{position:fixed;inset:0;width:100%;height:100%}
+</style>
+</head>
+<body>
+<header>
+  <h1>Next action portal, on Home</h1>
+  <p>The real Home lab screen, Today tab, for a care program user with Eat, Move and Mind plans. The first phone is Home as it is today; the others put the portal in place of the hero and the Eat, Move, Mind tiles. The portal works: it asks Home's next action, tap it or the arrow and it glides down to that card and lights it up; tick and log, and it glides back up, the score climbs, then the next action arrives.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+  var SCREEN = 'screen.html?prog=diabetes&plans=eat,move,mind&tab=today';
+  var V = [
+    ['', 'Home today', 'The question hero with Let\'s log it, and the three score tiles.'],
+    ['siri', 'Siri wave', 'Voice ribbons breathe between question and scores. Calmest behind the text.'],
+    ['liquid', 'Liquid', 'Colour pools up from the bottom like ink in oil.'],
+    ['liquid', 'Liquid, full width', 'The same, edge to edge across the screen, square corners, text on the page\'s gutter.', 1],
+    ['orbwave', 'Orb waves', 'Our score orbs as a dotted wave field: blobs swell and drift, the question corner stays quiet.', 1],
+    ['orbwave-light', 'Orb waves, light', 'The same on the pillar\'s palest tint, ink text.', 1],
+    ['orbtide', 'Orb tide', 'Orbs rise from the bottom like a slow tide, swelling at a rolling crest.', 1],
+    ['orbtide-light', 'Orb tide, light', 'The same on the pillar\'s palest tint, ink text.', 1],
+    ['orbdrift', 'Constellation', 'Orbs at three depths drift sideways like bokeh in a night sky; a few twinkle.', 1],
+    ['orbripple', 'Ripples', 'Rings of orbs spread from behind the arrow like a drop in still water.', 1],
+    ['orbarc', 'Orbit', 'The score hero\'s ring of pearls, big and slow, turning in from the right edge.', 1],
+    ['orbfizz', 'Fizz', 'Orbs rise like bubbles in a glass, swaying, fading before the question.', 1],
+    ['orbflock', 'Murmuration', 'A flock of orbs wheels through the right side, stretching and gathering.', 1],
+    ['orbarc-light', 'Orbit, light', 'The Orbit rings on the palest pillar tint, ink text.', 1],
+    ['orbgauge', 'Score orbit', 'The hero ring, big: pearls light up to the pillar score, the rest stay faint.', 1],
+    ['orbgauge-light', 'Score orbit, light', 'The same in light mode.', 1],
+    ['orbrise', 'Sunrise', 'Half rings of orbs rise from the bottom right corner and breathe outwards.', 1],
+    ['orbrise-light', 'Sunrise, light', 'The same in light mode.', 1],
+    ['orbtilt', 'Rings in 3D', 'Two tilted rings of pearls; they swing to the front bigger, to the back dim.', 1],
+    ['orbtilt-light', 'Rings in 3D, light', 'The same in light mode.', 1],
+    ['orbspiral', 'Spiral', 'Pearls wind out from behind the arrow on a slowly turning golden spiral.', 1],
+    ['orbspiral-light', 'Spiral, light', 'The same in light mode.', 1],
+    ['orbspiral', 'Spiral, arrow after the text', 'Option 1: the round arrow sits right after the question, so they read as one.', 1, 'inline'],
+    ['orbspiral', 'Spiral, bigger question', 'Option 4: the arrow stays right, a larger question fills the width up to it.', 1, 'big'],
+    ['orbcomet', 'Comet', 'Two bright pearls travel a wide orbit, each with a tail of shrinking orbs.', 1],
+    ['orbcomet-light', 'Comet, light', 'The same in light mode.', 1],
+    ['edge', 'Edge glow', 'Shaking liquid light round the edges, strongest in the corners.'],
+    ['aurora', 'Aurora', 'Light curtains hang from the top edge and drift.'],
+    ['ink', 'Ink flood', 'The next action\'s colour floods out of its pictogram.']
+  ];
+  var grid = document.getElementById('grid');
+  var ONLY = new URLSearchParams(location.search).get('only');
+  if (ONLY) {
+    document.body.classList.add('only'); document.title = 'Portal on Home, ' + ONLY;
+    var one = document.createElement('iframe'); one.title = 'Home';
+    one.onload = function () { inject(one, ONLY, new URLSearchParams(location.search).get('full') === '1', new URLSearchParams(location.search).get('cta')); };
+    // on a phone, bare: the screen fills the phone's width and drops its fake status bar (as screen.html does when opened alone)
+    one.src = SCREEN + (matchMedia('(max-width: 700px)').matches ? '&bare=1' : ''); document.body.appendChild(one);
+  }
+  // shown for now: Home today, Liquid, Liquid full width (the others stay in V, reachable with ?only=)
+  var SHOW = ['Home today', 'Liquid', 'Liquid, full width', 'Orb waves', 'Orb waves, light', 'Orb tide', 'Orb tide, light', 'Constellation', 'Orbit', 'Orbit, light', 'Spiral', 'Spiral, light', 'Spiral, arrow after the text', 'Spiral, bigger question'];
+  if (!ONLY) V.filter(function (v) { return SHOW.indexOf(v[1]) > -1; }).forEach(function (v) {
+    var f = document.createElement('figure');
+    f.innerHTML = '<div class="ph"><iframe title="' + v[1] + '"></iframe></div><figcaption><div><b>' + v[1] +
+      (v[0] ? '' : ' <em class="was">Before</em>') + (v[0] === 'siri' ? ' <em>Recommended</em>' : '') + '</b><span>' + v[2] + '</span></div><div class="acts"><button>Replay</button><a target="_blank" rel="noopener" href="' + (v[0] ? '?only=' + v[0] + (v[3] ? '&full=1' : '') + (v[4] ? '&cta=' + v[4] : '') : SCREEN) + '">Open without frame <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div></figcaption>';
+    grid.appendChild(f);
+    var fr = f.querySelector('iframe');
+    fr.onload = function () { if (v[0]) inject(fr, v[0], v[3], v[4]); };
+    fr.src = SCREEN;
+    f.querySelector('button').onclick = function () { fr.src = SCREEN + '&r=' + Date.now(); };
+  });
+
+  // swap the hero and the tiles for the portal, inside the screen's own document
+  function inject(fr, variant, full, cta) {
+    var w = fr.contentWindow, d = w.document, tries = 0;
+    (function wait() {
+      var todo = d.getElementById('todo'), hs = todo && todo.querySelector('.hscene'), st = todo && todo.querySelector('.vStrip');
+      if (!hs || !st) { if (tries++ < 60) setTimeout(wait, 150); return; }
+      var css = d.createElement('link'); css.rel = 'stylesheet'; css.href = '/v7/home-portal/component.css'; d.head.appendChild(css);
+      var slot = d.createElement('div'); slot.className = 'np-slot'; slot.id = 'np-slot'; slot.style.margin = full ? '-4px -16px 10px' : '12px 0 10px'; if (full) slot.classList.add('np-full'); if (cta) slot.classList.add('np-cta-' + cta);   // full width: flush under the Today, Program, Devices tabs
+      slot.innerHTML = '<div class="np-portal" id="np-portal"><div class="np-win" id="np-win"><canvas id="np-gl"></canvas></div>' +
+        '<div class="np-body"><img class="np-pic" id="np-pic" src="/v7/home-portal/img/eat.png" alt="">' +
+        '<div class="np-qrow"><p class="np-q" id="np-q"></p><button class="np-go" id="np-go" aria-label="Log it"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>' +
+        '<div class="np-scores" id="np-scores"></div></div></div>';
+      hs.parentNode.insertBefore(slot, hs);
+      // Functional: Home's own hero (.hscene) and score strip (.vStrip) stay in the page, hidden. They still pick the
+      // next action from the time and what is left, scroll to and light up its card, and after a log glide back up
+      // and count the scores. The portal mirrors them: their question and pillar, their numbers; a tap on the portal
+      // taps the hidden hero. (.ashp: the old hero's burn-away embers, not wanted over the portal.)
+      var hide = d.createElement('style'); hide.textContent = '.hscene, #todo .vStrip, .ashp { display: none !important; }'; d.head.appendChild(hide);
+      var PI = { eat: 0, move: 1, mind: 2 }, lastQ = null, first = true;
+      function sync() {
+        var t = d.getElementById('todo'); if (!t) return;
+        var h = t.querySelector('.hscene');
+        if (h && (!slot.isConnected || slot.nextElementSibling !== h)) h.parentNode.insertBefore(slot, h);   // re-renders drop the slot: put it back above
+        if (!w.PORTAL || !w.PORTAL.ask) return;
+        ['eat', 'move', 'mind'].forEach(function (k) { var pc = t.querySelector('.vStrip .p-' + k + ' .pct'); if (pc) w.PORTAL.score(PI[k], parseInt(pc.textContent, 10) || 0); });
+        if (!h) return;
+        var h3 = h.querySelector('h3'), q = h3 ? h3.textContent.replace(/\s+/g, ' ').trim() : '', who = h.querySelector('.who'), i = PI[(who && who.dataset.pil) || 'eat'], end = h.classList.contains('dim');
+        if (q === lastQ) return; lastQ = q;
+        if (first) { first = false; return w.PORTAL.ask(i, q, end); }
+        setTimeout(function () { w.PORTAL.ask(i, q, end); }, 2400);   // after a log: the score climbs first, then the next action arrives
+      }
+      new w.MutationObserver(function (recs) {
+        if (recs.every(function (r) { return slot.contains(r.target); })) return;   // the portal's own updates
+        sync();
+      }).observe(todo, { childList: true, subtree: true, characterData: true });
+      load(d, '/v7/home-portal/portal.js', function () {
+        load(d, '/v7/home-portal/variants/' + variant.replace(/-light$/, '') + '.js', function () {
+          w.PORTAL.bridge.go = function () { var b = d.querySelector('#todo .hscene [data-hero="go"]'); if (b) b.click(); };
+          sync(); w.PORTAL.start(variant);
+        });
+      });
+    })();
+  }
+
+  function load(d, src, cb) { var s = d.createElement('script'); s.src = src; s.onload = cb; d.body.appendChild(s); }
+</script>
+</body>
+</html>

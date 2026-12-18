@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach chat today</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#101828; --sub:#475467; --mut:#667085; --line:#EAECF0; --soft:#F9FAFB; --brand:#299D6B; --brand50:#ECFDF3; --warn:#B54708; --warn50:#FFFAEB; --bad:#B42318; --bad50:#FEF3F2; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 15px/1.6 Roboto, system-ui, sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 48px 16px 96px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 22px; margin: 56px 0 8px; }
+h3 { font-size: 16px; margin: 0 0 4px; }
+p { margin: 0 0 12px; color: var(--sub); }
+.lead { font-size: 17px; max-width: 760px; }
+code { font: 500 12.5px/1.4 ui-monospace, Menlo, monospace; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; color: var(--ink); }
+.tldr { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 24px 0 0; }
+.tldr div { border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.tldr b { display: block; margin-bottom: 4px; }
+.tldr span { color: var(--sub); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); font-weight: 600; }
+.tw { overflow-x: auto; }
+.phones { display: flex; gap: 24px; overflow-x: auto; padding: 16px 0 8px; scroll-snap-type: x mandatory; }
+.ph { flex: none; width: 300px; scroll-snap-align: start; }
+.ph .dev { width: 300px; height: 620px; border-radius: 40px; border: 8px solid #1D2939; overflow: hidden; background: #F2F2F2; position: relative; }
+.ph .sb { height: 36px; background: #fff; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font: 600 13px Roboto; }
+.ph iframe { width: 390px; height: 780px; border: 0; transform: scale(.7282); transform-origin: 0 0; display: block; }
+.ph .cap { margin-top: 10px; }
+.ph .cap b { display: block; font-size: 14px; }
+.ph .cap span { font-size: 13px; color: var(--mut); }
+.tag { display: inline-block; font: 600 11px/1 Roboto; padding: 4px 8px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); color: var(--sub); }
+.tag.new { background: var(--brand50); border-color: #ABEFC6; color: #067647; }
+.tag.dev { background: var(--warn50); border-color: #FEDF89; color: var(--warn); }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.flow .st { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; background: #fff; }
+.flow .ar { color: var(--mut); }
+.note { border-radius: 16px; padding: 16px; margin: 16px 0; }
+.note.w { background: var(--warn50); border: 1px solid #FEDF89; }
+.note.b { background: var(--bad50); border: 1px solid #FECDCA; }
+.note.g { background: var(--brand50); border: 1px solid #ABEFC6; }
+.note p:last-child { margin: 0; }
+ul { color: var(--sub); padding-left: 20px; } li { margin: 4px 0; }
+a { color: var(--brand); }
+.src { font-size: 12px; color: var(--mut); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="src">GoodFlip · Move · research for "Request to add this workout" · read from MyTatva-RN (master 24 Nov, feat/move-pillar 3 Dec), app.goodflip.in, MyTatvaCore (main 25 Nov), MyTatva-Coach-React (master 12 Nov)</p>
+  <h1>How messaging coaches works today</h1>
+  <p class="lead">Every patient has one group chat with all their coaches in it. The app shows it as a web page inside a WebView, so "Request to add this workout" should open that chat with the request typed in, not a text box on the log screen.</p>
+
+  <div class="tldr">
+    <div><b>One chat, all coaches</b><span>A single "{Name}'s Group" with the patient, each assigned coach (one per role) and the chief coach. There are no 1:1 threads.</span></div>
+    <div><b>A web page in the app</b><span>The <code>ChatlistScreenV2</code> WebView loads app.goodflip.in <code>/chat-list</code> or <code>/chat</code>. It runs on PubNub. Coaches use the same web screens in the coach portal.</span></div>
+    <div><b>No prefill yet</b><span>The chat cannot open with a typed draft today. It is a small change in two places (see the last section).</span></div>
+    <div><b>Free users</b><span>Without a coach there is no chat, and they see "No Chats Available Yet". When a plan expires, the composer becomes "Plan Expired".</span></div>
+  </div>
+
+  <h2>The screens, as they look today</h2>
+  <p>These are redrawn from the web code: layout, colours (GoodFlip theme), copy and icons are taken from the repo. Names and messages are sample content. Tap inside a phone to try it.</p>
+  <div class="phones">
+    <div class="ph"><div class="dev"><div class="sb"><span>9:41</span><span>•••</span></div><iframe src="/v7/coach-chat.html?s=list" title="Chat list"></iframe></div>
+      <div class="cap"><b>1. Chats list</b><span>Kaira first, then the group. A green unread pill and a bold green preview. Avatar <code>group_chat_avatar.svg</code>. <code>ChatList/index.tsx</code></span></div></div>
+    <div class="ph"><div class="dev"><div class="sb"><span>9:41</span><span>•••</span></div><iframe src="/v7/coach-chat.html?s=thread" title="Group thread"></iframe></div>
+      <div class="cap"><b>2. Group thread</b><span>Coach bubbles are tinted in that coach's colour, with "Name • Role" above. Your bubbles are white on the right. The chat has no read ticks or typing indicator. <code>GroupChat</code>, <code>ChatBubbles.tsx</code></span></div></div>
+    <div class="ph"><div class="dev"><div class="sb"><span>9:41</span><span>•••</span></div><iframe src="/v7/coach-chat.html?s=people" title="Participants"></iframe></div>
+      <div class="cap"><b>3. Who is in the chat</b><span>The header arrow opens the members list. "Book Appointment" sits beside each coach, except the chief coach. It is greyed for unpaid users. <code>GroupChatParticipantsDropdown.tsx</code></span></div></div>
+    <div class="ph"><div class="dev"><div class="sb"><span>9:41</span><span>•••</span></div><iframe src="/v7/coach-chat.html?s=empty" title="Empty thread"></iframe></div>
+      <div class="cap"><b>4. No messages yet</b><span>"Be the first to start a conversation in this group chat!"</span></div></div>
+    <div class="ph"><div class="dev"><div class="sb"><span>9:41</span><span>•••</span></div><iframe src="/v7/coach-chat.html?s=expired" title="Plan expired"></iframe></div>
+      <div class="cap"><b>5. Plan expired</b><span>The composer is replaced, but the history stays readable. <code>ChatInput.tsx:121-134</code></span></div></div>
+    <div class="ph"><div class="dev"><div class="sb"><span>9:41</span><span>•••</span></div><iframe src="/v7/coach-chat.html?s=nochat" title="No coach"></iframe></div>
+      <div class="cap"><b>6. No coach assigned</b><span>What a free user sees from the Home chat icon (UNVERIFIED at runtime). <code>ChatList:600-615</code></span></div></div>
+  </div>
+
+  <h3 style="margin-top:24px">Composer details</h3>
+  <ul>
+    <li>A grey 40px attach circle, a pill textarea that grows from 40px to 120px, and a 40px send circle that turns green (<code>#299D6B</code>) once there is text.</li>
+    <li>Placeholder "Type a message...". Attach opens the "Upload Records" sheet with three options: Use Camera, Upload from gallery and Upload from files (up to 30MB).</li>
+    <li>The chat has no quick replies or templates, and sending a message fires no analytics event.</li>
+  </ul>
+
+  <h2>Every way into the chat</h2>
+  <div class="tw"><table>
+    <tr><th>Where</th><th>What the patient taps</th><th>Opens</th><th>Event</th></tr>
+    <tr><td>Home top bar</td><td>Chat icon (server-set) with a green unread badge, up to "99+"</td><td>Server-driven, likely <code>ChatlistScreenV2</code></td><td><code>TAP_ON_CHAT</code></td></tr>
+    <tr><td>Program screens header</td><td>"Chat" pill, greyed when the program is inactive</td><td>Chats list</td><td><code>inapp_chat_clicked</code></td></tr>
+    <tr><td>Eat sufficiency sheet</td><td>"Your Eat coach" card, "Message"</td><td>Chats list</td><td>none</td></tr>
+    <tr><td>Move momentum sheet <span class="tag">feat/move-pillar</span></td><td>"Your Move coach" card, "Message"</td><td>Chats list</td><td>none</td></tr>
+    <tr><td>Medication issue reported</td><td>"Go to chat" after "Sent to your coach"</td><td>Chats list</td><td>none</td></tr>
+    <tr><td>Kaira card on Home</td><td>"Chat Now"</td><td>Chats list (Kaira row on top)</td><td><code>TAP_ON_CHAT_NOW</code></td></tr>
+    <tr><td>Push notification</td><td>A new coach message</td><td>Chats list</td><td></td></tr>
+    <tr><td>Deep link</td><td><code>/ask-screen/group-chat</code></td><td>Straight into the group thread</td><td></td></tr>
+    <tr><td>Home banner</td><td>"You have unread messages from your coach." It cannot be tapped (only ×), and it hides after 5s</td><td>nothing</td><td></td></tr>
+  </table></div>
+  <p class="src">Every entry today lands on the list, so the patient taps again to reach the one group. The deep link and <code>chatType: 'group-chat'</code> skip that step.</p>
+
+  <h2>What happens behind it</h2>
+  <ul>
+    <li><b>PubNub</b> carries the messages. MyTatvaCore (Node) stores the chats (<code>channels</code>) and members with unread counts (<code>chat_rooms</code>), under <code>/api/v8/pubnub/*</code>.</li>
+    <li><b>Coaches:</b> one per role (Nutritionist, Physiotherapist, Psychologist or Success Coach, Care Navigator), all in the same group. The exercise coach is the Physiotherapist.</li>
+    <li><b>Coach side:</b> the coach portal embeds the same web chat in an iframe ("Chat App v2"). Coaches see "{Name}'s Group", the last message and unread counts. Plan details appear only as search filters.</li>
+    <li><b>The server can already post as the patient:</b> <code>sendPatientMessageOnChat()</code>. "Report side effects" uses it to save a record and then post a formatted message into the chat.</li>
+    <li><b>Chat closes 14 days after a plan lapses</b> (daily cron). After that, a message posted by the server is dropped silently.</li>
+    <li>There is no request queue for missing exercises or foods. The only "add a workout type" endpoint (<code>/ring/workout/type</code>, marked future scope) adds it globally with no coach review.</li>
+  </ul>
+  <div class="note b"><p><b>Found on the way:</b> a Freshchat bearer token is hard-coded in MyTatvaCore <code>Patient_model.js</code> (lines 8278, 8304 and 8330, in legacy code). It should be rotated. I did not copy it anywhere.</p></div>
+
+  <h2>"Request to add this workout" from the Move log</h2>
+  <div class="flow">
+    <span class="st">Search "kabaddi", no result</span><span class="ar">→</span>
+    <span class="st">Tap "Request to add this workout"</span><span class="ar">→</span>
+    <span class="st">Group thread opens with the request typed in</span><span class="ar">→</span>
+    <span class="st">Patient edits if they like, taps Send</span><span class="ar">→</span>
+    <span class="st">Back on the log: "Requested from your coach"</span>
+  </div>
+  <p>This is live in the prototype: <a href="/move/index.html">/move</a>, tap Log workout, search any made-up word. The draft reads: "Hi, could you add kabaddi to my exercise list? I would like to log it."</p>
+
+  <h3 style="margin-top:24px">What dev needs <span class="tag dev">2 small changes</span></h3>
+  <div class="tw"><table>
+    <tr><th>Where</th><th>Change</th></tr>
+    <tr><td>MyTatva-RN</td><td>Add <code>prefillMessage?: string</code> to the <code>ChatlistScreenV2</code> params and pass it into <code>createCommonWebUrl</code> (<code>ChatlistScreenV2.tsx:127-136</code>). Open with <code>chatType: 'group-chat'</code> so the patient lands in the thread, not the list.</td></tr>
+    <tr><td>app.goodflip.in</td><td>Start <code>ChatInput</code>'s draft from that value instead of <code>useState("")</code> (<code>ChatInput.tsx:65</code>), read the same way ChatList reads its query params. Clear it after the first send.</td></tr>
+  </table></div>
+
+  <h3 style="margin-top:24px">Options for later</h3>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>Good</th><th>Cost</th></tr>
+    <tr><td><b>A. Open chat with a draft</b> <span class="tag new">recommended now</span></td><td>Uses the screen patients already know. They can edit or cancel. Coaches see it where they already work.</td><td>The two small changes above. The "asked" state is only remembered on the phone.</td></tr>
+    <tr><td><b>B. One-tap request, posted by the server</b></td><td>The patient stays on the log screen. The server saves a request record (so the coach portal could show a queue later) and posts the message as the patient, the same pattern as report side effects.</td><td>A new endpoint and record. Messages posted by the server send no push to coaches today. It needs a fallback when chat is closed.</td></tr>
+    <tr><td><b>C. Open chat with no draft</b></td><td>Works today without dev changes.</td><td>The patient has to type the request themselves, and many will drop off.</td></tr>
+  </table></div>
+
+  <h3 style="margin-top:24px">Who sees the link</h3>
+  <ul>
+    <li><b>Has a coach and an active chat:</b> "Request to add this workout", which opens the chat.</li>
+    <li><b>Free, no coach:</b> no link, only "Check the spelling or try another word."</li>
+    <li><b>Plan lapsed, chat read-only:</b> hide the link too, since the chat would show "Plan Expired". The prototype does not model this state yet.</li>
+  </ul>
+</div>
+</body>
+</html>

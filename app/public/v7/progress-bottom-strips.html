@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress bottom strips</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#101828; --sub:#475467; --mut:#667085; --line:#EAECF0; --soft:#F9FAFB; --brand:#299D6B; --brand50:#ECFDF3; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 15px/1.6 Roboto, system-ui, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 48px 16px 96px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 22px; margin: 64px 0 8px; }
+h3 { font-size: 17px; margin: 0 0 2px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+p { margin: 0 0 12px; color: var(--sub); }
+.lead { font-size: 17px; max-width: 820px; }
+.src { font-size: 12px; color: var(--mut); }
+code { font: 500 12px/1.4 ui-monospace, Menlo, monospace; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; color: var(--ink); }
+.tag { font: 600 11px/1 Roboto; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--sub); background: var(--soft); }
+.tag.stack { background: #ECFDF3; border-color: #ABEFC6; color: #067647; }
+.tag.hide { background: #EEF4FF; border-color: #C7D7FE; color: #3538CD; }
+.tag.remove { background: #FEF3F2; border-color: #FECDCA; color: #B42318; }
+.tag.inline { background: #FFFAEB; border-color: #FEDF89; color: #B54708; }
+.key { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 16px; }
+.key div { border: 1px solid var(--line); border-radius: 16px; padding: 16px; font-size: 14px; color: var(--sub); }
+.key b { display: block; color: var(--ink); margin: 8px 0 4px; font-size: 15px; }
+.item { display: grid; grid-template-columns: 300px 300px 1fr; gap: 28px; align-items: start; padding: 28px 0; border-top: 1px solid var(--line); }
+.meta { font-size: 14px; color: var(--sub); }
+.meta dl { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; margin: 10px 0 0; }
+.meta dt { color: var(--mut); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.meta dd { margin: 0; }
+.cap { font: 600 11px/1 Roboto; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); margin: 0 0 8px; }
+/* the phone bottom: 300 wide, the lower part of a 390pt screen scaled */
+.ph { position: relative; width: 300px; height: 300px; border-radius: 0 0 36px 36px; border: 6px solid #1D2939; border-top: 0; overflow: hidden; background: #fff; font-family: Roboto, sans-serif; }
+.ph .ct { position: absolute; inset: 0; padding: 14px 14px 0; display: flex; flex-direction: column; gap: 8px; }
+.ph .ct i { display: block; height: 44px; border-radius: 12px; background: #F2F4F7; flex: none; }
+.ph .ct i.s { height: 12px; width: 70%; background: #EAECF0; border-radius: 6px; }
+.ph .home { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); width: 100px; height: 4px; border-radius: 4px; background: #101828; z-index: 9; }
+/* classic bar */
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 66px; padding-bottom: 14px; background: #fff; border-top: 1px solid #EAECF0; display: flex; z-index: 5; }
+.bar span { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 9.5px; color: #667085; }
+.bar span.on { color: #299D6B; font-weight: 600; }
+.bar img, .bar svg { width: 18px; height: 18px; }
+/* floating nav */
+.fnav { position: absolute; left: 12px; bottom: 16px; width: 212px; height: 48px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 10px 24px -8px rgba(16,24,40,.25), 0 2px 6px rgba(16,24,40,.06); display: flex; z-index: 6; }
+.fnav span { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 9px; color: #475467; border-radius: 999px; }
+.fnav span.on { background: #fff; color: #299D6B; font-weight: 600; box-shadow: 0 1px 3px rgba(16,24,40,.08); }
+.fnav img { width: 17px; height: 17px; }
+.kai { position: absolute; right: 12px; bottom: 16px; width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #A5B4FC, #4F46E5 70%); box-shadow: 0 8px 20px -8px rgba(16,24,40,.3); display: grid; place-items: center; z-index: 6; }
+.kai img { width: 26px; height: 26px; filter: brightness(10); }
+/* CTA pieces */
+.dock { position: absolute; left: 0; right: 0; z-index: 4; background: #fff; padding: 10px 12px 12px; }
+.dock.f { background: linear-gradient(rgba(255,255,255,0), #fff 22%); padding-top: 22px; }
+.btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: 6px; background: #299D6B; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 6px 0 #2A805A; margin-bottom: 6px; }
+.btn.lg { height: 40px; font-size: 13.5px; }
+.btn.lgc { border-radius: 8px; }
+.btn.sec { background: #fff; color: #299D6B; border: 1px solid #299D6B; box-shadow: 0 6px 0 #ABEFC6; }
+.btn svg { width: 14px; height: 14px; }
+.row2 { display: flex; gap: 8px; } .row2 .btn { flex: 1; }
+.strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; border-radius: 14px 14px 0 0; color: #fff; font-size: 11px; font-weight: 700; }
+.strip.ind { background: linear-gradient(90deg, #2D31A6, #6172F3); }
+.strip.grey { background: linear-gradient(270deg, #8C8C8C, #404040); font-weight: 400; }
+.strip svg { width: 16px; height: 16px; flex: none; }
+.price { display: flex; align-items: center; gap: 10px; background: #ECFDF3; padding: 8px 12px 10px; }
+.price .p { flex: 1; font-size: 10px; color: #475467; line-height: 1.25; } .price .p b { display: block; font-size: 15px; color: #079455; } .price .p s { color: #98A2B3; margin-left: 4px; font-size: 10px; }
+.price .btn { flex: 1.2; margin: 0; }
+.card { position: absolute; left: 10px; right: 10px; z-index: 4; border-radius: 16px; background: #fff; box-shadow: 0 12px 28px -10px rgba(16,24,40,.28), 0 0 0 1px rgba(16,24,40,.05); overflow: hidden; }
+.card .in { padding: 10px; }
+.card .strip { border-radius: 0; }
+.orbw { position: absolute; right: 18px; z-index: 4; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #A5F3FC, #6366F1 70%); box-shadow: 0 6px 14px -6px rgba(16,24,40,.3); }
+.orbw.x::after { content: ""; position: absolute; inset: -4px; border: 2px dashed #F04438; border-radius: 50%; }
+.pill { position: absolute; left: 12px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 6px; border-radius: 999px; background: #fff; border: 1px solid #299D6B; font-size: 10.5px; color: #1D2939; }
+.pill b { width: 20px; height: 20px; border-radius: 50%; background: #299D6B; color: #fff; font-size: 10px; display: grid; place-items: center; }
+.fab2 { position: absolute; right: 14px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 12px; background: #fff; box-shadow: 0 4px 12px -2px rgba(16,24,40,.18); font-size: 11.5px; font-weight: 600; color: #1D2939; }
+.nonav { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; background: #fff; z-index: 3; }
+.note { position: absolute; left: 10px; top: 10px; z-index: 8; font: 600 9px/1 Roboto; padding: 4px 7px; border-radius: 999px; background: #101828; color: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); font-weight: 600; }
+.tw { overflow-x: auto; }
+ul { color: var(--sub); padding-left: 20px; } li { margin: 4px 0; }
+a { color: var(--brand); }
+@media (max-width: 1000px) { .item { grid-template-columns: 300px 300px; } .item .meta { grid-column: 1 / -1; } }
+@media (max-width: 680px) { .item { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="src">GoodFlip app · Progress tab and neighbours · bottom-pinned strips and CTAs · read from goodflip (master, 2 Nov), app.goodflip.in (master) and MyTatva-RN (master, 24 Nov) · 14 Dec 2026</p>
+  <h1>Everything that sticks to the bottom nav</h1>
+  <p class="lead">The bottom nav is becoming a floating glass pill (Home, Progress, More) with KAIRA beside it. Today, every strip and button below sits flush on a full-width bar. The pill floats over content instead, so each one needs a new rule. 19 items are listed: 13 on the Achieve pages, 3 on Vitals and Devices, and 3 on native tabs. Each is drawn as it is today and as proposed.</p>
+
+  <div class="key">
+    <div><span class="tag stack">Stack</span><b>Dock above the pill</b>The CTA keeps its job and floats in a white dock 12px above the pill. A soft fade above the dock keeps content from looking cut. For pages whose purpose is the CTA.</div>
+    <div><span class="tag hide">Hide nav</span><b>Hide the nav on task pages</b>Questionnaires and step flows have one next step. The nav steps aside, and the CTA takes the bottom with the safe area, as a pushed screen would.</div>
+    <div><span class="tag remove">Remove</span><b>Remove the duplicate</b>The web pages' own KAIRA orb clashes with the native KAIRA button beside the pill. Only the native one stays.</div>
+    <div><span class="tag inline">Inline</span><b>Move into the content</b>Rare, low-urgency actions stop sticking and sit at the end of the content, which now scrolls clear of the pill.</div>
+  </div>
+
+  <h2>Things to know before redesigning</h2>
+  <ul>
+    <li><b>Most of these are web pages</b> (the goodflip web app, plus app.goodflip.in for Vitals and Devices) shown in a WebView inside the Progress tab. The WebView ends at the top of today's bar. With a floating pill, the WebView runs to the screen bottom and the pages must leave room themselves.</li>
+    <li><b>No web page handles the bottom safe area.</b> Today the bar covers that. Pages need <code>padding-bottom: calc(nav height + gap + safe area)</code>, or the app passes the inset in.</li>
+    <li><b>Some flows leave the tab.</b> Kickstarter intro and journey, and the care plan listing, open full-screen without the tab bar (they are not affected, but their fixed footers also ignore the home indicator).</li>
+    <li><b>Two KAIRA buttons:</b> Vitals and Devices draw a 54px KAIRA orb at bottom right. It would sit right on top of the new native KAIRA button.</li>
+    <li><b>Heights below are read from CSS</b>, not measured on a phone.</li>
+  </ul>
+
+  <h2>Progress → Achieve (tab bar visible)</h2>
+  <div id="A"></div>
+  <h2>Vitals and Devices (app.goodflip.in, tab bar visible)</h2>
+  <div id="C"></div>
+  <h2>Native tabs</h2>
+  <div id="D"></div>
+  <h2>Opens full-screen, nav not shown (for reference)</h2>
+  <div class="tw"><table>
+    <tr><th>Page</th><th>Bottom element</th><th>Note</th></tr>
+    <tr><td>Kickstarter intro <code>/kickstarter-intro</code></td><td>"Start Your Free Journey", fixed, white, ButtonV2</td><td>Not affected by the nav. Its footer ignores the home indicator; worth fixing at the same time.</td></tr>
+    <tr><td>Kickstarter journey</td><td>None</td><td></td></tr>
+    <tr><td>Care plan listing <code>/care-plan-listing</code></td><td>"Chat With Us" + "Buy Programs", slides in after scrolling</td><td>Full-screen from Goals. The same page is the free user's Program tab (item D3), where the nav shows.</td></tr>
+  </table></div>
+
+  <h2>All items</h2>
+  <div class="tw" id="T"></div>
+  <p class="src" style="margin-top:16px">Source files and lines are in the item details (goodflip repo unless noted). Event names are verbatim.</p>
+</div>
+
+<script>
+var ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+var INFO = '<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.01" stroke="#4F5BD5" stroke-width="2.4" stroke-linecap="round"/></svg>';
+var CHAT = '<svg viewBox="0 0 20 20" fill="none" stroke="#667085" stroke-width="1.5"><path d="M10 2.5a7.5 7.5 0 1 1-3.4 14.2L3 17.6l.9-3.4A7.5 7.5 0 0 1 10 2.5Z"/><path d="M8 8a2 2 0 1 1 2.5 1.9c-.4.1-.5.4-.5.8v.3M10 13.2v.01" stroke-linecap="round"/></svg>';
+var I = '/home-new/a/';
+function classic(on) {
+  var t = [["Home", I + "tab-home-outlined.svg"], ["Program", I + "tab-careprogram-outlined.svg"], ["Progress", I + "tab-progress-" + (on === "Progress" ? "filled" : "outlined") + ".svg"], ["Records", I + "tab-records-outlined.svg"], ["Chats", ""]];
+  return '<div class="bar">' + t.map(function (x) { return '<span class="' + (x[0] === on ? "on" : "") + '">' + (x[1] ? '<img src="' + x[1] + '" alt="">' : CHAT) + x[0] + "</span>"; }).join("") + "</div>";
+}
+function floating(on) {
+  var t = [["Home", I + "tab-home-" + (on === "Home" ? "filled" : "outlined") + ".svg"], ["Progress", I + "tab-progress-" + (on === "Progress" ? "filled" : "outlined") + ".svg"], ["More", "/home-lab/a/tab-more-outlined.svg"]];
+  return '<div class="fnav">' + t.map(function (x) { return '<span class="' + (x[0] === on ? "on" : "") + '"><img src="' + x[1] + '" alt="">' + x[0] + "</span>"; }).join("") + '</div><div class="kai"><img src="/home-new/a/kaira.svg" alt=""></div>';
+}
+var CT = '<div class="ct"><i class="s"></i><i></i><i></i><i></i><i></i><i></i></div>';
+/* a CTA body, by kind */
+function body(it) {
+  var b = '<div class="btn' + (it.btn === "lg" ? " lg" : it.btn === "legacy" ? " lgc" : "") + '">' + it.label + (it.arrow === false ? "" : ARROW) + "</div>";
+  if (it.kind === "indigo") return '<div class="strip ind">' + it.strip + INFO + '</div><div style="background:#fff;padding:4px 12px 10px">' + b + "</div>";
+  if (it.kind === "grey") return '<div class="strip grey">' + it.strip + '</div><div style="background:#fff;padding:10px 22px 10px">' + b + "</div>";
+  if (it.kind === "dual") return '<div class="row2"><div class="btn sec lgc">Chat With Us</div><div class="btn lgc">Buy Programs</div></div>';
+  if (it.kind === "price") return '<div class="price"><span class="p">Price for you<b>₹1,499<s>₹2,999</s></b></span><div class="btn lgc">Book Diagnostic</div></div>';
+  if (it.kind === "retry") return '<div class="btn" style="height:38px;border-radius:12px;box-shadow:none;margin:0">Retry Now</div>';
+  return b;
+}
+function today(it) {
+  var h = CT, navH = it.tab === false ? 0 : 66;
+  if (it.kind === "orb") return '<div class="ph">' + h + '<div class="orbw" style="bottom:' + (navH + 14) + 'px"></div>' + classic(it.on) + '<div class="home"></div></div>';
+  if (it.kind === "nextstep") return '<div class="ph">' + h + '<div class="pill" style="bottom:' + (navH + 10) + 'px"><b>2</b>Next step: book your test ›</div><div class="orbw" style="bottom:' + (navH + 6) + 'px;right:14px"></div>' + classic("Home") + '<div class="home"></div></div>';
+  if (it.kind === "fab") return '<div class="ph">' + h + '<div class="fab2" style="bottom:' + (navH + 14) + 'px">＋ Upload</div>' + classic("Records") + '<div class="home"></div></div>';
+  var flat = it.kind === "indigo" || it.kind === "grey" || it.kind === "price";
+  return '<div class="ph">' + h + '<div class="dock" style="bottom:' + navH + 'px;' + (flat ? "padding:0;background:none" : "") + (it.kind === "price" ? "padding:0" : "") + '">' + body(it) + "</div>" + classic(it.on) + '<div class="home"></div></div>';
+}
+function proposed(it) {
+  var h = CT, r = it.rec;
+  if (r === "remove") return '<div class="ph">' + h + '<div class="orbw x" style="bottom:78px;opacity:.35"></div>' + floating(it.on) + '<div class="note">Web orb removed, native KAIRA stays</div><div class="home"></div></div>';
+  if (it.kind === "nextstep") return '<div class="ph">' + h + '<div class="pill" style="bottom:76px"><b>2</b>Next step: book your test ›</div>' + floating("Home") + '<div class="home"></div></div>';
+  if (it.kind === "fab") return '<div class="ph">' + h + '<div class="fab2" style="bottom:76px">＋ Upload</div>' + floating("Home") + '<div class="note">Records sits under More</div><div class="home"></div></div>';
+  if (r === "hide") return '<div class="ph">' + h + '<div class="dock f" style="bottom:20px">' + body(it) + '</div><div class="nonav"></div><div class="note">Nav hidden on this step</div><div class="home"></div></div>';
+  if (r === "inline") return '<div class="ph"><div class="ct"><i class="s"></i><i></i><i></i><div style="padding:6px 0 0">' + body(it) + '</div><i></i></div>' + floating(it.on) + '<div class="note">Not sticky: ends the content</div><div class="home"></div></div>';
+  /* stack: a floating card for strips, a faded dock for plain buttons */
+  var card = it.kind === "indigo" || it.kind === "grey" || it.kind === "price";
+  if (card) return '<div class="ph">' + h + '<div class="card" style="bottom:74px">' + body(it) + "</div>" + floating(it.on) + '<div class="home"></div></div>';
+  return '<div class="ph">' + h + '<div class="dock f" style="bottom:64px">' + body(it) + "</div>" + floating(it.on) + '<div class="home"></div></div>';
+}
+var REC = {stack: "Stack above the pill", hide: "Hide the nav", remove: "Remove", inline: "Inline"};
+var A = [
+  {id: "A1", t: "Free user landing", route: "/locked-progress", src: "FreeUserLandingPage/index.tsx:162", label: "Get Your Metabolic Score", btn: "v2", h: "~72px", pin: "sticky, white, p-4", who: "Free users opening Progress (no score yet)", tap: "/metabolism/metabolic-journey · get_your_metabolic_score_clicked", rec: "stack", why: "The page exists to start the score, so the button stays in reach."},
+  {id: "A2", t: "Paid user, no score yet", route: "/{ta}/{cond}/achieve", src: "PaidUserLandingPage/index.tsx:100", label: "Get Your Metabolic Score", btn: "legacy", h: "~81px", pin: "sticky, white, pt-2 pb-4", who: "Paid users with no Metabolic Score", tap: "/{ta}/{cond}/score · no event", rec: "stack", why: "Same job as A1 for paid users."},
+  {id: "A3", t: "Assessment introduction", route: "/{ta}/{cond}/score (paid)", src: "AssessmentIntroduction.tsx:189", label: "Begin Your Assessment", btn: "legacy", h: "~81px", pin: "sticky, white, z-50", who: "Paid users at /score. Reads \"Continue Your Assessment\" with some answers", tap: "/score/questionnaire · assessment_started (or check_score_clicked → /score/result)", rec: "hide", why: "The start of a questionnaire: one next step, a task flow."},
+  {id: "A4", t: "Metabolic score landing", route: "/{ta}/{cond}/score (non-paid)", src: "MetabolicScoreLandingPage/index.tsx:409", label: "Check Your Metabolic Score", btn: "legacy", h: "~81px", pin: "sticky, white, z-50", who: "Rare in the app: web treats the user as non-paid", tap: "Shows A3 in place · check_score_clicked", rec: "stack", why: "A landing page with one purpose."},
+  {id: "A6", t: "Score questionnaire, last question", route: "/score/questionnaire", src: "Questionnaire/Questions/index.tsx:115", label: "Proceed", btn: "legacy", h: "~83px", pin: "fixed, white, 8px see-through band on the section tint", who: "Last question only; hidden while typing", tap: "Submits → /score/result · {section}_proceed_clicked", rec: "hide", why: "Mid-questionnaire, the nav only invites leaving and losing answers."},
+  {id: "A7", t: "Score result", route: "/score/result", src: "Questionnaire/Results/index.tsx:53", label: "Proceed to Wellness Score", btn: "legacy", h: "~81px", pin: "sticky, white", who: "Always. \"See Your Metabolic Score\" when every section is done", tap: "Next section, /achieve (paid) or /score/goals · no event", rec: "hide", why: "Still inside the score flow: the next section is the only step."},
+  {id: "A8a", t: "Goals, plan expired", route: "/score/goals", src: "UserGoals/GoalsBottomSection/index.tsx:176", kind: "grey", strip: "Your Plan has expired!", label: "Renew Your Plan", btn: "legacy", h: "~125px", pin: "sticky, grey gradient #8C8C8C→#404040, 16px top corners", who: "paidUser 0 with a past plan", tap: "/care-plan-listing (full-screen) · renew_plan_clicked", rec: "stack", why: "The tallest item. As a floating card it reads as one object above the pill."},
+  {id: "A8b", t: "Goals, Kickstarter", route: "/score/goals", src: "UserGoals/GoalsBottomSection/index.tsx:218", kind: "indigo", strip: "Know why this program is worth unlocking", label: "Unlock Your Free Kickstarter", btn: "v2", h: "~100px (~60 once started)", pin: "sticky, indigo gradient #2D31A6→#6172F3, 16px top corners", who: "Free, diagnosticScoringFlag on, show-kickstarter flag on, no health counsellor consult. Strip hides once started; button reads \"View Your Kickstarter Journey\"", tap: "Starts the free 4-week Kickstarter → /kickstarter-journey · unlock_ks_clicked. (i) scrolls to the Kickstarter card", rec: "stack", why: "The strip you flagged. As one card, strip on top and button under, above the pill."},
+  {id: "A8c", t: "Goals, Explore Program", route: "/score/goals", src: "UserGoals/GoalsBottomSection/index.tsx:203, :256", label: "Explore Program", btn: "v2", h: "~64px", pin: "sticky, white", who: "Free users who don't qualify for A8b, or had a counsellor consult", tap: "/care-plan-listing (full-screen) · no event", rec: "stack", why: "The upsell end of the Goals page."},
+  {id: "A9", t: "Goal assessment intro", route: "/{ta}/{cond}/assessment", src: "GoalAssessment/Components/GoalAssessmentIntro.tsx:55", label: "Unlock AI Insights", btn: "lg", h: "~88px", pin: "fixed, white, 8px see-through band", who: "After tapping a goal card", tap: "/assessment/{goalId} · unlock_ai_insights_clicked", rec: "hide", why: "Start of a short goal questionnaire."},
+  {id: "A10", t: "Goal questions", route: "/assessment/{goalId}", src: "GoalQuestions.tsx:121", label: "Submit Assessment", btn: "lg", arrow: false, h: "~88px", pin: "fixed, white", who: "Last question; disabled until all are answered", tap: "/insights or /goal-removed · goal_questionnaire_submit_clicked", rec: "hide", why: "Inside a questionnaire."},
+  {id: "A11", t: "Goal removed", route: "/assessment/{goalId}/goal-removed", src: "GoalRemoved.tsx:101", label: "Back To Progress", btn: "lg", h: "~88px", pin: "fixed, white; content has only pb-3, so its end is likely hidden today", who: "After a goal is removed", tap: "/score/goals · goal_completed_landing (page view)", rec: "hide", why: "End of the goal flow: the exit back is the only step."},
+  {id: "A12", t: "Diagnostics", route: "/diagnostics", src: "Diagnostics/index.tsx:196, :212", kind: "price", label: "Book Diagnostic", btn: "legacy", h: "~81px, two footers that swap", pin: "sticky: white \"Book Diagnostic\", then a #ECFDF3 price bar once the tests section scrolls past", who: "In-tab only when there is no visit policy (otherwise full-screen)", tap: "Visit SDK or booking flow · book_diagnostic_clicked", rec: "stack", why: "A purchase page: price and button stay together as one card."}
+];
+var C = [
+  {id: "C1", t: "Vitals, KAIRA orb", route: "app.goodflip.in /progress/vitals", src: "ProgressPage/index.tsx:224 (app.goodflip.in)", kind: "orb", h: "54px orb, 24px from right and bottom, z-100", pin: "fixed bottom-right", who: "GrowthBook is-kaira-food-log-enabled", tap: "Opens KAIRA · kaira_fab_clicked {screen_name: vitalscreen}", rec: "remove", why: "It sits on top of the native KAIRA button beside the pill, and overlaps the last card today."},
+  {id: "C2", t: "Device logs and results, KAIRA orb", route: "/progress/device-logs, device result", src: "DeviceLogScreen/index.tsx:339, DeviceResultPage/index.tsx:509 (app.goodflip.in)", kind: "orb", h: "54px orb", pin: "fixed bottom-right", who: "Same flag, after a scale reading", tap: "Opens KAIRA · kaira_fab_clicked {screen_name: bcascreen}", rec: "remove", why: "Same clash as C1."},
+  {id: "C3", t: "Device error", route: "/progress/device-error", src: "DeviceErrorPage/index.tsx:167 (app.goodflip.in)", kind: "retry", label: "Retry Now", h: "~80px", pin: "absolute bottom, white, 2px top border, 48px button, 12px radius", who: "A device sync fails", tap: "/progress/progress-device-section?active_tab=Devices · no event", rec: "hide", why: "An error step with one action."}
+];
+var D = [
+  {id: "D1", t: "Home, next step pill", route: "Home tab (native)", src: "MyTatva-RN NextStep/NextStepPrompt.tsx:181", kind: "nextstep", on: "Home", h: "~32px pill, 12px above the bar", pin: "absolute, left 16, z-40; KAIRA button bottom-right, z-100", who: "Users with a next step", tap: "Opens the next-step sheet", rec: "stack", why: "The pill floats 12px above the floating nav; KAIRA already moves beside the nav."},
+  {id: "D2", t: "Records, Upload", route: "Records tab (native)", src: "MyTatva-RN RecordsScreen.tsx:561", kind: "fab", on: "Records", h: "floating, 20px above the bar", pin: "absolute bottom-right", who: "Everyone on Records", tap: "Upload a record", rec: "stack", why: "Records moves under More in the new nav, so this applies wherever Records opens with the nav showing."},
+  {id: "D3", t: "Program tab, free users", route: "Program tab → /care-plan-listing", src: "DiabetesCarePlanListingPage/index.tsx:170", kind: "dual", on: "Program", h: "~60px, slides in after scrolling", pin: "fixed, white", who: "Free users on the Program tab", tap: "Chat With Us · Buy Programs", rec: "stack", why: "Programs is hidden from the new nav for now; if it returns, the two buttons dock above the pill."}
+];
+function item(it) {
+  it.on = it.on || "Progress";
+  return '<div class="item"><div><p class="cap">Today</p>' + today(it) + '</div><div><p class="cap">With the floating nav</p>' + proposed(it) + '</div>' +
+    '<div class="meta"><h3>' + it.id + " · " + it.t + ' <span class="tag ' + it.rec + '">' + REC[it.rec] + "</span></h3>" +
+    "<p style=\"margin:6px 0 0\">" + it.why + "</p><dl>" +
+    "<dt>Route</dt><dd><code>" + it.route + "</code></dd>" +
+    (it.label ? "<dt>Copy</dt><dd>" + (it.strip ? "\"" + it.strip + "\" + " : "") + "\"" + it.label + "\"</dd>" : "") +
+    "<dt>Pinned</dt><dd>" + it.pin + "</dd><dt>Height</dt><dd>" + it.h + "</dd><dt>Shows to</dt><dd>" + it.who + "</dd><dt>Tap</dt><dd>" + it.tap + "</dd><dt>Code</dt><dd><code>" + it.src + "</code></dd></dl></div></div>";
+}
+document.getElementById("A").innerHTML = A.map(item).join("");
+document.getElementById("C").innerHTML = C.map(item).join("");
+document.getElementById("D").innerHTML = D.map(item).join("");
+document.getElementById("T").innerHTML = "<table><tr><th>#</th><th>Where</th><th>Copy</th><th>Height</th><th>Proposal</th></tr>" +
+  A.concat(C, D).map(function (it) { return "<tr><td>" + it.id + "</td><td>" + it.t + "</td><td>" + (it.strip ? it.strip + " + " : "") + (it.label || (it.kind === "orb" ? "KAIRA orb" : it.kind === "nextstep" ? "Next step pill" : it.kind === "fab" ? "Upload" : "")) + "</td><td>" + it.h + '</td><td><span class="tag ' + it.rec + '">' + REC[it.rec] + "</span></td></tr>"; }).join("") + "</table>";
+</script>
+</body>
+</html>

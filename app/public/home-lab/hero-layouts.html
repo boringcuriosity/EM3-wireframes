@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pearl hero layouts</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#101828; --sub:#475467; --mut:#667085; --line:#EAECF0; --brand:#299D6B; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 15px/1.6 Roboto, system-ui, sans-serif; }
+.wrap { max-width: 1260px; margin: 0 auto; padding: 48px 16px 96px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
+.lead { margin: 0; color: var(--sub); max-width: 860px; } .lead a { color: var(--brand); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; align-items: center; }
+.bar button { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: 600 14px Roboto; color: #344054; cursor: pointer; }
+.bar button[aria-pressed="true"] { background: #ECFDF3; border-color: #ABEFC6; color: #067647; }
+.bar .sp { width: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 40px 28px; margin-top: 28px; }
+.col { width: 390px; max-width: 100%; }
+.col h3 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+.tag { font: 600 12px/1 Roboto; padding: 5px 10px; border-radius: 999px; background: #ECFDF3; border: 1px solid #ABEFC6; color: #067647; }
+.col p { margin: 4px 0 0; font-size: 13px; line-height: 19px; color: var(--mut); min-height: 57px; }
+.cap { margin-top: 8px; font-size: 13px; } .cap a { color: var(--brand); }
+
+/* a stage is the top of Today at phone width; the pearl is the real Cloud Drop (pearl mode) in a 390 x 300 frame that glides and scales onto its seat */
+.stage { position: relative; width: 390px; height: 400px; margin-top: 12px; border-radius: 28px; background: #fff; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(16,24,40,.06); }
+.stage .date { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font: 600 14px Roboto; color: #344054; z-index: 3; }
+.cdw { position: absolute; left: 0; top: 50px; width: 390px; height: 300px; z-index: 2; will-change: transform; pointer-events: none; }
+.cdw iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+.ly { position: absolute; inset: 0; }
+.ly > * { position: absolute; }
+.slot { display: inline-block; vertical-align: middle; }   /* an empty seat the pearl lands in; measured, never drawn */
+.q { margin: 0; font: 600 20px/1.25 "Playfair Display", serif; color: var(--ink); }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 14px 0 18px; border: 0; border-radius: 10px; background: #299D6B; color: #fff; font: 600 14px Roboto; box-shadow: 0 4px 0 #2A805A; white-space: nowrap; }
+.pill svg { width: 14px; height: 14px; flex: none; }
+/* the arrival: anything marked .a comes in once the pearl lands, in order of --d */
+.a { opacity: 0; transform: translateY(10px); filter: blur(6px); transition: opacity .6s, transform .7s cubic-bezier(.2,.7,.2,1), filter .6s; transition-delay: calc(var(--d, 0) * 1s); }
+.on .a { opacity: 1; transform: none; filter: none; }
+
+/* 1 side by side */
+.L-side .card { left: 16px; top: 110px; width: 358px; height: 140px; border-radius: 24px; box-shadow: inset 0 0 0 1px var(--line); transform: none; filter: none; }
+.L-side .tx { left: 134px; top: 110px; width: 224px; height: 140px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; }
+/* 2 centre stage */
+.L-centre .tx { left: 16px; right: 16px; top: 206px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.L-centre .q { font-size: 24px; max-width: 300px; } .L-centre .pill { width: 100%; height: 48px; font-size: 16px; border-radius: 12px; }
+/* 3 mirror */
+.L-mirror .card { left: 16px; top: 96px; width: 358px; height: 180px; border-radius: 24px; background: linear-gradient(100deg, #fff 45%, rgb(var(--tint)) 100%); box-shadow: inset 0 0 0 1px var(--line); }
+.L-mirror .tx { left: 36px; top: 96px; width: 188px; height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
+.L-mirror .q { font-size: 22px; }
+/* 4 inline word */
+.L-inline .tx { left: 28px; right: 28px; top: 112px; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.L-inline .q { font-size: 32px; line-height: 1.25; } .L-inline .slot { width: 40px; height: 40px; margin: 0 4px; }
+/* 5 in the button */
+.L-button .tx { left: 24px; right: 24px; top: 140px; display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
+.L-button .q { font-size: 28px; } .L-button .pill { height: 56px; border-radius: 28px; justify-content: flex-start; padding: 0 20px 0 8px; gap: 12px; font-size: 16px; box-shadow: 0 4px 0 #2A805A; }
+.L-button .pill .slot { width: 40px; height: 40px; border-radius: 50%; background: #fff; } .L-button .pill svg { margin-left: auto; }
+/* 6 chat */
+.L-chat .bub { left: 72px; top: 92px; max-width: 290px; padding: 14px 16px; border-radius: 4px 20px 20px 20px; background: rgb(var(--tint)); transform-origin: 0 0; }
+.L-chat .bub .q { font-size: 19px; }
+.L-chat .dots { display: flex; gap: 5px; padding: 4px 2px; } .L-chat .dots i { width: 7px; height: 7px; border-radius: 50%; background: #98A2B3; animation: blink 1s infinite; } .L-chat .dots i:nth-child(2) { animation-delay: .15s; } .L-chat .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 50% { opacity: .3; } }
+.L-chat .bub .q { display: none; } .L-chat.typed .bub .q { display: block; } .L-chat.typed .dots { display: none; }
+.L-chat .reply { right: 24px; top: 204px; }
+.L-chat .bub.a { transform: scale(.6); } .L-chat.on .bub.a { transform: none; }
+/* 7 island */
+.L-island .isl { left: 16px; top: 64px; width: 56px; height: 56px; border-radius: 28px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(16,24,40,.08); transition: width .8s cubic-bezier(.2,.7,.2,1), height .8s cubic-bezier(.2,.7,.2,1), border-radius .8s; transition-delay: .1s; }
+.L-island.on .isl { width: 358px; height: 116px; }
+.L-island .tx { left: 84px; top: 70px; width: 270px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.L-island .q { font-size: 18px; padding-top: 10px; } .L-island .pill { height: 36px; }
+/* 8 sunrise */
+.L-rise .tx { left: 16px; right: 16px; top: 66px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.L-rise .q { font-size: 28px; max-width: 320px; }
+/* 9 orbit */
+.L-orbit .ring { left: 75px; top: 70px; width: 240px; height: 240px; animation: spin 40s linear infinite; }
+.L-orbit .ring text { font: 600 15px Roboto; letter-spacing: .06em; fill: #344054; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.L-orbit .go { left: 16px; right: 16px; top: 330px; display: flex; justify-content: center; }
+/* 10 poster */
+.L-poster .tx { left: 24px; right: 24px; top: 262px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.L-poster .q { font-size: 26px; }
+.L-poster .lnk { font: 600 16px Roboto; color: #067647; display: inline-flex; align-items: center; gap: 6px; border-bottom: 2px solid #ABEFC6; padding-bottom: 2px; }
+h2.sec { font-size: 22px; margin: 56px 0 4px; }
+.ov { font: 600 11px/1 Roboto; letter-spacing: .14em; text-transform: uppercase; color: var(--dk); }
+.sub { font: 400 14px/1.3 Roboto; color: var(--mut); }
+.wpill { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px 0 20px; border-radius: 999px; background: rgba(255,255,255,.85); color: var(--ink); font: 600 15px Roboto; box-shadow: 0 0 0 1px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.08); backdrop-filter: blur(12px); }
+.wpill svg { width: 14px; height: 14px; }
+.hero { left: 16px; top: 24px; width: 358px; height: 352px; border-radius: 32px; }
+.col-tx { display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* R1 halo */
+.L-halo .hero { background: radial-gradient(circle at 50% 30%, rgb(var(--tint2)) 0, rgb(var(--tint)) 40%, #fff 95%); transform: none; filter: none; }
+.L-halo .tx { left: 32px; right: 32px; top: 196px; gap: 10px; } .L-halo .q { font-size: 25px; } .L-halo .wpill { margin-top: 10px; }
+/* R2 overline */
+.L-over .hero { background: linear-gradient(180deg, rgb(var(--tint)) 0, #fff 80%); transform: none; filter: none; }
+.L-over .tx { left: 32px; right: 32px; top: 140px; gap: 14px; } .L-over .q { font-size: 31px; line-height: 1.18; }
+.L-over .ghost { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px 0 20px; margin-top: 8px; border-radius: 999px; border: 1px solid rgba(16,24,40,.14); color: var(--ink); font: 600 15px Roboto; } .L-over .ghost svg { width: 14px; height: 14px; }
+/* R3 pedestal */
+.L-ped .floor { left: 16px; top: 24px; width: 358px; height: 220px; border-radius: 32px 32px 0 0; background: linear-gradient(180deg, #fff 0, rgb(var(--tint)) 100%); transform: none; filter: none; }
+.L-ped .base { left: 105px; top: 176px; width: 180px; height: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgba(16,24,40,.16), rgba(16,24,40,0)); }
+.L-ped .card { left: 16px; top: 214px; width: 358px; padding: 20px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 -10px 30px rgba(16,24,40,.06); display: flex; flex-direction: column; gap: 10px; }
+.L-ped .card .q { font-size: 21px; } .L-ped .pill { width: 100%; height: 46px; margin-top: 6px; border-radius: 12px; }
+.L-ped .ov i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--dk); margin-right: 8px; vertical-align: 1px; }
+/* R4 crest card */
+.L-crest .card { left: 16px; top: 92px; width: 358px; height: 222px; border-radius: 28px; background: linear-gradient(160deg, rgb(var(--tint2)), rgb(var(--tint)) 70%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+.L-crest .tx { left: 40px; right: 40px; top: 140px; gap: 12px; } .L-crest .rule { width: 28px; height: 1px; background: var(--dk); opacity: .4; } .L-crest .q { font-size: 23px; } .L-crest .wpill { margin-top: 6px; }
+.L-crest .dots { left: 0; right: 0; top: 334px; display: flex; justify-content: center; gap: 6px; } .L-crest .dots i { width: 6px; height: 6px; border-radius: 3px; background: #D0D5DD; } .L-crest .dots i.cur { width: 18px; background: var(--dk); }
+/* R5 sheet over wash */
+.L-sheet .hero { background: radial-gradient(circle at 50% 28%, rgb(var(--tint2)), rgb(var(--tint)) 60%); transform: none; filter: none; }
+.L-sheet .sh { left: 24px; top: 206px; width: 342px; padding: 22px 20px 20px; border-radius: 26px; background: #fff; box-shadow: 0 -6px 30px rgba(16,24,40,.08); display: flex; flex-direction: column; gap: 14px; }
+.L-sheet .sh.a { transform: translateY(40px); } .L-sheet.on .sh.a { transform: none; }
+.L-sheet .sh .q { font-size: 22px; } .L-sheet .pill { width: 100%; height: 46px; border-radius: 12px; }
+/* R6 journal */
+.L-jour .hero { background: linear-gradient(180deg, #fff 10%, rgb(var(--tint)) 100%); box-shadow: inset 0 0 0 1px var(--line); transform: none; filter: none; }
+.L-jour .chip { left: 88px; top: 64px; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.8); box-shadow: 0 0 0 1px var(--line); display: flex; align-items: center; }
+.L-jour .tx { left: 40px; right: 112px; bottom: 50px; display: flex; flex-direction: column; gap: 8px; } .L-jour .q { font-size: 30px; line-height: 1.15; }
+.L-jour .go { right: 40px; bottom: 50px; width: 56px; height: 56px; border-radius: 50%; background: #299D6B; color: #fff; display: grid; place-items: center; box-shadow: 0 4px 0 #2A805A; } .L-jour .go svg { width: 20px; height: 20px; }
+/* R7 bento */
+.L-bento .t1 { left: 16px; top: 40px; width: 171px; height: 171px; border-radius: 28px; background: radial-gradient(circle at 50% 45%, rgb(var(--tint2)), rgb(var(--tint)) 70%); }
+.L-bento .t2 { left: 203px; top: 40px; width: 171px; height: 171px; padding: 18px; border-radius: 28px; background: #F9FAFB; box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; justify-content: space-between; } .L-bento .t2 .q { font-size: 20px; }
+.L-bento .t3 { left: 16px; top: 227px; width: 358px; height: 64px; padding: 0 10px 0 22px; border-radius: 22px; background: #299D6B; color: #fff; display: flex; align-items: center; justify-content: space-between; font: 600 16px Roboto; box-shadow: 0 4px 0 #2A805A; }
+.L-bento .t3 b { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; } .L-bento .t3 svg { width: 16px; height: 16px; }
+/* R8 wallet */
+.L-wal .bk { height: 150px; border-radius: 24px; padding: 6px 18px; font: 600 11px/1 Roboto; letter-spacing: .14em; text-transform: uppercase; }
+.L-wal .b2 { left: 44px; top: 70px; width: 302px; } .L-wal .b1 { left: 30px; top: 88px; width: 330px; }
+.L-wal .fr { left: 16px; top: 106px; width: 358px; height: 150px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 -6px 20px rgba(16,24,40,.06); }
+.L-wal .tx { left: 134px; top: 106px; width: 224px; height: 150px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; }
+.L-wal .hint { left: 0; right: 0; top: 276px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pearl hero layouts</h1>
+  <p class="lead">The same Cloud Drop pearl, landing in different heroes. Each one runs the score's own shader; once the pearl has formed it glides to where that layout wants it, and the words arrive round it. Tap a stage to replay. The ways in are on <a href="hero-orb.html">Pearl hero</a>.</p>
+  <div class="bar" role="group" aria-label="Pillar">
+    <button data-p="eat" aria-pressed="true">Eat</button><button data-p="move" aria-pressed="false">Move</button><button data-p="mind" aria-pressed="false">Mind</button>
+    <span class="sp"></span><button data-all>Replay all</button>
+  </div>
+  <h2 class="sec">Refined</h2>
+  <p class="lead">Calmer, more finished heroes, each after a reference: <a href="https://mobbin.com/screens/1deba47a-72a0-4380-8204-4629820eb3a4" target="_blank">Bevel</a>, <a href="https://mobbin.com/screens/31d2964f-6f51-40f4-9b56-773e284abed4" target="_blank">Oura</a>, <a href="https://mobbin.com/screens/1b3deee1-a193-4e36-93b0-7e89740f9c5c" target="_blank">Opal</a>, <a href="https://mobbin.com/screens/46e95f2b-2cdf-4175-bff2-b4d88aa4f8e5" target="_blank">Tolan</a>, <a href="https://mobbin.com/screens/f6365c8f-6650-4a2e-aa2f-54d4515cf75f" target="_blank">pillowtalk</a>, plus bento and wallet stacks. All light, with the tint kept inside the hero.</p>
+  <div class="row" id="row2"></div>
+  <h2 class="sec">Concepts</h2>
+  <p class="lead">The first round: where the pearl can go.</p>
+  <div class="row" id="row"></div>
+</div>
+<script>
+const P = {
+  eat:  { dk: '#067647', tint2: '214,244,228', tint: '236,250,242', pic: 'a/pic-nutrition.png', q: 'What did you have for breakfast?', cta: 'Let’s log it' },
+  move: { dk: '#3538CD', tint2: '222,229,255', tint: '238,242,255', pic: 'a/pic-movement.png',  q: 'Ready to get moving this morning?', cta: 'Let’s go' },
+  mind: { dk: '#93700F', tint2: '252,238,200', tint: '253,246,226', pic: 'a/pic-mind.png',      q: 'Shall we begin your day gently?', cta: 'Let’s begin' } };
+const HERO_ORBS = { eat: null,
+  move: { colors: { "#246649": "#444CE7", "#79CCA8": "#8098F9", "#ABE6CC": "#A4BCFD", "#59B38C": "#6172F3", "0.160784 0 0 0 0 0.615686 0 0 0 0 0.419608": "0.502 0 0 0 0 0.596 0 0 0 0 0.976" }, shadow: [.176, .196, .51], introSky: ["indigo", "indigosoft"] },
+  mind: { colors: { "#246649": "#A68A2D", "#79CCA8": "#F9DD80", "#ABE6CC": "#FDE8A4", "#59B38C": "#E7C144", "0.160784 0 0 0 0 0.615686 0 0 0 0 0.419608": "0.906 0 0 0 0 0.757 0 0 0 0 0.267" }, shadow: [.3, .25, .1], introSky: ["gold", "mist"], gauge: [[.953, .82, .38], [.804, .663, .208]], tint: { grey: ".98" } } };
+const CHEV = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const cdSrc = pk => `../v7/r3/heroes/cloud/index.html?embed=1&k=.88&y=.03&v=Cloud%20Drop&pearl=1&score=0&pic=${encodeURIComponent('../../../../home-lab/' + P[pk].pic)}&r=${Date.now()}`;
+const R0 = 64.6;   // the pearl's radius in the 390 x 300 frame
+/* each layout: where the pearl lands ({x, y, r} on the stage, or 'slot' to land in the .slot element), when the words come in, and its markup */
+const L = [
+  ['side', 'Side by side', false, 'Today’s hero as it is: the pearl on the left of the card, the question and button beside it.', { x: 75, y: 180, r: 42 },
+    p => `<div class="card a" style="--d:0"></div><div class="tx"><h4 class="q a" style="--d:.15">${p.q}</h4><span class="pill a" style="--d:.35">${p.cta}${CHEV}</span></div>`],
+  ['centre', 'Centre stage', false, 'The pearl never leaves the middle, it just rises and settles. The question sits under it, centred, and the button runs the full width like a sheet action.', { x: 195, y: 130, r: 52 },
+    p => `<div class="tx"><h4 class="q a" style="--d:0">${p.q}</h4><span class="pill a" style="--d:.25">${p.cta}${CHEV}</span></div>`],
+  ['mirror', 'Mirror, bleeding off', false, 'Words first, on the left. The pearl lands big on the right, over the card’s edge, with the card tinted towards it.', { x: 316, y: 236, r: 74 },
+    p => `<div class="card a" style="--d:0"></div><div class="tx"><h4 class="q a" style="--d:.15">${p.q}</h4><span class="pill a" style="--d:.35">${p.cta}${CHEV}</span></div>`],
+  ['inline', 'In the sentence', false, 'The question comes first, in big type, with a gap in it. The pearl shrinks and drops into the gap like a word, just before the last one.', 'slot',
+    p => { const w = p.q.split(' '), last = w.pop(); return `<div class="tx"><h4 class="q a" style="--d:-.5">${w.join(' ')} <span class="slot"></span> ${last}</h4><span class="pill a" style="--d:.3">${p.cta}${CHEV}</span></div>`; }],
+  ['button', 'In the button', false, 'The pearl becomes the button’s icon. It flies down into a white well at the start of a tall round button, so the thing you tap is the thing you just watched.', 'slot',
+    p => `<div class="tx"><h4 class="q a" style="--d:-.4">${p.q}</h4><span class="pill a" style="--d:-.2"><span class="slot"></span>${p.cta}${CHEV}</span></div>`],
+  ['chat', 'Chat', false, 'The pearl lands as an avatar at the top left. A bubble grows out of it, types for a beat, then asks. Your answer waits as a reply on the right.', { x: 44, y: 106, r: 22 },
+    p => `<div class="bub a" style="--d:0"><div class="dots"><i></i><i></i><i></i></div><h4 class="q">${p.q}</h4></div><span class="pill reply a" style="--d:1.3">${p.cta}${CHEV}</span>`],
+  ['island', 'Island', false, 'The pearl flies up to the top and a pill opens out from it, Dynamic Island style, carrying the question and the button.', { x: 44, y: 92, r: 22 },
+    p => `<div class="isl"></div><div class="tx"><h4 class="q a" style="--d:.5">${p.q}</h4><span class="pill a" style="--d:.7">${p.cta}${CHEV}</span></div>`],
+  ['rise', 'Sunrise', false, 'The pearl sinks and swells until only its top rises over the bottom of the hero, like a sun at dawn. The question and button sit in the sky above it.', { x: 195, y: 335, r: 120 },
+    p => `<div class="tx"><h4 class="q a" style="--d:0">${p.q}</h4><span class="pill a" style="--d:.25">${p.cta}${CHEV}</span></div>`],
+  ['orbit', 'Orbit', false, 'The pearl stays in the middle and the question wraps round it on a slow turning ring. The button waits below.', { x: 195, y: 190, r: 70 },
+    p => `<svg class="ring a" style="--d:0" viewBox="0 0 240 240" aria-label="${p.q}"><defs><path id="o" d="M120,120 m-104,0 a104,104 0 1,1 208,0 a104,104 0 1,1 -208,0"/></defs><text><textPath href="#o" textLength="650" lengthAdjust="spacing">${p.q.toUpperCase()} · ${p.q.toUpperCase()} ·</textPath></text></svg><div class="go a" style="--d:.3"><span class="pill">${p.cta}${CHEV}</span></div>`],
+  ['poster', 'Poster', false, 'No card at all. The pearl stays big, centred and slightly higher, like a cover image, with the question as a headline and a plain link under it.', { x: 195, y: 160, r: 92 },
+    p => `<div class="tx"><h4 class="q a" style="--d:0">${p.q}</h4><span class="lnk a" style="--d:.25">${p.cta}${CHEV}</span></div>`]];
+const NAME = { eat: 'Eat', move: 'Move', mind: 'Mind' }, DAY = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+const L2 = [
+  ['halo', 'Halo', true, 'After Bevel. The pearl floats in a soft wash of the pillar tint, the date over a centred question, and one glass button. Quiet, and the pearl stays the hero.', { x: 195, y: 124, r: 50 },
+    p => `<div class="hero a" style="--d:-.6"></div><div class="tx col-tx"><span class="sub a" style="--d:0">${DAY}</span><h4 class="q a" style="--d:.1">${p.q}</h4><span class="wpill a" style="--d:.3">${p.cta}${CHEV}</span></div>`],
+  ['over', 'Overline', false, 'After Oura. A small pearl like an emblem, a tracked overline with the pillar, a big serif headline and a ghost button. Reads like a magazine cover.', { x: 195, y: 92, r: 26 },
+    (p, pk) => `<div class="hero a" style="--d:-.6"></div><div class="tx col-tx"><span class="ov a" style="--d:0">${NAME[pk]} · Today</span><h4 class="q a" style="--d:.1">${p.q}</h4><span class="ghost a" style="--d:.3">${p.cta}${CHEV}</span></div>`],
+  ['ped', 'Pedestal', false, 'After Opal. The pearl rests on a soft shadow like an object on display, and a white card slides up under it with the question and a full-width button.', { x: 195, y: 118, r: 58 },
+    (p, pk) => `<div class="floor a" style="--d:-.6"></div><div class="base a" style="--d:-.2"></div><div class="card a" style="--d:.1"><span class="ov"><i></i>${NAME[pk]}</span><h4 class="q">${p.q}</h4><span class="pill">${p.cta}${CHEV}</span></div>`],
+  ['crest', 'Crest card', false, 'After Tolan. The pearl sits on the top edge of a tinted card like a crest. A thin rule, a centred question, a white button. The dots say Move and Mind are a swipe away.', { x: 195, y: 92, r: 32 },
+    (p, pk) => `<div class="card a" style="--d:-.4"></div><div class="tx col-tx"><span class="ov a" style="--d:0">${NAME[pk]}</span><span class="rule a" style="--d:.05"></span><h4 class="q a" style="--d:.1">${p.q}</h4><span class="wpill a" style="--d:.3">${p.cta}${CHEV}</span></div><div class="dots a" style="--d:.5">${['eat', 'move', 'mind'].map(k => `<i class="${k === pk ? 'cur' : ''}"></i>`).join('')}</div>`],
+  ['sheet', 'Sheet over wash', false, 'The pearl in a tinted wash, and a white sheet rises over its lower half with the question and the button, like the app’s own bottom sheets.', { x: 195, y: 112, r: 54 },
+    p => `<div class="hero a" style="--d:-.6"></div><div class="sh a" style="--d:0"><h4 class="q">${p.q}</h4><span class="pill">${p.cta}${CHEV}</span></div>`],
+  ['jour', 'Journal', false, 'After pillowtalk. One tall card: the pearl small at the top left with a pillar chip, then a big question at the bottom where the thumb is, and a round green arrow to go.', { x: 60, y: 78, r: 24 },
+    (p, pk) => `<div class="hero a" style="--d:-.6"></div><span class="chip ov a" style="--d:0">${NAME[pk]}</span><div class="tx"><span class="sub a" style="--d:.1">Good morning</span><h4 class="q a" style="--d:.15">${p.q}</h4></div><span class="go a" style="--d:.35" aria-label="${p.cta}">${CHEV}</span>`],
+  ['bento', 'Bento', false, 'Three tiles: the pearl in a square of its own tint, the question beside it, and the button as a wide tile below. Tidy, and each tile can change on its own.', { x: 101.5, y: 125.5, r: 52 },
+    (p, pk) => `<div class="t1 a" style="--d:-.6"></div><div class="t2 a" style="--d:.05"><span class="ov">${NAME[pk]}</span><h4 class="q">${p.q}</h4></div><div class="t3 a" style="--d:.2">${p.cta}<b>${CHEV}</b></div>`],
+  ['wal', 'Wallet', false, 'Today’s card on top of a stack, with the other two pillars peeking out behind it like cards in a wallet. Swipe to bring the next one forward.', { x: 75, y: 181, r: 42 },
+    (p, pk) => { const o = ['eat', 'move', 'mind'].filter(k => k !== pk); return `<div class="bk b2 a" style="--d:-.5;background:rgb(${P[o[1]].tint2});color:${P[o[1]].dk}">${NAME[o[1]]}</div><div class="bk b1 a" style="--d:-.4;background:rgb(${P[o[0]].tint2});color:${P[o[0]].dk}">${NAME[o[0]]}</div><div class="fr a" style="--d:-.3"></div><div class="tx"><h4 class="q a" style="--d:.1">${p.q}</h4><span class="pill a" style="--d:.3">${p.cta}${CHEV}</span></div><span class="sub hint a" style="--d:.6">Swipe for ${NAME[o[0]]} and ${NAME[o[1]]}</span>`; }]];
+const T = { move: [2.4, 3.3], on: 3.0 };   // the pearl has formed by 2.4s; it moves until 3.3s; words start at 3.0s
+const eIO = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2, seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))), mix = (a, b, k) => a + (b - a) * k;
+let pil = 'eat'; const stages = [];
+function build() {
+  const p = P[pil]; stages.length = 0; window.HERO_ORB = HERO_ORBS[pil];
+  const col = date => ([k, t, rec, d, , html]) => `<div class="col"><h3>${t}${rec ? '<span class="tag">Recommended</span>' : ''}</h3><p>${d}</p>
+    <div class="stage L-${k}" data-k="${k}" role="button" tabindex="0" aria-label="Replay ${t}" style="--tint:${p.tint};--tint2:${p.tint2};--dk:${p.dk}">${date ? '<div class="date">Today</div>' : ''}<div class="ly">${html(p, pil)}</div><div class="cdw"><iframe title="" tabindex="-1" aria-hidden="true"></iframe></div></div>
+    <div class="cap"><a href="#" data-r="${k}">Replay</a></div></div>`;
+  document.getElementById('row2').innerHTML = L2.map(col(false)).join('');
+  document.getElementById('row').innerHTML = L.map(col(true)).join('');
+  const ALL = [...L2, ...L];
+  document.querySelectorAll('.stage').forEach((el, i) => {
+    const cd = el.querySelector('.cdw'), f = cd.querySelector('iframe'), st = { el, cd, seat: ALL[i][4], t0: Infinity };
+    f.onload = () => { st.t0 = performance.now(); st.c0 = null; st.doc = f.contentDocument; };
+    st.replay = () => { st.t0 = Infinity; cd.style.transform = ''; el.classList.remove('on', 'typed'); f.src = cdSrc(pil); };
+    el.onclick = st.replay; st.replay(); stages.push(st);
+  });
+}
+function frame(now) {
+  for (const st of stages) {
+    const t = window.HOLD ?? (now - st.t0) / 1000;
+    if (!st.c0 && st.doc && t > 2.2) { const l = st.doc.getElementById('lock'), r = l && l.getBoundingClientRect(); if (r && r.width) st.c0 = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    if (st.c0) {
+      let s = st.seat;
+      if (s === 'slot') { const a = st.el.getBoundingClientRect(), b = st.el.querySelector('.slot').getBoundingClientRect(); s = { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, r: b.width / 2 - 2 }; }
+      const k = eIO(seg(t, ...T.move)), y0 = st.c0.y + 50;   // the frame sits 50px down the stage
+      st.cd.style.transformOrigin = `${st.c0.x}px ${st.c0.y}px`;
+      st.cd.style.transform = `translate(${(s.x - st.c0.x) * k}px,${(s.y - y0) * k}px) scale(${mix(1, s.r / R0, k)})`;
+    }
+    st.el.classList.toggle('on', t > T.on && t < 1e6);
+    st.el.classList.toggle('typed', t > T.on + 1.1 && t < 1e6);
+  }
+  requestAnimationFrame(frame);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-p]');
+  if (b) { pil = b.dataset.p; document.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b)); return build(); }
+  if (e.target.closest('[data-all]')) return stages.forEach(s => s.replay());
+  const r = e.target.closest('[data-r]'); if (r) { e.preventDefault(); stages.find(s => s.el.dataset.k === r.dataset.r).replay(); }
+});
+document.fonts.ready.then(() => { build(); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>

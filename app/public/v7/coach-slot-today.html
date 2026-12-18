@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach slot booking today</title>
+<style>
+/* Values from MyTatva-RN origin/master (24 Nov): CoachAppointmentSlotView.tsx, consultation.theme.ts,
+   CoachLanguageDropdown.tsx, CoachConfirmAppointmentBottomSheet.tsx, OncoHeader.tsx, Button.tsx.
+   Matrics scaled for a 390 x 844 phone: s x1.114, vs x1.241, mvs x1.121, ms x1.057 */
+:root{
+  --green:#299D6B; --ink:#1C211E; --ink2:#33403A; --gray:#8A918C; --line:#E7ECE9; --card:#E4EAE6;
+  --listbg:#F7F9F8; --fill:#F1F8F4; --dot:#C5D0C9; --lborder:#E4E7E4; --link:#0E1210; --chev:#6B716C;
+  --muted:#5C635E; --ddb:#E1E7E3; --ddd:#F0F2F0; --selall:#1F8A56; --cbb:#D3D8D4;
+  --sf:-apple-system,"SF Pro Display",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-family:var(--sf);color:#1d1b20;padding:32px 16px 64px}
+.doc{max-width:1680px;margin:0 auto}
+h1{font-size:26px;font-weight:700;margin-bottom:6px}
+.lead{color:#555;font-size:15px;line-height:22px;max-width:820px;margin-bottom:28px}
+.row{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start}
+.cell{width:390px}
+.cap{font-size:14px;line-height:20px;color:#333;margin-top:12px}
+.cap b{display:block;font-size:15px;margin-bottom:2px;color:#111}
+.notes{margin-top:40px;max-width:820px;font-size:14px;line-height:21px;color:#333}
+.notes h2{font-size:18px;margin-bottom:8px}
+.notes li{margin:0 0 6px 18px}
+
+/* phone */
+.ph{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:#fff;
+  box-shadow:0 0 0 10px #1b1b1b,0 20px 50px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.sb{height:47px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px 40px;
+  font:600 16px var(--sf);color:#000;background:#fff}
+.sb i{font-style:normal;letter-spacing:1px;font-size:12px}
+.hd{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14.9px 17.8px;background:#fff;border-bottom:1px solid var(--line)}
+.hd .l{display:flex;align-items:center;gap:6.7px;font:400 17.9px/20px var(--sf);color:#1D1B20}
+.hd .r{font:600 15.7px var(--sf);color:var(--green)}
+.body{flex:1;overflow:hidden;background:var(--listbg);padding:14.9px 17.8px 39.7px;position:relative}
+
+.banner{display:flex;align-items:center;gap:11.1px;padding:12.4px 11.1px;border-radius:14.8px;background:var(--fill)}
+.av{width:31.4px;height:31.4px;border-radius:50%;background:var(--green);color:#fff;font:700 12.3px var(--sf);display:flex;align-items:center;justify-content:center;flex:none}
+.banner p{flex:1;font:400 12.3px/16.8px var(--sf);color:var(--ink2)}
+.banner p b{font-weight:700;color:var(--green)}
+
+.sl{font:500 12.3px var(--sf);letter-spacing:.8px;color:var(--gray)}
+.lf{margin-top:9px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--lborder);background:#fff}
+.lf .t{flex:1;font:600 14px/18px var(--sf);color:var(--link);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lf .bd{background:var(--fill);border-radius:999px;padding:4px 9px;font:700 11.5px/14px var(--sf);color:var(--green)}
+.chev{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--chev)}
+.chev.up{border-top:0;border-bottom:6px solid var(--chev)}
+
+.dh{display:flex;align-items:center;justify-content:space-between;margin:22.3px 0 12.4px}
+.dh .t{font:600 14.6px var(--sf);color:var(--ink)}
+.dh .a{font:600 14.6px var(--sf);color:var(--green)}
+.strip{display:flex;gap:8.9px;overflow:hidden;margin-right:-17.8px}
+.dc{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;padding:9px 0 10px;border-radius:14px;border:1.5px solid var(--card);background:#fff}
+.dc .w{font:700 11px/11px var(--sf);color:var(--ink)}
+.dc .d{margin-top:2px;font:700 16px/16px var(--sf);color:var(--ink)}
+.dc .o{width:5px;height:5px;border-radius:50%;margin-top:5px;background:var(--dot)}
+.dc.on{border:2px solid var(--green);background:var(--fill);padding:8.5px 0 9.5px}
+.dc.on .w,.dc.on .d{color:var(--green)} .dc.on .o{background:var(--green)}
+
+.pb{margin-top:14.9px}
+.pl{margin-bottom:9.9px;font:500 12.3px var(--sf);letter-spacing:.8px;color:var(--gray)}
+.grid{display:flex;flex-wrap:wrap;gap:8.9px}
+.slot{width:112.2px;min-height:38.1px;border-radius:10.6px;border:1px solid var(--card);background:#fff;display:flex;align-items:center;justify-content:center;padding:8.7px 4.5px;font:600 11.2px var(--sf);color:var(--ink)}
+.slot.on{border-color:var(--green);background:var(--fill);color:var(--green)}
+.empty{margin-top:19.9px;font:400 14.6px/20.2px var(--sf);color:var(--gray);text-align:center}
+
+.ft{margin-top:29.8px;padding-top:19.9px;border-top:1px solid var(--line)}
+.ft h4{font:700 16.8px/22.4px var(--sf);color:var(--ink)}
+.ft p{margin-top:5px;font:400 13.4px/17.9px var(--sf);color:var(--gray)}
+.ft button{margin-top:14.9px;min-width:118px;min-height:36px;border:1.5px solid var(--green);border-radius:999px;padding:8px 14px;background:#fff;font:600 14.6px var(--sf);color:var(--green)}
+
+/* language dropdown */
+.dd{position:absolute;left:17.8px;right:17.8px;background:#fff;border:1px solid var(--ddb);border-radius:18px;overflow:hidden;box-shadow:0 12px 24px rgba(17,24,20,.18);z-index:4}
+.dd .h{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--ddd)}
+.dd .h b{font:700 12.5px var(--sf);color:var(--link)} .dd .h span{font:700 12px var(--sf);color:var(--selall)}
+.dd .list{max-height:244px;overflow:hidden}
+.dd .r{display:flex;align-items:center;gap:12px;padding:13px 16px;background:#fff;font:600 14px var(--sf);color:var(--muted)}
+.dd .r.on{background:var(--fill);color:var(--link)}
+.cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--cbb);background:#fff;display:flex;align-items:center;justify-content:center;font:800 12px/13px var(--sf);color:#fff}
+.r.on .cb{border-color:var(--green);background:var(--green)}
+.dd .ap{padding:14px 16px;border-top:1px solid var(--ddd);text-align:center;font:700 13.5px var(--sf);color:var(--green)}
+
+/* confirm sheet */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:5}
+.sh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16.9px 16.9px 0 0;padding:20px 17.8px 58.8px;z-index:6} /* vs(20) + iOS bottom safe area 34 */
+.sh .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17.4px}
+.sh .top b{font:700 17.9px/26.9px var(--sf);color:var(--ink)}
+.sum{border:1px solid var(--line);border-radius:12.7px;overflow:hidden}
+.sum .r{display:flex;justify-content:space-between;gap:13.4px;padding:14.9px 15.6px;font:400 14.6px/20.2px var(--sf);color:var(--gray)}
+.sum .r b{flex:1;text-align:right;font-weight:700;color:var(--ink)}
+.sum hr{border:0;height:1px;background:var(--line);margin:0 15.6px}
+.note{margin-top:14.9px;font:400 14.6px/20.2px var(--sf);color:rgba(0,0,0,.7)}
+.acts{margin-top:22.3px;display:flex;flex-direction:column;gap:9.9px}
+.btn{height:52px;position:relative}
+/* Button default size is small: face min 40, text 14/18; 16px lip pulled up 6 */
+.btn .f{position:relative;z-index:2;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 14px/18px Roboto,var(--sf);letter-spacing:.25px}
+.btn .lip{position:absolute;left:0;right:0;top:34px;height:16px;border-radius:0 0 8px 8px;z-index:1}
+.btn.c .f{background:#299D6B;color:#fff} .btn.c .lip{background:#2A805A}
+.btn.o .f{background:#fff;border:1px solid #299D6B;color:#299D6B} .btn.o .lip{background:#CBF0E0;border:1px solid #299D6B}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#000;z-index:9}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Coach slot booking, as the app builds it today</h1>
+  <p class="lead">An exact copy of <code>CoachAppointmentSlotScreen</code> from MyTatva-RN master (24 Nov 2026). Colours, sizes, spacing and copy come from the code, scaled the way the app scales them on a 390 x 844 phone. The dates follow today, 15 Dec. The times are sample data, because the backend sends them per coach and per day.</p>
+  <div class="row" id="row"></div>
+  <div class="notes">
+    <h2>How it differs from the mock you shared</h2>
+    <ul>
+      <li>The title is never "Mind Coach". A psychologist or success coach is <b>Success Coach</b>; a nutritionist is Diet Coach; a physio is Exercise Coach.</li>
+      <li>The first two date chips read <b>Today</b> and <b>Tmrw</b>, and the date header follows the selected chip.</li>
+      <li>The language picker shows only when no coach is assigned yet. With an assigned coach, the green banner shows instead.</li>
+      <li>The footer is left-aligned, not centred, and the time chips use small 11px text.</li>
+      <li>The banner copy has an em dash; that is the live string, kept as is here.</li>
+    </ul>
+    <h2 style="margin-top:20px">Not copied</h2>
+    <ul>
+      <li>The "nearest date" toast (<code>ConsultationToast</code>) and the Pick a date calendar sheet. I did not read their styles.</li>
+      <li>The status bar and home indicator are generic iOS.</li>
+    </ul>
+  </div>
+</div>
+<script>
+var ARROW='<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9.57 5.93 3.5 12l6.07 6.07M20.5 12H3.67" stroke="#292D32" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var CLOSE='<svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path opacity=".4" d="M28.83 16A12.83 12.83 0 1 1 3.17 16a12.83 12.83 0 0 1 25.66 0Z" fill="#292D32" stroke="#fff"/><path d="m12.2 12.2 7.6 7.6m0-7.6-7.6 7.6" stroke="#F15223" stroke-width="1.6" stroke-linecap="round"/></svg>';
+var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var T=new Date(2026,11,15);
+function dates(sel){var h="";for(var i=0;i<6;i++){var d=new Date(T);d.setDate(T.getDate()+i);
+  var w=i===0?"Today":i===1?"Tmrw":WD[d.getDay()];
+  h+='<div class="dc'+(i===sel?' on':'')+'"><span class="w">'+w+'</span><span class="d">'+d.getDate()+'</span><span class="o"></span></div>';}return h;}
+function head(sel){var d=new Date(T);d.setDate(T.getDate()+sel);var l=sel===0?"Today "+d.getDate():sel===1?"Tmrw "+d.getDate():WD[d.getDay()]+" "+d.getDate();
+  return '<div class="dh"><span class="t">December 2026 · '+l+'</span><span class="a">Pick a date</span></div><div class="strip">'+dates(sel)+'</div>';}
+var P=[["MORNING",["9:00 AM","9:30 AM","10:00 AM","10:30 AM","11:00 AM","11:30 AM"]],["AFTERNOON",["12:30 PM","2:00 PM","3:30 PM"]],["EVENING",["5:00 PM","5:30 PM","6:00 PM","7:30 PM"]]];
+function slots(on){return P.map(function(p){return '<div class="pb"><div class="pl">'+p[0]+'</div><div class="grid">'+p[1].map(function(s){return '<div class="slot'+(s===on?' on':'')+'">'+s+'</div>';}).join("")+'</div></div>';}).join("")+
+  '<div class="ft"><h4>None of these times work for you?</h4><p>Tell us when you\'re free &amp; we\'ll open a slot</p><button>Suggest a slot</button></div>';}
+var BANNER='<div class="banner"><div class="av">HP</div><p>Showing <b>Himval Pandya</b>\'s availability — your Success Coach for this program.</p></div>';
+function lang(open){return '<div class="sl">COACH LANGUAGE</div><div class="lf"><span class="t">English, Hindi +2</span><span class="bd">4 of 4</span><span class="chev'+(open?' up':'')+'"></span></div>';}
+var DD='<div class="dd" style="top:107px"><div class="h"><b>Select languages</b><span>Select all</span></div><div class="list">'+
+  [["English",1],["Hindi",1],["Gujarati",1],["Marathi",1]].map(function(l){return '<div class="r'+(l[1]?' on':'')+'"><span class="cb">'+(l[1]?'✓':'')+'</span>'+l[0]+'</div>';}).join("")+
+  '</div><div class="ap">Apply</div></div>';
+function sheet(lang,note){return '<div class="ov"></div><div class="sh"><div class="top"><b>Confirm your appointment</b>'+CLOSE+'</div><div class="sum">'+
+  '<div class="r">When<b>Tue, 15 Dec · 5:30 PM</b></div><hr><div class="r">Consultation<b>Success Coach · 30 min</b></div>'+
+  (lang?'<hr><div class="r">Language<b>English, Hindi, Gujarati, Marathi</b></div>':'')+'</div>'+
+  (note?'<p class="note">We’ll assign an available Success Coach the moment you confirm. They stay your Success Coach for the rest of the program.</p>':'')+
+  '<div class="acts"><div class="btn c"><div class="f">Confirm booking</div><div class="lip"></div></div><div class="btn o"><div class="f">Pick another time</div><div class="lip"></div></div></div></div>';}
+function phone(inner,over){return '<div class="ph"><div class="sb">9:41<i>●●● ◔ ▭</i></div><div class="hd"><span class="l">'+ARROW+'Success Coach</span><span class="r">Refresh</span></div><div class="body">'+inner+'</div>'+(over||"")+'<div class="home"></div></div>';}
+var S=[
+  ["1. Coach assigned","Opened from your coach's card. The banner replaces the language picker. Today is selected.",phone(BANNER+head(0)+slots())],
+  ["2. No coach assigned yet","The language picker shows instead of the banner. The languages come from the backend; all are selected by default.",phone(lang()+head(0)+slots())],
+  ["3. Language menu open","Tap the picker. The menu drops under it, full width, with Select all and Apply.",phone(lang(true)+head(0)+slots()+DD)],
+  ["4. Tap a time, coach assigned","The time turns green and the confirm sheet opens. No Language row and no note.",phone(BANNER+head(0)+slots("5:30 PM"),sheet(false,false))],
+  ["5. Tap a time, no coach yet","Adds the Language row and the note that a coach will be assigned.",phone(lang()+head(0)+slots("5:30 PM"),sheet(true,true))],
+  ["6. A day with no slots","The footer is hidden when there are no times.",phone(BANNER+head(2)+'<p class="empty">Looks like there are no slots available, please check for a different date.</p>')]
+];
+document.getElementById("row").innerHTML=S.map(function(s){return '<div class="cell">'+s[2]+'<p class="cap"><b>'+s[0]+'</b>'+s[1]+'</p></div>';}).join("");
+</script>
+</body>
+</html>
