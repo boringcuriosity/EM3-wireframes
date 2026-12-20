@@ -137,7 +137,7 @@
     var br = Object.keys(M.S.br || {}).some(function (k) { return M.S.br[k]; });
     if (br && !coinDay && d > 0 && window.MD_COINS && window.GFFlipcoin) window.GFFlipcoin.show();
     coinDay = coinDay || br;
-    clearTimeout(t); t = setTimeout(function () { say(d, n); if (window.MVMEDAL) window.MVMEDAL(); }, 2400);
+    clearTimeout(t); t = setTimeout(function () { say(d, n); if (window.MVMEDAL) window.MVMEDAL(); }, 2400 + (d > 0 && window.MDWIN_HOLD ? window.MDWIN_HOLD() : 0));   /* after a full moment, the line waits for the score to climb first */
   }
   function tiles() {
     if (!window.paintMacros) return;

@@ -57,8 +57,19 @@
   /* ---------- the moment, merged while it shows ---------- */
   var live = null, held = null;
   var real = window.setHeroScore;
+  /* as Eat and Move (20 Dec, Shaheer): behind a full-screen moment the score waits; when the moment lifts, the page is
+     already back at the top and the score climbs in view. pend holds the latest score and the gain summed over the moment */
+  var FULL = /[j-v]/.test(V), pend = null;
+  function release() {
+    if (!pend) return; var p = pend; pend = null;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setTimeout(function () { real(p.n, p.d); }, 120);
+  }
+  MD.winRelease = release;
+  window.MDWIN_HOLD = function () { return FULL ? 3800 : 0; };   /* rhythm.js waits this long more before the line under the score changes */
   if (real) window.setHeroScore = function (n, d) {
-    real.apply(this, arguments);
+    if (FULL && d > 0) pend = { n: n, d: (pend ? pend.d : 0) + d }; else if (pend) pend.n = n; else real.apply(this, arguments);
+    if (FULL && d > 0) setTimeout(function () { if (!live && !held) release(); }, 9000);   /* a moment that never drew (background tab) still lets the score through */
     if (!(d > 0)) return;
     var cause = MD.cause || "any";
     if (live && live.add) return live.add(d, cause, n);
@@ -323,9 +334,9 @@
     document.body.appendChild(lay);
     var cv = lay.querySelector("canvas"), x = cv.getContext("2d"), W = c.width, H = innerHeight, DPR = Math.min(devicePixelRatio || 1, 2);
     cv.width = W * DPR; cv.height = H * DPR; x.scale(DPR, DPR);
-    /* the lotus versions (17 Nov, Shaheer): fast. The whole arrival is drawn on a clock sped up so it lands in about 0.4 s, the
-       number counts up in 0.3 s, it holds about 1.1 s and leaves in 0.3 s, on Momentum's end screen (layout B) */
-    var LOTUS = /[stuv]/.test(kind), ARRIVE = .4;
+    /* the lotus versions (17 Nov, Shaheer): the whole arrival is drawn on a clock sped up so it lands in about 1.2 s, the
+       number counts up in 0.8 s, it holds about 1.2 s and leaves in 0.6 s, on Momentum's end screen (layout B). Slowed 20 Dec from 0.4 / 0.3 / 1.1 / 0.3 */
+    var LOTUS = /[stuv]/.test(kind), ARRIVE = 1.2;   /* slowed 20 Dec (Shaheer): was .4 */
     m.count = MD.batch || 1; MD.batch = 0;   /* a log from the bar (tray.js) says how many it held */
     var B = { x: cl(o.x - c.left, 0, W), y: cl(o.y, 0, H) };
     /* a bloom from a tick near the edge would open lopsided, so S and V open halfway between the tick and the middle */
@@ -466,8 +477,8 @@
       ct.style.opacity = w > 0 ? 1 : 0;
       var d = ct.querySelector(".rw-gwd"); d.style.transform = "scale(" + eOut(seg(w, 0, .3)) + ")";
       tk.style.strokeDashoffset = 24 * (1 - eOut(seg(w, .15, .4)));
-      [[ct.querySelector(".rw-gwp"), 0], [ct.querySelector(".rw-gwn"), LOTUS ? .06 : .12], [ln, LOTUS ? .14 : .3]].forEach(function (q) { var k = eOut(seg(w, q[1], q[1] + (LOTUS ? .25 : .45))); q[0].style.opacity = k; q[0].style.transform = "translateY(" + (1 - k) * 12 + "px)"; });
-      var kk = LOTUS ? eOut(seg(clock / 1000 - cAt, 0, .3)) : eOut(seg(clock / 1000 - cAt, .1, .9)); num.textContent = Math.round(mix(from, m.d, kk));
+      [[ct.querySelector(".rw-gwp"), 0], [ct.querySelector(".rw-gwn"), LOTUS ? .12 : .12], [ln, LOTUS ? .28 : .3]].forEach(function (q) { var k = eOut(seg(w, q[1], q[1] + (LOTUS ? .45 : .45))); q[0].style.opacity = k; q[0].style.transform = "translateY(" + (1 - k) * 12 + "px)"; });
+      var kk = LOTUS ? eOut(seg(clock / 1000 - cAt, 0, .8)) : eOut(seg(clock / 1000 - cAt, .1, .9)); num.textContent = Math.round(mix(from, m.d, kk));
     }
     var wAt = null, cAt = 0;
     function frame(now) {
@@ -478,16 +489,16 @@
       x.clearRect(0, 0, W, H);
       if (RM) cover(0); else DRAW[kind](t * SPD);
       if (t >= COVER) { if (wAt == null) { wAt = t; cAt = t; buzz(); } content(t - wAt); }
-      if (exitAt != null) { var e = (now - exitAt) / 1000; var EX = LOTUS ? .3 : .55; lay.style.opacity = 1 - eIO(seg(e, .02, EX)); if (e > EX + .05) { alive = false; lay.remove(); return; } }
+      if (exitAt != null) { var e = (now - exitAt) / 1000; var EX = LOTUS ? .6 : .55; lay.style.opacity = 1 - eIO(seg(e, .02, EX)); if (e > EX + .05) { alive = false; lay.remove(); return; } }
       requestAnimationFrame(frame);
     }
     if (RM) { anim(lay, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: SOFT }); }
     requestAnimationFrame(function () { requestAnimationFrame(frame); });
-    var gone = false, close = function () { if (gone) return; gone = true; live = null; exitAt = performance.now(); };
+    var gone = false, close = function () { if (gone) return; gone = true; live = null; exitAt = performance.now(); release(); };   /* the moment lifts: back at the top, the score climbs */
     lay.addEventListener("click", close);
     /* a gain while it is open counts on from where the number is */
     var tm = null, ends = function (ms) { clearTimeout(tm); tm = setTimeout(close, ms); };
-    var HOLD = LOTUS ? (COVER + .3) * 1000 + 1100 : (COVER + .9) * 1000 + 2600;
+    var HOLD = LOTUS ? (COVER + .8) * 1000 + 1200 : (COVER + .9) * 1000 + 2600;   /* lotus: was (COVER + .3) s + 1.1 s */
     ends(HOLD);
     return { add: function (d, cause, n) { from = +num.textContent || 0; m.d += d; m.count++; m.n = n; if (cause !== m.cause) m.cause = cause; words(); if (wAt != null) cAt = clock / 1000 - (LOTUS ? 0 : .1); quietUntil = performance.now() + 900; ends(HOLD); } };
   }
