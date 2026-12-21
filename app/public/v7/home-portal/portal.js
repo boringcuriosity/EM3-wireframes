@@ -71,7 +71,7 @@
     wave: function (el) {
       el.style.opacity = 1;
       [].forEach.call(el.querySelectorAll('.np-c'), function (c, i) {
-        c.animate([{ opacity: 0, transform: 'translateY(18px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 620, delay: i * 16, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
+        c.animate([{ opacity: 0, transform: 'translateY(18px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 480, delay: i * 8, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
       });
     },
     ink: function (el) { el.animate([{ opacity: 0, filter: 'blur(16px)', letterSpacing: '2px' }, { opacity: 1, filter: 'blur(0)', letterSpacing: '-.2px' }], { duration: 1000, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' }); }
@@ -87,9 +87,9 @@
       pic.animate([{ opacity: 0, transform: 'scale(.82) translateY(6px)', filter: 'blur(6px) drop-shadow(0 6px 14px rgba(0,0,0,.45))' }, { opacity: 1, transform: 'none', filter: 'blur(0) drop-shadow(0 6px 14px rgba(0,0,0,.45))' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
     };
     if (first || RM) return put();
-    qEl.animate([{ opacity: 1 }, { opacity: 0, filter: 'blur(6px)' }], { duration: 240, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
-    pic.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9)' }], { duration: 240, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
-    setTimeout(put, 250);
+    qEl.animate([{ opacity: 1 }, { opacity: 0, filter: 'blur(6px)' }], { duration: 160, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
+    pic.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9)' }], { duration: 160, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
+    setTimeout(put, 170);
   }
 
   function pick(i) {
@@ -172,9 +172,9 @@
     c.globalAlpha = 1;
   };
   /* one orb at x, y with radius r and opacity a; tiny ones draw as plain dots. Crossfades pillar colours */
-  P.orb = function (c, x, y, r, a, light) {
+  P.orb = function (c, x, y, r, a, light, mk) {   /* mk: this orb's own colour mix, so a variant can sweep the new colour through its orbs */
     if (a <= .01 || r < .3) return;
-    var k = S.mix, A = PIL[S.act], B = PIL[S.from];
+    var k = mk == null ? S.mix : mk, A = PIL[S.act], B = PIL[S.from];
     if (r < 2.2) {
       c.fillStyle = 'rgb(' + lerp(light ? B.a : B.b, light ? A.a : A.b, k).join(',') + ')';
       c.globalAlpha = a * (light ? .7 : .6); c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); c.globalAlpha = 1; return;
@@ -199,7 +199,7 @@
         if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
         var dt = Math.max(0, (now - last) / 1000); last = now; S.pulse *= Math.exp(-dt * 1.6);
         c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-        v.draw(c, { w: w, h: h, t: RM ? 4 : (now - S.t0) / 1000, pulse: S.pulse, light: !!v.light, score: PIL[S.from].score + (PIL[S.act].score - PIL[S.from].score) * S.mix,
+        v.draw(c, { w: w, h: h, t: RM ? 4 : (now - S.t0) / 1000, pulse: S.pulse, mix: S.mix, light: !!v.light, score: PIL[S.from].score + (PIL[S.act].score - PIL[S.from].score) * S.mix,
           col: lerp(PIL[S.from].a, PIL[S.act].a, S.mix), col2: lerp(PIL[S.from].b, PIL[S.act].b, S.mix) });   /* the pillar's main and light colours, 0-255 */
         if (!RM) requestAnimationFrame(frame);
       })(last);

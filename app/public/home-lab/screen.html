@@ -2992,6 +2992,12 @@ window.LAB = {
     if (a.kind === 'noplanlog') { location.href = PAGE.eat.replace('?from=home', '?state=noplanempty&spot=bf&from=home'); return; }
     const part = a.part || partOf(MEALS.find(m => m.id === a.blk).from);
     fold[part] = false; open[a.blk] = true; render();
+    // day parts as tabs (D): the card lives in its part's tab, so switch to that tab first and scroll once it has slid in
+    const tab = document.body.dataset.ptv === 'd' && document.body.dataset.psel !== part && root.querySelector(`[data-ptab="${part}"]`);
+    if (tab) { tab.click(); return setTimeout(() => spotTo(a), 420); }
+    spotTo(a);
+  }
+  function spotTo(a) {
     const el = root.querySelector(`[data-blk="${a.blk}"]`)?.closest('.blk'); if (!el) return;
     const head = (document.querySelector('.top')?.offsetHeight || 0) + (document.querySelector('.folders')?.offsetHeight || 0) + 70;
     const y = el.getBoundingClientRect().top + scrollY - head;

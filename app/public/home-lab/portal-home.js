@@ -25,7 +25,7 @@
   function ask(i, text, end, nopic) {
     if (text === lastQ) return; lastQ = text;
     if (first || !window.PORTAL.ask) { first = false; return window.PORTAL.ask(i, text, end, nopic); }
-    setTimeout(function () { window.PORTAL.ask(i, text, end, nopic); }, 2400);   // after a log: the score climbs first, then the next action arrives
+    setTimeout(function () { window.PORTAL.ask(i, text, end, nopic); }, 1400);   // after a log: the score climbs first, then the next action arrives (quicker, 21 Dec)
   }
   // The questions, from the Hero logic doc (home-lab/hero-logic.html): each meal and each part of the day has a pool,
   // one is picked at random once a day and kept for the day. The day done: one of seven lines, no pictogram, no button.
