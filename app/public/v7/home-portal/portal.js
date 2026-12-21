@@ -18,7 +18,7 @@
     { name: 'Mind', pic: '/v7/home-portal/img/mind.png', href: '/v7/mind/index.html', q: 'Ready to slow the afternoon down?', score: 49, a: hex('#CDA935'), b: hex('#FDE8A4'), css: '#FDE8A4', tint: '#FFFBEE',
       orb: { '#246649': '#A68A2D', '#79CCA8': '#F9DD80', '#ABE6CC': '#FDE8A4', '#59B38C': '#E7C144', '0.160784 0 0 0 0 0.615686 0 0 0 0 0.419608': '0.906 0 0 0 0 0.757 0 0 0 0 0.267' } }
   ];
-  var PH = 216;
+  var PH = +(document.getElementById('np-slot') || {dataset:{}}).dataset.ph || 216;   /* a page can ask for a shorter hero (data-ph), e.g. with no score row */
 
   var $ = function (id) { return document.getElementById('np-' + id); };
   var slot = $('slot'), portal = $('portal'), qEl = $('q'), pic = $('pic'), go = $('go');

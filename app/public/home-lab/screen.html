@@ -2150,6 +2150,34 @@ html.bare { --gf-status-h: 12px; } html.bare .gf-status { height: 12px !importan
     transition: background-color .25s var(--glide), border-color .25s var(--glide), color .25s var(--glide); }
   html body[data-ver="new"] #chips .chip[aria-selected="true"] { background: #fff; border: 1px solid #5DBB8F; color: #299D6B; font-weight: 500; }
   html body[data-ver="new"] #chips .nb1 { right: -4px; top: -4px; }
+
+  /* ?em3t=1: Eat, Move, Mind as score tiles that are the tabs; the chosen one opens into its list with View details on top (21 Dec) */
+  html body[data-em3t] .ptab.t3 { position: relative; overflow: hidden; height: 54px; flex-direction: row; align-items: flex-start; justify-content: flex-start; padding: 10px 12px 0; }   /* short: the name top left, the score rising as a half orb from the bottom right */
+  html body[data-em3t].ptstuck .ptab.t3 { height: 40px; align-items: center; justify-content: center; padding: 0 12px; }
+  .ptab.t3.p-eat { --o1: #A6E5C9; --o2: #299D6B; --oglow: rgba(41,157,107,.35); }
+  .ptab.t3.p-move { --o1: #A4BCFD; --o2: #444CE7; --oglow: rgba(68,76,231,.32); }
+  .ptab.t3.p-mind { --o1: #F7E3A1; --o2: #CDA935; --oglow: rgba(205,169,53,.4); }
+  .ptab.t3 .t3l { text-align: left; font: 600 13px/18px Roboto, sans-serif; color: #101828; }
+  html body[data-em3t].ptstuck .ptab.t3 .t3l { text-align: center; }
+  /* the score: the EM3 tile's own orb (white Cloud Drop bubble, the pillar's glow round it as far as the score) */
+  .ptab.t3 .t3o { position: absolute; right: 2px; bottom: -28px; display: flex; justify-content: center; margin: 0; pointer-events: none; transition: opacity .25s var(--glide), transform .35s var(--glide); }
+  .ptab.t3 .t3o .e3v-g { --gs: 72px; --bub: 50px; }
+  .ptab.t3 .t3o .e3v-in { place-items: start center; padding-top: 21px; }   /* the number sits in the visible top half */
+  .ptab.t3 .t3o .e3v-in .pct { font-size: 15px; line-height: 18px; }
+  .ptab.t3 .t3o .e3v-in .pct small { font-size: 8px; }
+  html body[data-em3t].ptstuck .ptab.t3 .t3o { display: none; }   /* sticky: names only, no scores */
+  /* the chosen tile: a border that glows in the pillar's colour at the top and fades into the list below */
+  html body[data-em3t] .ptab.t3[aria-selected="true"] { border: 1.5px solid transparent; border-bottom: 0;
+    background: linear-gradient(180deg, var(--c100) 0%, var(--c50) 100%) padding-box, linear-gradient(180deg, var(--o2) 0%, var(--o1) 45%, rgba(255,255,255,0) 100%) border-box;
+    box-shadow: 0 -8px 18px -12px var(--oglow); }
+  html body[data-em3t] .td .part { --flow: var(--c50); }
+  html body[data-em3t] .td .part::before { background: linear-gradient(180deg, var(--flow) 0%, var(--flow) 40%, rgba(255,255,255,0) 100%); }
+  html body[data-em3t] .td .part .phd { display: none; }
+  /* View details: the house secondary button (white, green outline, the green ledge under it) */
+  .t3go { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px; margin: 12px 0 22px; border: 0; border-radius: 12px; background: #fff; color: #299D6B; font: 700 15px/1 Roboto, sans-serif; box-shadow: inset 0 0 0 1px #299D6B, 0 5px 0 #CBF0E0; cursor: pointer; transition: transform .2s ease-out, box-shadow .2s ease-out; }
+  .t3go:active { transform: translateY(5px); box-shadow: inset 0 0 0 1px #299D6B, 0 0 0 #CBF0E0; }
+  .t3go svg { width: 18px; height: 18px; }
+  #pt-eat { --c50:#F3FCF8; --c100:#E6FAF1; --c800:#246649; } #pt-move { --c50:#EEF4FF; --c100:#E0EAFF; --c800:#2D31A6; } #pt-mind { --c50:#FFFBEE; --c100:#FEF6DC; --c800:#826E2D; }
 </style>
 <script src="slide.js"></script>
 </head>
@@ -2538,7 +2566,7 @@ window.LAB = {
     { key: 'lv', label: 'Live Sessions card', choices: [['', 'Upcoming (default)'], ['lv=live', 'Live now']] },
     { key: 'mst', label: 'More page', choices: [['', 'First time (default)'], ['mst=used', 'After first use']] },
     { key: 'rec', label: 'Records stored (More)', choices: [['', 'None yet, or 4 after first use (default)'], ['rec=1', '1 record'], ['rec=4', '4 records'], ['rec=12', '12 records']] },
-    { key: 'tg', label: 'Today tabs by', choices: [['', 'Parts of the day (default)'], ['tg=pillar', 'Eat, Move, Mind']] },
+    { key: 'tg', label: 'Today tabs by', choices: [['', 'Parts of the day (default)'], ['tg=pillar', 'Eat, Move, Mind'], ['em3t=1', 'Eat, Move, Mind, score inline']] },
     { key: 'pts', label: 'Day tab look (Today)', choices: [
       ['', 'R. Indigo arch that flows into the list (default)'], ['pts=d', 'D. Golden fade folders'], ['pts=f', 'F. Underline row'], ['pts=l', 'L. Gold arches, joined to the list'],
       ['pts=m', 'M. Gold folder that flows into the list'], ['pts=n', 'N. Gold arch that flows into the list'], ['pts=q', 'Q. Gold spotlight from the chosen tab'], ['pts=o', 'O. Each part pours its own sky, from the chosen tab'], ['pts=p', 'P. Underline with a gold glow'] ] },
@@ -2756,7 +2784,7 @@ window.LAB = {
     move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path class="b" d="M12 2.8c.8 3.6 6 5.7 6 11.2a6 6 0 0 1-12 0c0-2.8 1.6-4.3 2.8-6 .7 1.6 1.7 2.4 2.9 1.8-.9-2.3-.6-4.6.3-7z"/></svg>',
     mind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path class="b" d="M12 5c2 1.9 3 4.4 3 7s-1.2 4.4-3 5.5c-1.8-1.1-3-3-3-5.5S10 6.9 12 5z"/><path d="M9.3 9.4C7.2 9 5.2 9.6 3.6 10.5c.4 3.7 3.7 6.8 8.4 7.1M14.7 9.4c2.1-.4 4.1.2 5.7 1.1-.4 3.7-3.7 6.8-8.4 7.1M5 20.5h14"/></svg>',
   };
-  const BYPILLAR = () => document.body.dataset.ptv === 'd' && new URLSearchParams(location.search).get('tg') === 'pillar';
+  const BYPILLAR = () => document.body.dataset.ptv === 'd' && (new URLSearchParams(location.search).get('tg') === 'pillar' || new URLSearchParams(location.search).get('em3t') === '1');
   const PNAME = Object.fromEntries(PARTS.map(([k, n]) => [k, n]));
   const fmt = m => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
   const f = (n, unit, k, pr, c, fa) => ({ n, unit, k, kc: Math.round((pr * 4 + c * 4 + fa * 9) * k) });
@@ -2993,7 +3021,8 @@ window.LAB = {
     const part = a.part || partOf(MEALS.find(m => m.id === a.blk).from);
     fold[part] = false; open[a.blk] = true; render();
     // day parts as tabs (D): the card lives in its part's tab, so switch to that tab first and scroll once it has slid in
-    const tab = document.body.dataset.ptv === 'd' && document.body.dataset.psel !== part && root.querySelector(`[data-ptab="${part}"]`);
+    const k = root.querySelector(`[data-blk="${a.blk}"]`)?.closest('.part')?.dataset.part;   // the tab that holds the card: a part of the day, or Eat, Move, Mind
+    const tab = document.body.dataset.ptv === 'd' && k && document.body.dataset.psel !== k && root.querySelector(`[data-ptab="${k}"]`);
     if (tab) { tab.click(); return setTimeout(() => spotTo(a), 420); }
     spotTo(a);
   }
@@ -3220,7 +3249,9 @@ window.LAB = {
     h += `<div class="dayhd"><b>Today</b><span class="dring">${done} of ${total} done</span></div>`;
     const tabs = [], at = h.length;
     const TABS1 = document.body.dataset.ptv === 'd';   // D: tabs only, one part of the day at a time, no folding
-    const BYP = TABS1 && new URLSearchParams(location.search).get('tg') === 'pillar';   // ?tg=pillar: the tabs are Eat, Move, Mind, each with only its own cards through the day
+    const EM3T = new URLSearchParams(location.search).get('em3t') === '1';   // ?em3t=1: the hero loses its score row; Eat, Move, Mind become score tiles that are also the tabs
+    const BYP = TABS1 && (EM3T || new URLSearchParams(location.search).get('tg') === 'pillar');
+    if (EM3T) document.body.dataset.em3t = '1'; else delete document.body.dataset.em3t;   // ?tg=pillar: the tabs are Eat, Move, Mind, each with only its own cards through the day
     const GROUPS = [['eat', 'Eat', 'Your meals today'], ['move', 'Move', 'Your moves today'], ['mind', 'Mind', 'Your mind practices today']].filter(([k]) => plans.has(k));
     if (BYP) document.body.dataset.tg = 'pillar'; else delete document.body.dataset.tg;
     if (BYP && !GROUPS.some(([k]) => k === document.body.dataset.psel)) document.body.dataset.psel = GROUPS[0][0];
@@ -3228,8 +3259,10 @@ window.LAB = {
     if (BYP) h += GROUPS.map(([k, name, win]) => {
       const body = PARTS.map(([pk]) => blocks(pk, k)).join(''); if (!body) return '';
       const mine = TK.filter(x => x.p === k), d = mine.filter(x => x.done).length;
-      tabs.push(`<button class="ptab" role="tab" data-ptab="${k}" data-k="${k}" aria-selected="${document.body.dataset.psel === k}"><i class="pic pg" aria-hidden="true"><img src="${PIC[k]}" alt=""></i><span class="pn">${name}</span></button>`);
-      return `<section class="part" id="pt-${k}" data-part="${k}" data-open="true"><button class="phd" data-fold="${k}" aria-expanded="true"><span class="nm"><b>${name}</b><span class="win">${win}</span></span><span class="cnt">${d} of ${mine.length}</span><i class="chev"></i></button>
+      const sc = (PILL.find(x => x[0] === k) || [])[2];
+      tabs.push(EM3T ? `<button class="ptab t3 p-${k}" role="tab" data-ptab="${k}" data-k="${k}" aria-selected="${document.body.dataset.psel === k}"><span class="t3l">${name}</span><span class="e3v t3o"><span class="e3v-g">${e3vGauge(k, sc, E3G[E3V] || E3G.f)}<img class="e3v-bub" src="a/e3v-bubble.png" alt=""><span class="e3v-in"><span class="pct">${sc}<small>%</small></span></span></span></span></button>`
+        : `<button class="ptab" role="tab" data-ptab="${k}" data-k="${k}" aria-selected="${document.body.dataset.psel === k}"><i class="pic pg" aria-hidden="true"><img src="${PIC[k]}" alt=""></i><span class="pn">${name}</span></button>`);
+      return `<section class="part" id="pt-${k}" data-part="${k}" data-open="true">${EM3T ? `<button class="t3go" data-pillar="${k}">View ${name} details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>` : ''}<button class="phd" data-fold="${k}" aria-expanded="true"><span class="nm"><b>${name}</b><span class="win">${win}</span></span><span class="cnt">${d} of ${mine.length}</span><i class="chev"></i></button>
         <div class="prows"><div>${body}</div></div></section>`;
     }).join('');
     else h += PARTS.map(([k, name, a, b, win]) => {

@@ -15,6 +15,7 @@
   var hide = d.createElement('style'); hide.textContent = '#todo .hscene, #todo .fh, #todo .vStrip, .hscene, .ashp { display: none !important; }'; d.head.appendChild(hide);
 
   var slot = d.createElement('div'); slot.className = 'np-slot' + (full ? ' np-full' : '') + (cta ? ' np-cta-' + cta : ''); slot.id = 'np-slot';
+  if (q.get('em3t') === '1') { slot.classList.add('np-noscores'); slot.dataset.ph = 150; }   // Eat, Move, Mind live in the tiles below: the hero drops its score row and gets shorter
   slot.style.margin = full ? '-4px -16px 10px' : '12px 0 10px';   // full width: flush under the Today, Program, Devices tabs
   slot.innerHTML = '<div class="np-portal" id="np-portal"><div class="np-win" id="np-win"><canvas id="np-gl"></canvas></div>' +
     '<div class="np-body"><img class="np-pic" id="np-pic" src="' + BASE + 'img/eat.png" alt="">' +
