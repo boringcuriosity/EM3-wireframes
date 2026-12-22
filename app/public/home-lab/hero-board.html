@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today hero board</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  The Today hero on the real Home lab screen, phones side by side (22 Dec).
+  ?set=compare (default): before and after, today's hero and tiles vs the Spiral portal.
+  ?set=iterations: every version of the new hero that the sidebar's "Today: hero" offers.
+  Each phone is screen.html with one flag, nothing is injected.
+-->
+<style>
+  body{margin:0;background:#f2f4f7;font-family:Roboto,system-ui,sans-serif;color:#101828;letter-spacing:.2px}
+  header{max-width:1320px;margin:0 auto;padding:40px 24px 8px}
+  h1{font-size:28px;line-height:34px;margin:0}
+  header p{max-width:780px;font-size:15px;line-height:24px;color:#475467;margin:10px 0 0}
+  nav{display:flex;gap:8px;margin-top:16px}
+  nav a{height:36px;padding:0 14px;display:flex;align-items:center;border-radius:10px;border:1px solid #d0d5dd;background:#fff;font:500 13px Roboto,sans-serif;color:#344054;text-decoration:none}
+  nav a[aria-current]{background:#101828;border-color:#101828;color:#fff}
+  .grid{max-width:1320px;margin:0 auto;padding:24px 24px 64px;display:flex;flex-wrap:wrap;gap:48px 40px;justify-content:center}
+  figure{margin:0;width:390px}
+  .ph{position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;background:#fff;box-shadow:0 0 0 11px #101828,0 0 0 13px #344054,0 40px 70px -24px rgba(16,24,40,.5)}
+  iframe{width:390px;height:844px;border:0;display:block}
+  figcaption{margin-top:28px;display:flex;align-items:flex-start;gap:12px}
+  figcaption div{flex:1}
+  figcaption b{display:flex;align-items:center;gap:8px;font-size:16px;line-height:22px}
+  figcaption em{font-style:normal;font:600 11px/18px Roboto,sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:0 8px;border-radius:6px;background:#e6faf1;color:#2a805a}
+  figcaption em.was{background:#e4e7ec;color:#475467}
+  figcaption span{display:block;font-size:13px;line-height:19px;color:#667085;margin-top:2px}
+  figcaption a{flex:none;display:flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;border:1px solid #d0d5dd;background:#fff;font:500 13px Roboto,sans-serif;color:#344054;text-decoration:none}
+  figcaption a:hover{background:#f9fafb}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="t"></h1>
+  <p id="d"></p>
+  <nav><a href="?set=compare">Old vs new</a><a href="?set=iterations">New hero iterations</a></nav>
+</header>
+<div class="grid" id="g"></div>
+<script>
+  var BASE = 'screen.html?prog=diabetes&plans=eat,move,mind&nxs=lab:booked,doc:booked,coach:booked&tab=today';
+  var SETS = {
+    compare: { t: 'Today hero: old vs new', d: 'The same user and moment on Today. Left, today’s hero with the Eat, Move, Mind tiles under it. Right, the next action portal with the scores inside it.',
+      v: [['nph=off', 'Today’s hero and Eat, Move, Mind tiles', 'The hero card, then the three score tiles below', 'was'],
+          ['', 'Next action portal: Spiral', 'One dark card: the next action, then Eat, Move, Mind scores', 'now']] },
+    iterations: { t: 'Today hero: new iterations', d: 'Every version of the next action portal, on the real Today screen. Spiral is the default.',
+      v: [['nph=liquid', 'Liquid', 'A liquid glow, inset card'],
+          ['nph=liquid-full', 'Liquid, full width', 'A liquid glow, edge to edge'],
+          ['nph=orbdrift', 'Constellation', 'Pearls drift and link like stars'],
+          ['', 'Spiral', 'The default: pearls wind out along a golden spiral', 'now'],
+          ['nph=orbspiral-light', 'Spiral, light', 'The same Spiral on the pillar\u2019s palest tint']] }
+  };
+  var key = new URLSearchParams(location.search).get('set'), S = SETS[key] || SETS.compare;
+  document.getElementById('t').textContent = S.t; document.getElementById('d').textContent = S.d;
+  document.querySelectorAll('nav a').forEach(function (a) { if (a.getAttribute('href') === '?set=' + (SETS[key] ? key : 'compare')) a.setAttribute('aria-current', 'page'); });
+  var g = document.getElementById('g');
+  S.v.forEach(function (v) {
+    var src = BASE + (v[0] ? '&' + v[0] : ''), tag = v[3] === 'was' ? ' <em class="was">Old</em>' : v[3] === 'now' ? ' <em>New</em>' : '';
+    var f = document.createElement('figure');
+    f.innerHTML = '<div class="ph"><iframe loading="lazy" title="' + v[1] + '"></iframe></div><figcaption><div><b>' + v[1] + tag + '</b><span>' + v[2] + '</span></div>' +
+      '<a target="_blank" rel="noopener" href="index.html?' + src.split('?')[1] + '">Open in lab</a></figcaption>';
+    f.querySelector('iframe').src = src; g.appendChild(f);
+  });
+</script>
+</body>
+</html>

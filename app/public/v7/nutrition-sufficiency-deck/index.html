@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nutrition Sufficiency</title>
+<!-- The story of the Eat score for everyone: what it is, how the coach builds it, how eating moves it, how coaches read it.
+     Logic behind every claim: v7/score-logic.md and v7/sufficiency-sandbox.html (per meal, macro marks, buffer, floor, meal share).
+     No numbers or formulas on the slides on purpose; the rules are told in plain words. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="../icons/glyph-masks.css">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Roboto:wght@400;500;700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#101828; --body:#344054; --g600:#475467; --g500:#667085; --g400:#98A2B3; --g200:#EAECF0; --g100:#F2F4F7; --g50:#F9FAFB;
+    --b600:#299D6B; --b700:#2A805A; --b800:#246649; --b200:#CBF0E0; --b100:#E6FAF1; --b50:#F3FCF8;
+    --ind:#444CE7; --ind8:#2D31A6; --ind2:#C7D7FE; --ind1:#E0EAFF; --ind05:#EEF4FF; --ind025:#F5F8FF;
+    --gold:#E7C144; --gold8:#A68A2D; --gold1:#FFF8E0; --gold05:#FFFBEE;
+    --red:#D92D20; --red1:#FEE4E2; --red05:#FEF3F2; --amber:#DC6803; --amber1:#FEF0C7;
+    --ease:cubic-bezier(.33,1,.68,1); }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; background:#fff; color:var(--ink); font-family:Manrope, system-ui, sans-serif; overflow:hidden; }
+  .stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:center; }
+  .slide { position:absolute; inset:0; padding:110px 140px; opacity:0; pointer-events:none; transition:opacity .6s var(--ease); overflow:hidden; }
+  .slide.on { opacity:1; pointer-events:auto; }
+  .slide:not(.cover):not(.ch):not(.close) { display:flex; flex-direction:column; justify-content:center; }   /* content sits in the middle of the slide, not hanging from the top */
+  .reveal { opacity:0; transform:translateY(24px); }
+  .slide.on .reveal { opacity:1; transform:none; transition:opacity .9s var(--ease), transform .9s var(--ease); transition-delay:var(--d,0s); }
+  .eyebrow { font-size:22px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--b600); }
+  .h2 { margin-top:16px; font-size:72px; line-height:1.05; font-weight:800; letter-spacing:-2px; }
+  .h2 em, .it { font:italic 700 78px/1 "Playfair Display", serif; color:var(--b600); letter-spacing:-1px; }
+  .h2 em.ind { color:var(--ind); } .h2 em.red { color:var(--red); }
+  .lede { margin-top:22px; max-width:1100px; font-size:30px; line-height:1.45; font-weight:600; color:var(--g600); }
+  .lede b { color:var(--ink); }
+  .ns { font-weight:800; color:var(--ink); white-space:nowrap; }
+  .sc { position:absolute; inset:0; z-index:-1; background-size:cover; background-position:right bottom; opacity:.55; -webkit-mask-image:linear-gradient(90deg, transparent 30%, #000 75%); mask-image:linear-gradient(90deg, transparent 30%, #000 75%); }
+
+  /* the score orb: a 270 degree track, a green arc, a soft white centre with the number */
+  .orb { position:relative; width:var(--s,420px); height:var(--s,420px); }
+  .orb svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .orb .trk { fill:none; stroke:var(--g100); stroke-linecap:round; }
+  .orb .arc { fill:none; stroke:url(#gArc); stroke-linecap:round; transition:stroke-dashoffset 1.8s var(--ease) .3s; }
+  .orb .core { position:absolute; inset:20%; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff 0%, #fff 45%, var(--b50) 100%); box-shadow:0 30px 60px -24px rgba(41,157,107,.45), inset 0 -8px 24px rgba(41,157,107,.08); display:grid; place-items:center; text-align:center; }
+  .orb .core b { display:block; font-size:calc(var(--s,420px) * .24); line-height:1; font-weight:800; letter-spacing:-3px; }
+  .orb .core b sup { font-size:.35em; font-weight:700; color:var(--g500); vertical-align:.9em; margin-left:2px; letter-spacing:0; }
+  .orb .core small { display:block; margin-top:6px; font-size:calc(var(--s,420px) * .05); font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--b600); }
+
+  /* ---------- 1 cover ---------- */
+  .cover { display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:40px; }
+  .cover .logo { height:60px; display:block; margin-bottom:64px; }
+  .cover h1 { font-size:128px; line-height:.95; font-weight:800; letter-spacing:-4px; }
+  .cover h1 em { display:block; font:italic 700 136px/1 "Playfair Display", serif; letter-spacing:-2px; color:var(--b600); }
+  .cover .sub { margin-top:44px; font-size:34px; line-height:1.35; font-weight:600; color:var(--g600); max-width:760px; }
+  @keyframes float { to { transform:translateY(-16px); } }
+
+  /* the cover's right side: the Eat screen's own Cloud Drop and "What shaped your score?" card (v7/r3/eat.html, glass tiles), drawn at phone size and scaled up */
+  .nsv { justify-self:end; width:390px; zoom:1.8; font-family:Roboto, sans-serif; }
+  .nsv iframe { display:block; width:100%; height:264px; margin-bottom:-24px; border:0; background:transparent; pointer-events:none; }
+  .nsv h5 { margin:6px 16px 12px; font:500 16px/24px Roboto, sans-serif; color:var(--ink); }
+  .nsv .card { position:relative; margin:0 16px; border-radius:20px 20px 0 0; background:linear-gradient(to bottom, #EEF4FF, rgba(238,244,255,0)); }
+  .nsv .calc { position:relative; display:flex; align-items:center; padding:14px 16px 12px; }
+  .nsv .calc::after { content:""; position:absolute; left:10px; right:10px; bottom:0; height:1.5px; border-radius:1px; background:#fff; }
+  .nsv .ct { display:inline-flex; align-items:center; gap:6px; font:400 12px/16px Roboto, sans-serif; color:var(--g600); }
+  .nsv .ct::before { content:""; width:16px; height:16px; background:linear-gradient(to bottom,#475467,#101828);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m4.617 6.992-.002.002-.003.002-.007.006-.094.078a3 3 0 0 0-.227.218 4.5 4.5 0 0 0-.628.85c-.436.76-.803 1.895-.597 3.413.203 1.497.832 2.75 1.896 3.622 1.06.87 2.497 1.317 4.233 1.317 1.79 0 3.219-.671 4.165-1.823.938-1.14 1.356-2.696 1.256-4.397-.096-1.632-.985-2.87-1.77-3.964l-.224-.313c-.856-1.209-1.532-2.323-1.368-3.882a.56.56 0 0 0-.56-.621c-.286 0-.614.089-.931.222a5 5 0 0 0-1.03.6C8.033 2.847 7.34 3.635 6.97 4.69c-.369 1.052-.182 2.054.089 2.783.177.48-.015.953-.305 1.09a.53.53 0 0 1-.696-.231l-.605-1.15a.562.562 0 0 0-.835-.189'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m4.617 6.992-.002.002-.003.002-.007.006-.094.078a3 3 0 0 0-.227.218 4.5 4.5 0 0 0-.628.85c-.436.76-.803 1.895-.597 3.413.203 1.497.832 2.75 1.896 3.622 1.06.87 2.497 1.317 4.233 1.317 1.79 0 3.219-.671 4.165-1.823.938-1.14 1.356-2.696 1.256-4.397-.096-1.632-.985-2.87-1.77-3.964l-.224-.313c-.856-1.209-1.532-2.323-1.368-3.882a.56.56 0 0 0-.56-.621c-.286 0-.614.089-.931.222a5 5 0 0 0-1.03.6C8.033 2.847 7.34 3.635 6.97 4.69c-.369 1.052-.182 2.054.089 2.783.177.48-.015.953-.305 1.09a.53.53 0 0 1-.696-.231l-.605-1.15a.562.562 0 0 0-.835-.189'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .nsv .cv { margin-left:auto; font:400 13px/18px Roboto, sans-serif; color:var(--g500); }
+  .nsv .cv b { font-weight:700; color:var(--ink); }
+  .nsv .mg { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:12px 10px 12px; }
+  .nsv .m { position:relative; display:flex; flex-direction:column; height:92px; padding:10px 12px; border-radius:18px; overflow:hidden; background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(164,188,253,.55); }
+  .nsv .m::after { content:""; position:absolute; left:7px; top:10px; width:3px; height:50%; border-radius:2px; background:linear-gradient(to bottom, rgba(255,255,255,.5), rgba(255,255,255,0)); }
+  .nsv .tpool { position:absolute; inset:4px; border-radius:14px; overflow:hidden; }
+  .nsv .gfill { position:absolute; left:0; right:0; bottom:0; height:var(--f); background:linear-gradient(to top, #EEF4FF, #C7D7FE); }
+  .nsv .gfill::before { content:""; position:absolute; left:0; right:0; top:-3px; height:4px; animation:twave 5s linear infinite;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 4' preserveAspectRatio='none'%3E%3Cpath d='M0 2Q10 0 20 2T40 2V4H0z' fill='%23C7D7FE'/%3E%3C/svg%3E") 0 0 / 40px 4px repeat-x; }
+  @keyframes twave { to { background-position:40px 0; } }
+  .nsv .m > *:not(.tpool) { position:relative; }
+  .nsv .ttop { display:flex; align-items:center; gap:6px; font:400 12px/16px Roboto, sans-serif; color:var(--g600); }
+  .nsv .tgl { width:18px; height:18px; background:linear-gradient(to bottom,#475467,#101828); -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; -webkit-mask-size:contain; mask-size:contain; }
+  .nsv .mval { margin-top:auto; font:700 20px/1 Roboto, sans-serif; color:#2D3282; font-variant-numeric:tabular-nums; }
+  .nsv .mval small { font:500 12px/1 Roboto, sans-serif; margin-left:1px; }
+  .nsv .mof { margin-top:3px; font:400 12px/16px Roboto, sans-serif; color:var(--g600); }
+
+  /* ---------- 2 in one line ---------- */
+  .one { display:grid; grid-template-columns:1fr 560px; gap:80px; align-items:center; height:100%; }
+  .quote { font-size:54px; line-height:1.18; font-weight:800; letter-spacing:-1.6px; }
+  .quote em { font:italic 700 60px/1.1 "Playfair Display", serif; color:var(--b600); }
+  .facts { margin-top:56px; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .fact { padding:26px 26px 28px; border-radius:28px; background:var(--g50); border:1px solid var(--g200); }
+  .fact img { width:64px; height:64px; object-fit:contain; }
+  .fact b { display:block; margin-top:14px; font-size:28px; font-weight:800; letter-spacing:-.5px; }
+  .fact span { display:block; margin-top:6px; font-size:20px; line-height:1.4; font-weight:600; color:var(--g500); }
+  .one .orbw { justify-self:center; text-align:center; }
+  .one .orbw .cd { display:block; width:390px; height:264px; margin-bottom:-30px; zoom:1.6; border:0; background:transparent; pointer-events:none; }
+  .one .orbw p { margin-top:26px; font-size:22px; font-weight:700; color:var(--g500); }
+
+  /* ---------- 3 why it is different ---------- */
+  .vs { margin-top:64px; display:grid; grid-template-columns:1fr 1fr; gap:36px; }
+  .vcard { padding:48px 56px 56px; border-radius:36px; border:1px solid var(--g200); background:var(--g50); }
+  .vcard.us { border-color:var(--b200); background:linear-gradient(180deg, var(--b50), #fff 70%); box-shadow:0 40px 80px -50px rgba(41,157,107,.5); }
+  .vcard .k { font-size:20px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--g400); }
+  .vcard.us .k { color:var(--b600); }
+  .vcard .q { margin-top:10px; font:italic 700 84px/1.05 "Playfair Display", serif; color:var(--g400); }
+  .vcard.us .q { color:var(--b600); }
+  .vcard .bars { margin-top:44px; height:228px; display:flex; flex-direction:column; justify-content:center; gap:22px; }
+  .vcard .br { display:grid; grid-template-columns:130px 1fr; align-items:center; gap:20px; font-size:24px; font-weight:800; color:var(--body); }
+  .vcard .br i { height:22px; border-radius:11px; background:var(--g200); overflow:hidden; }
+  .vcard .br i::before { content:""; display:block; height:100%; width:var(--w); border-radius:11px; background:var(--c); }
+  .vcard p { margin-top:44px; font-size:32px; line-height:1.3; font-weight:700; color:var(--g500); }
+  .vcard.us p { color:var(--ink); }
+
+  /* ---------- chapter slides ---------- */
+  .ch { display:flex; flex-direction:column; justify-content:center; }
+  .ch .num { font:italic 700 220px/1 "Playfair Display", serif; color:var(--b200); letter-spacing:-6px; }
+  .ch h2 { margin-top:-10px; font-size:104px; line-height:1; font-weight:800; letter-spacing:-3px; }
+  .ch h2 em { font:italic 700 112px/1 "Playfair Display", serif; color:var(--b600); }
+  .ch p { margin-top:30px; max-width:820px; font-size:32px; line-height:1.4; font-weight:600; color:var(--g600); }
+  .ch .sc { left:44%; opacity:.95; background-position:center; -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 35%); mask-image:linear-gradient(90deg, transparent 0%, #000 35%); }   /* the scene lives on the right, clear of the headline */
+  .ch > :not(.sc) { position:relative; max-width:900px; }
+
+  /* ---------- 5 coach understands you ---------- */
+  .know { margin-top:56px; display:grid; grid-template-columns:440px 1fr; gap:56px; align-items:start; }
+  .coach { padding:36px; border-radius:36px; background:linear-gradient(180deg, var(--ind05), #fff 70%); border:1px solid var(--ind1); text-align:center; }
+  .coach img { width:180px; height:180px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 8px #fff, 0 24px 40px -20px rgba(45,49,166,.5); }
+  .coach b { display:block; margin-top:26px; font-size:32px; font-weight:800; }
+  .coach span { display:block; margin-top:4px; font-size:22px; font-weight:700; color:var(--ind); }
+  .coach p { margin-top:22px; font-size:22px; line-height:1.45; font-weight:600; color:var(--g600); }
+  .kgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .kc { padding:28px 28px 30px; border-radius:28px; border:1px solid var(--g200); background:#fff; }
+  .kc .ic { width:60px; height:60px; border-radius:18px; background:var(--g50); display:grid; place-items:center; }
+  .kc .ic img { width:44px; height:44px; object-fit:contain; } .kc .ic svg { width:30px; height:30px; color:var(--ind); }
+  .kc b { display:block; margin-top:18px; font-size:28px; font-weight:800; letter-spacing:-.4px; }
+  .kc span { display:block; margin-top:6px; font-size:20px; line-height:1.4; font-weight:600; color:var(--g500); }
+
+  /* ---------- 6 day goal ---------- */
+  .day { margin-top:64px; display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+  .plate { position:relative; width:560px; height:560px; margin:0 auto; }
+  .plate svg { width:100%; height:100%; }
+  .plate .mid { position:absolute; inset:150px; border-radius:50%; background:#fff; box-shadow:0 20px 50px -24px rgba(16,24,40,.3); display:grid; place-items:center; text-align:center; }
+  .plate .mid b { font-size:40px; font-weight:800; letter-spacing:-1px; } .plate .mid small { display:block; font-size:20px; font-weight:700; color:var(--g500); }
+  .legend { display:flex; flex-direction:column; gap:22px; }
+  .lg { display:flex; gap:22px; align-items:flex-start; padding:26px 30px; border-radius:28px; background:var(--g50); }
+  .lg i { flex:none; width:22px; height:22px; margin-top:8px; border-radius:50%; background:var(--c); box-shadow:0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent); }
+  .lg b { display:block; font-size:32px; font-weight:800; letter-spacing:-.5px; }
+  .lg span { display:block; margin-top:4px; font-size:22px; line-height:1.4; font-weight:600; color:var(--g500); }
+
+  /* ---------- 7 meal targets ---------- */
+  .meals { margin-top:60px; display:flex; gap:18px; align-items:flex-end; }
+  .ml { flex:var(--w) 1 0; min-width:190px; display:flex; flex-direction:column; }
+  .ml .scn { height:calc(var(--w) * 110px + 200px); border-radius:28px 28px 0 0; background-size:cover; background-position:center; position:relative; overflow:hidden; border:1px solid var(--ind1); border-bottom:0; }
+  .ml .scn::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,255,255,0) 40%, rgba(245,248,255,.9)); }
+  .ml .bt { padding:20px 22px 24px; border:1px solid var(--g200); border-top:0; border-radius:0 0 28px 28px; background:#fff; }
+  .ml .bt b { display:block; font-size:26px; font-weight:800; letter-spacing:-.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ml .bt span { display:block; margin-top:4px; font-size:18px; font-weight:700; color:var(--g500); }
+  .ml .dots { display:flex; gap:6px; margin-top:14px; } .ml .dots i { height:8px; border-radius:4px; flex:var(--f); background:var(--c); }
+  .note { margin-top:40px; display:flex; gap:16px; align-items:center; font-size:24px; font-weight:700; color:var(--g600); }
+  .note i { flex:none; width:44px; height:44px; border-radius:50%; background:var(--b100); color:var(--b600); display:grid; place-items:center; font-style:normal; font-size:24px; font-weight:800; }
+
+  /* ---------- 8 options ---------- */
+  .opts { margin-top:60px; display:grid; grid-template-columns:repeat(3,1fr); gap:28px; position:relative; }
+  .opt { position:relative; padding:34px 34px 36px; border-radius:32px; border:1px solid var(--g200); background:#fff; }
+  .opt .tg { display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:999px; background:var(--b100); color:var(--b800); font-size:18px; font-weight:800; }
+  .opt h4 { margin-top:22px; font-size:36px; line-height:1.15; font-weight:800; letter-spacing:-.6px; }
+  .opt ul { list-style:none; padding:0; margin-top:18px; display:flex; flex-direction:column; gap:10px; }
+  .opt li { font-size:22px; font-weight:600; color:var(--g600); display:flex; gap:12px; align-items:center; } .opt li::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--g400); }
+  .opt .bal { margin-top:28px; display:flex; gap:6px; } .opt .bal i { height:12px; border-radius:6px; flex:var(--f); background:var(--c); }
+  .opt .ok { position:absolute; top:30px; right:30px; width:48px; height:48px; border-radius:50%; background:var(--b600); color:#fff; display:grid; place-items:center; box-shadow:0 10px 20px -8px rgba(41,157,107,.6); }
+  .opt .ok svg { width:26px; height:26px; }
+  .opt.no { border-color:var(--red1); background:var(--red05); }
+  .opt.no .tg { background:var(--red1); color:var(--red); } .opt.no .ok { background:var(--red); box-shadow:0 10px 20px -8px rgba(217,45,32,.5); }
+
+  /* ---------- 9 follow the plan: the climb ---------- */
+  /* 10: each meal fills its share of one bar for the day */
+  .fill { margin-top:56px; }
+  .fms, .fbar { display:flex; gap:12px; }
+  .fm { flex:var(--w) 1 0; min-width:0; display:flex; flex-direction:column; gap:8px; }
+  .fm .im { position:relative; height:220px; border-radius:24px; background-size:cover; background-position:center; border:1px solid var(--ind1); }
+  .fm .im i { position:absolute; top:14px; right:14px; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:var(--b600); color:#fff; font-style:normal; font-size:22px; font-weight:800; box-shadow:0 0 0 4px #fff; opacity:0; scale:.6; }
+  .slide.on .fm .im i { opacity:1; scale:1; transition:opacity .4s var(--ease), scale .4s var(--ease); transition-delay:calc(.6s + var(--i) * .5s); }
+  .fm b { margin-top:6px; font-size:26px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fm span { font-size:19px; font-weight:700; color:var(--g500); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fbar { margin-top:36px; }
+  .fbar span { flex:var(--w) 1 0; height:36px; border-radius:18px; background:var(--g100); overflow:hidden; }
+  .fbar span i { display:block; height:100%; width:100%; transform:scaleX(0); transform-origin:left; border-radius:18px; background:linear-gradient(90deg, var(--b600), #3CCB8E); }
+  .slide.on .fbar span i { transform:none; transition:transform .5s var(--ease); transition-delay:calc(.5s + var(--i) * .5s); }
+  .fend { margin-top:18px; display:flex; justify-content:space-between; align-items:center; font-size:22px; font-weight:700; color:var(--g500); }
+  .fend b { font-size:28px; font-weight:800; color:var(--b700); }
+
+  /* ---------- 10 sweet spot ---------- */
+  .zone { margin-top:90px; position:relative; }
+  .zbar { position:relative; height:140px; border-radius:70px; display:flex; overflow:hidden; box-shadow:inset 0 0 0 1px var(--g200); }
+  .zbar > div { display:grid; place-items:center; font-size:28px; font-weight:800; }
+  .zbar .lo { flex:1.2; background:linear-gradient(90deg, #fff, var(--gold05)); color:var(--gold8); }
+  .zbar .ok { flex:1.4; background:linear-gradient(90deg, var(--b100), var(--b200), var(--b100)); color:var(--b800); font-size:34px; }
+  .zbar .hi { flex:1.4; background:linear-gradient(90deg, var(--amber1), var(--red1)); color:var(--red); }
+  .zcap { display:grid; grid-template-columns:1.2fr 1.4fr 1.4fr; margin-top:30px; }
+  .zcap div { padding:0 30px; } .zcap b { display:block; font-size:30px; font-weight:800; letter-spacing:-.4px; } .zcap span { display:block; margin-top:8px; font-size:22px; line-height:1.4; font-weight:600; color:var(--g500); }
+  .zpin { position:absolute; top:-58px; left:var(--x); translate:-50% 0; padding:10px 18px; border-radius:999px; background:var(--ink); color:#fff; font-size:20px; font-weight:800; white-space:nowrap; }
+  .zpin::after { content:""; position:absolute; left:50%; bottom:-8px; width:16px; height:16px; translate:-50% 0; rotate:45deg; background:var(--ink); border-radius:3px; }
+
+  /* ---------- 11 to 13: what pulls it down ---------- */
+  .pull { margin-top:56px; display:grid; grid-template-columns:1fr 1fr; gap:36px; }
+  .pc { position:relative; padding:40px 44px 44px; border-radius:36px; border:1px solid var(--g200); background:#fff; }
+  .pc.good { background:linear-gradient(180deg, var(--b50), #fff 70%); border-color:var(--b200); }
+  .pc.bad { background:linear-gradient(180deg, var(--red05), #fff 70%); border-color:var(--red1); }
+  .pc .k { font-size:20px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--b600); } .pc.bad .k { color:var(--red); }
+  .pc h3 { margin-top:10px; font-size:42px; line-height:1.1; font-weight:800; letter-spacing:-.8px; }
+  .pc p { margin-top:12px; font-size:24px; line-height:1.45; font-weight:600; color:var(--g600); }
+  .bars { margin-top:34px; display:flex; flex-direction:column; gap:18px; }
+  .br { display:grid; grid-template-columns:130px 1fr; gap:18px; align-items:center; font-size:22px; font-weight:800; color:var(--body); }
+  .br .tr { position:relative; height:22px; border-radius:11px; background:var(--g100); }
+  .br .tr::before { content:""; position:absolute; left:58%; width:24%; top:-8px; bottom:-8px; border-radius:8px; background:var(--b100); }
+  .br .tr span { position:absolute; left:0; top:0; height:100%; width:var(--v); transform:scaleX(0); transform-origin:left; border-radius:11px; background:var(--c, var(--b600)); }
+  .slide.on .br .tr span { transform:none; transition:transform 1.4s var(--ease) var(--d, .4s); }
+  .pc .res { margin-top:34px; display:flex; align-items:center; gap:16px; padding:18px 22px; border-radius:20px; background:var(--g50); font-size:24px; font-weight:800; }
+  .pc .res i { flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-style:normal; color:#fff; background:var(--b600); }
+  .pc.bad .res i { background:var(--red); }
+  .zk { margin-top:26px; display:flex; gap:28px; font-size:20px; font-weight:700; color:var(--g500); } .zk span { display:inline-flex; gap:10px; align-items:center; } .zk i { width:28px; height:14px; border-radius:4px; background:var(--b100); }
+
+  /* 13: honest logging timeline */
+  .tl { margin-top:30px; display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  .slot { height:170px; border-radius:18px; background:var(--g50); border:1px dashed var(--g200); padding:14px; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; }
+  .slot b { font-size:18px; font-weight:800; color:var(--g600); } .slot.f { background:var(--b50); border:1px solid var(--b200); }
+  .slot .fd { height:14px; border-radius:7px; background:var(--b200); } .slot.x { background:var(--red05); border:1px solid var(--red1); } .slot.x .fd { background:#FDA29B; }
+  .slot.e b { color:var(--g400); }
+
+  /* ---------- 14 three rules ---------- */
+  .rules { margin-top:72px; display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+  .rule { padding:44px 40px 46px; border-radius:36px; background:var(--g50); border:1px solid var(--g200); }
+  .rule .n { font:italic 700 96px/1 "Playfair Display", serif; color:var(--b600); }
+  .rule h3 { margin-top:18px; font-size:44px; line-height:1.1; font-weight:800; letter-spacing:-1px; }
+  .rule p { margin-top:16px; font-size:24px; line-height:1.45; font-weight:600; color:var(--g600); }
+
+  /* ---------- 16 overview chart ---------- */
+  .ov { margin-top:48px; display:grid; grid-template-columns:1.35fr 1fr; gap:44px; align-items:start; }
+  .panel { padding:34px 36px 30px; border-radius:32px; border:1px solid var(--g200); background:#fff; box-shadow:0 40px 80px -60px rgba(16,24,40,.35); }
+  .panel .ph { display:flex; align-items:center; justify-content:space-between; }
+  .panel .ph b { font-size:28px; font-weight:800; } .seg { display:flex; padding:4px; border-radius:12px; background:var(--g100); }
+  .seg span { padding:8px 18px; border-radius:9px; font-size:18px; font-weight:800; color:var(--g500); } .seg span.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(16,24,40,.12); }
+  .chart { position:relative; margin-top:24px; height:400px; display:flex; align-items:flex-end; gap:18px; padding:0 6px; border-bottom:2px solid var(--g100); }
+  .chart .bar { flex:1; height:var(--h); transform:scaleY(0); transform-origin:bottom; border-radius:12px 12px 4px 4px; background:linear-gradient(180deg, var(--b600), var(--b200)); position:relative; }
+  .slide.on .chart .bar { transform:none; transition:transform 1.2s var(--ease) calc(var(--i) * .08s + .3s); }
+  .chart .bar.lo { background:linear-gradient(180deg, var(--gold), var(--gold1)); }
+  .chart .bar.sel { box-shadow:0 0 0 4px #fff, 0 0 0 7px var(--ink); }
+  .chart svg { position:absolute; inset:0 6px 0 6px; width:calc(100% - 12px); height:100%; overflow:visible; pointer-events:none; }
+  .chart .ln { fill:none; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
+  .days { display:flex; gap:18px; padding:12px 6px 0; } .days span { flex:1; text-align:center; font-size:18px; font-weight:800; color:var(--g400); }
+  .keys { display:flex; gap:24px; margin-top:20px; font-size:18px; font-weight:800; color:var(--g600); } .keys span { display:inline-flex; gap:8px; align-items:center; } .keys i { width:22px; height:5px; border-radius:3px; background:var(--c); }
+  .reads { display:flex; flex-direction:column; gap:18px; }
+  .rd { display:flex; gap:20px; padding:26px 28px; border-radius:26px; border:1px solid var(--g200); background:#fff; }
+  .rd .ic { flex:none; width:56px; height:56px; border-radius:16px; display:grid; place-items:center; background:var(--ind05); color:var(--ind); } .rd .ic svg { width:28px; height:28px; }
+  .rd b { display:block; font-size:26px; font-weight:800; letter-spacing:-.3px; } .rd span { display:block; margin-top:4px; font-size:20px; line-height:1.4; font-weight:600; color:var(--g500); }
+
+  /* ---------- 17 patterns to next plan ---------- */
+  .pat { margin-top:56px; display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+  .pt { display:grid; grid-template-columns:1fr 60px 1fr; align-items:center; gap:10px; padding:30px 32px; border-radius:30px; border:1px solid var(--g200); background:#fff; }
+  .pt .see b, .pt .do b { display:block; font-size:16px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--gold8); }
+  .pt .do b { color:var(--b600); }
+  .pt .see span, .pt .do span { display:block; margin-top:8px; font-size:24px; line-height:1.35; font-weight:700; color:var(--ink); }
+  .pt .ar { width:52px; height:52px; border-radius:50%; background:var(--b100); color:var(--b600); display:grid; place-items:center; justify-self:center; } .pt .ar svg { width:26px; height:26px; }
+
+  /* ---------- 18 the loop ---------- */
+  .loopw { display:grid; grid-template-columns:1fr 760px; gap:40px; align-items:center; height:100%; }
+  .loop { position:relative; width:760px; height:760px; }
+  .loop .c { position:absolute; inset:110px; border-radius:50%; border:3px dashed var(--b200); }
+  .loop .mid { position:absolute; left:50%; top:50%; translate:-50% -50%; text-align:center; }
+  .loop .mid b { display:block; font:italic 700 50px/1.05 "Playfair Display", serif; color:var(--b600); } .loop .mid span { display:block; margin-top:10px; font-size:22px; font-weight:700; color:var(--g500); }
+  .loop .st { position:absolute; width:210px; translate:-50% -50%; padding:22px 24px; border-radius:26px; background:#fff; border:1px solid var(--g200); box-shadow:0 24px 40px -28px rgba(16,24,40,.35); text-align:center; }
+  .loop .st img { width:64px; height:64px; object-fit:contain; } .loop .st b { display:block; margin-top:8px; font-size:26px; font-weight:800; } .loop .st span { display:block; margin-top:4px; font-size:18px; line-height:1.35; font-weight:600; color:var(--g500); }
+  .loop .spin { position:absolute; inset:96px; animation:spin 24s linear infinite; } .loop .spin i { position:absolute; left:50%; top:-12px; width:24px; height:24px; margin-left:-12px; border-radius:50%; background:var(--b600); box-shadow:0 0 0 8px var(--b100); }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ---------- 19 close ---------- */
+  .close { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+  .close .logo { height:56px; margin-bottom:56px; }
+  .close h1 { font-size:120px; line-height:1; font-weight:800; letter-spacing:-4px; }
+  .close h1 em { display:block; margin-top:10px; font:italic 700 124px/1.05 "Playfair Display", serif; color:var(--b600); letter-spacing:-2px; }
+  .close p { margin-top:44px; font-size:32px; font-weight:700; color:var(--g500); }
+
+  .nav { position:fixed; right:28px; bottom:24px; z-index:5; display:flex; align-items:center; gap:10px; padding:6px; border-radius:999px; background:rgba(255,255,255,.9); border:1px solid var(--g200); font:700 15px Manrope, sans-serif; color:var(--g500); }
+  .nav button { width:40px; height:40px; border-radius:50%; border:0; background:var(--g100); color:var(--ink); font-size:22px; cursor:pointer; }
+  .nav span { min-width:60px; text-align:center; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+  /* live overview card: stacked protein, carbs, fats points per day, the empty top is what was missed */
+  .panel .psub { display:block; margin-top:4px; font-size:17px; font-weight:600; color:var(--g500); }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:22px; }
+  .tiles div { padding:14px 18px; border-radius:16px; background:var(--g50); } .tiles small { display:block; font-size:15px; font-weight:700; color:var(--g500); } .tiles b { display:block; margin-top:4px; font-size:24px; font-weight:800; }
+  .chart2 { position:relative; margin-top:22px; height:330px; display:flex; align-items:stretch; gap:18px; padding:0 6px; border-bottom:2px solid var(--g100); }
+  .chart2 .band { position:absolute; left:0; right:0; } .chart2 .b1 { top:0; height:20%; background:rgba(41,157,107,.06); } .chart2 .b2 { top:20%; height:10%; background:rgba(231,193,68,.06); } .chart2 .b3 { top:50%; bottom:0; background:rgba(217,45,32,.035); }
+  .chart2 .avg { position:absolute; left:0; right:0; top:34%; border-top:2px dashed var(--g400); z-index:2; }
+  .sb { position:relative; z-index:1; flex:1; display:flex; flex-direction:column; border-radius:12px 12px 4px 4px; overflow:hidden; transform-origin:bottom; transform:scaleY(0); }
+  .slide.on .sb { transform:none; transition:transform 1.1s var(--ease) calc(var(--i) * .08s + .3s); }
+  .sb i { display:block; flex:var(--v); background:var(--c); } .sb i + i { border-top:2px solid #fff; } .sb .mi { background:repeating-linear-gradient(-45deg, var(--g100) 0 6px, #fff 6px 12px); }
+  .keys i.mk { background:repeating-linear-gradient(-45deg, var(--g200) 0 4px, #fff 4px 8px); height:12px; width:18px; border-radius:3px; } .keys i.dash { height:0; border-top:3px dashed var(--g400); background:none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gArc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#79CCA8"/><stop offset="1" stop-color="#299D6B"/></linearGradient>
+  <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#299D6B" stop-opacity=".18"/><stop offset="1" stop-color="#299D6B" stop-opacity="0"/></linearGradient>
+</defs></svg>
+<div class="stage" id="stage">
+
+  <!-- 1 cover -->
+  <section class="slide cover on">
+    <div>
+      <img class="logo reveal" src="../../home-lab/a/gf-full-logo.png" alt="GoodFlip">
+      <h1 class="reveal" style="--d:.1s">Nutrition<em>Sufficiency</em></h1>
+    </div>
+    <div class="nsv reveal" style="--d:.2s">
+      <iframe src="../r3/heroes/cloud/index.html?build=35&embed=1&k=.88&er=.102&ey=-.095&y=.03&v=Cloud%20Drop&intro=murmuration&score=86" title="" tabindex="-1" aria-hidden="true"></iframe>
+      <div class="card">
+        <div class="calc"><span class="ct">Calories</span><span class="cv"><b>1,720</b> of 1,900 kcal</span></div>
+        <div class="mg"><div class="m"><span class="tpool"><span class="gfill" style="--f:88.4%"></span></span><span class="ttop"><span class="tgl glyph-protein"></span>Protein</span><span class="mval">84<small>g</small></span><span class="mof">of 95g</span></div><div class="m"><span class="tpool"><span class="gfill" style="--f:89.1%"></span></span><span class="ttop"><span class="tgl glyph-carbs"></span>Carbs</span><span class="mval">212<small>g</small></span><span class="mof">of 238g</span></div><div class="m"><span class="tpool"><span class="gfill" style="--f:88.9%"></span></span><span class="ttop"><span class="tgl glyph-fats"></span>Fats</span><span class="mval">56<small>g</small></span><span class="mof">of 63g</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 in one line -->
+  <section class="slide">
+    <div class="one">
+      <div>
+        <p class="quote reveal" style="--d:.1s"><span class="ns">Nutrition Sufficiency</span> is how closely what a user eats matches <em>the plan their coach built for them.</em></p>
+        <div class="facts">
+          <div class="fact reveal" style="--d:.3s"><img src="../../home-lab/a/pic-care-programs.png" alt=""><b>Made for each user</b><span>Measured against their own coach’s plan, never a generic chart.</span></div>
+          <div class="fact reveal" style="--d:.4s"><img src="../../home-lab/a/pic-nutrition.png" alt=""><b>Meal by meal</b><span>Every meal is checked on its own, against its own target.</span></div>
+          <div class="fact reveal" style="--d:.5s"><img src="../../home-lab/a/pic-today-new.png" alt=""><b>Fresh each day</b><span>Starts every morning and grows with each meal the user logs.</span></div>
+        </div>
+      </div>
+      <div class="orbw reveal" style="--d:.2s"><iframe class="cd" src="../r3/heroes/cloud/index.html?build=35&embed=1&k=.88&er=.102&ey=-.095&y=.03&v=Cloud%20Drop&intro=murmuration&score=90" title="" tabindex="-1" aria-hidden="true"></iframe><p>A day eaten close to the plan</p></div>
+    </div>
+  </section>
+
+  <!-- 3 why it is different -->
+  <section class="slide">
+    <div class="eyebrow reveal">Why it is different</div>
+    <h2 class="h2 reveal" style="--d:.08s">Most apps count calories. <em>We measure nourishment.</em></h2>
+    <div class="vs">
+      <div class="vcard reveal" style="--d:.25s">
+        <div class="k">Calorie counters</div>
+        <div class="q">How much?</div>
+        <div class="bars"><div class="br">Calories<i style="--w:72%;--c:#98A2B3"></i></div></div>
+        <p>One total for the whole day.</p>
+      </div>
+      <div class="vcard us reveal" style="--d:.4s">
+        <div class="k">Nutrition Sufficiency</div>
+        <div class="q">How well?</div>
+        <div class="bars"><div class="br">Protein<i style="--w:88%;--c:#299D6B"></i></div><div class="br">Carbs<i style="--w:94%;--c:#E7C144"></i></div><div class="br">Fats<i style="--w:84%;--c:#444CE7"></i></div></div>
+        <p>Every meal, checked against the coach’s plan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 chapter: the coach -->
+  <section class="slide ch">
+    <i class="sc" style="background-image:url(../icons/meals/bg/bf.webp)"></i>
+    <div class="num reveal">01</div>
+    <h2 class="reveal" style="--d:.1s">It starts with <em>the coach</em></h2>
+    <p class="reveal" style="--d:.2s">Before a single meal is scored, an Eat Coach gets to know the user and builds a plan around their life.</p>
+  </section>
+
+  <!-- 5 coach understands the user -->
+  <section class="slide">
+    <div class="eyebrow reveal">Step 1 · Understand</div>
+    <h2 class="h2 reveal" style="--d:.08s">First, the coach <em>gets to know the user</em></h2>
+    <div class="know">
+      <div class="coach reveal" style="--d:.2s"><img src="../../home-new/a/coach-1.jpg" alt=""><b>Vrushali Atavale</b><span>Eat Coach</span><p>One conversation, and a plan that fits the way the user already lives and eats.</p></div>
+      <div class="kgrid">
+        <div class="kc reveal" style="--d:.3s"><div class="ic"><img src="../../home-lab/a/pic-care-programs.png" alt=""></div><b>Their health</b><span>Their condition, care program and the health markers to watch</span></div>
+        <div class="kc reveal" style="--d:.36s"><div class="ic"><img src="../../home-lab/a/pic-measure.png" alt=""></div><b>Their body</b><span>Age, height, weight and the goal they are working towards</span></div>
+        <div class="kc reveal" style="--d:.42s"><div class="ic"><img src="../../home-lab/a/pic-nutrition.png" alt=""></div><b>How they eat</b><span>Vegetarian, eggetarian or not, their cuisine, what they enjoy</span></div>
+        <div class="kc reveal" style="--d:.48s"><div class="ic"><img src="img/pic-avoid.png" alt="" style="scale:.8"></div><b>What to avoid</b><span>Foods they dislike, foods to stay away from, any restrictions</span></div>
+        <div class="kc reveal" style="--d:.54s"><div class="ic"><img src="../../home-lab/a/pic-today-new.png" alt=""></div><b>Their day</b><span>Which meals fit their day, and at what times</span></div>
+        <div class="kc reveal" style="--d:.6s"><div class="ic"><img src="../../home-lab/a/pic-movement.png" alt=""></div><b>How active they are</b><span>Their movement, so the plan fuels their day</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 day goal -->
+  <section class="slide">
+    <div class="eyebrow reveal">Step 2 · Personalise the day</div>
+    <h2 class="h2 reveal" style="--d:.08s">Then sets <em>what the user’s day should give them</em></h2>
+    <div class="day">
+      <div class="plate reveal" style="--d:.2s">
+        <svg viewBox="0 0 560 560"><circle cx="280" cy="280" r="230" fill="none" stroke="#F2F4F7" stroke-width="80"/>
+          <circle cx="280" cy="280" r="230" fill="none" stroke="#299D6B" stroke-width="80" stroke-dasharray="434 1445" transform="rotate(-90 280 280)"/>
+          <circle cx="280" cy="280" r="230" fill="none" stroke="#E7C144" stroke-width="80" stroke-dasharray="650 1445" stroke-dashoffset="-444" transform="rotate(-90 280 280)"/>
+          <circle cx="280" cy="280" r="230" fill="none" stroke="#444CE7" stroke-width="80" stroke-dasharray="331 1445" stroke-dashoffset="-1104" transform="rotate(-90 280 280)"/></svg>
+        <div class="mid"><div><b>The day</b><small>a balance made for them</small></div></div>
+      </div>
+      <div class="legend">
+        <div class="lg reveal" style="--d:.3s;--c:#299D6B"><i></i><div><b>Protein</b><span>To protect muscle and keep them full for longer</span></div></div>
+        <div class="lg reveal" style="--d:.4s;--c:#E7C144"><i></i><div><b>Carbs</b><span>Energy for the day, in the amount their body handles well</span></div></div>
+        <div class="lg reveal" style="--d:.5s;--c:#444CE7"><i></i><div><b>Fats</b><span>Enough to nourish, never more than they need</span></div></div>
+        <div class="lg reveal" style="--d:.6s;--c:#98A2B3"><i></i><div><b>Kcal for the day</b><span>A daily calorie goal, set for their body and their goal</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 meal targets -->
+  <section class="slide">
+    <div class="eyebrow reveal">Step 3 · Shape every meal</div>
+    <h2 class="h2 reveal" style="--d:.08s">Each meal gets <em>its own target</em></h2>
+    <div class="meals">
+      <div class="ml reveal" style="--d:.2s;--w:1.5"><div class="scn" style="background-image:url(../icons/meals/bg/bf.webp)"></div><div class="bt"><b>Breakfast</b><span>8 to 10 AM</span><div class="dots"><i style="--f:1.2;--c:#299D6B"></i><i style="--f:1.4;--c:#E7C144"></i><i style="--f:.9;--c:#444CE7"></i></div></div></div>
+      <div class="ml reveal" style="--d:.28s;--w:1.9"><div class="scn" style="background-image:url(../icons/meals/bg/lunch.webp)"></div><div class="bt"><b>Lunch</b><span>1 to 3 PM</span><div class="dots"><i style="--f:1;--c:#299D6B"></i><i style="--f:1.8;--c:#E7C144"></i><i style="--f:.8;--c:#444CE7"></i></div></div></div>
+      <div class="ml reveal" style="--d:.36s;--w:1"><div class="scn" style="background-image:url(../icons/meals/bg/snack.webp)"></div><div class="bt"><b>Snack</b><span>5 to 6 PM</span><div class="dots"><i style="--f:.8;--c:#299D6B"></i><i style="--f:1.5;--c:#E7C144"></i><i style="--f:.4;--c:#444CE7"></i></div></div></div>
+      <div class="ml reveal" style="--d:.44s;--w:1.8"><div class="scn" style="background-image:url(../icons/meals/bg/dinner.webp)"></div><div class="bt"><b>Dinner</b><span>8 to 9:30 PM</span><div class="dots"><i style="--f:1;--c:#299D6B"></i><i style="--f:1.7;--c:#E7C144"></i><i style="--f:.8;--c:#444CE7"></i></div></div></div>
+      <div class="ml reveal" style="--d:.52s;--w:.6"><div class="scn" style="background-image:url(../icons/meals/bg/bed.webp)"></div><div class="bt"><b>Bedtime</b><span>10 PM</span><div class="dots"><i style="--f:.3;--c:#299D6B"></i><i style="--f:.3;--c:#E7C144"></i><i style="--f:.8;--c:#444CE7"></i></div></div></div>
+    </div>
+    <div class="note reveal" style="--d:.7s"><i>i</i>A bigger meal matters more to the day than a small snack, so it counts for more.</div>
+  </section>
+
+  <!-- 8 options -->
+  <section class="slide">
+    <div class="eyebrow reveal">Step 4 · Give choices</div>
+    <h2 class="h2 reveal" style="--d:.08s">Choice at every meal, <em>without leaving the plan</em></h2>
+    <p class="lede reveal" style="--d:.15s">Each meal comes with options the user can swap between. The coach checks every option against the meal’s target, so <b>whichever they pick keeps them on track.</b></p>
+    <div class="opts">
+      <div class="opt reveal" style="--d:.3s"><span class="tg">Option 1</span><h4>Besan chilla with curd</h4><ul><li>2 chillas</li><li>Mint chutney</li><li>1 katori curd</li></ul><div class="bal"><i style="--f:1.2;--c:#299D6B"></i><i style="--f:1.4;--c:#E7C144"></i><i style="--f:.9;--c:#444CE7"></i></div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+      <div class="opt reveal" style="--d:.4s"><span class="tg">Option 2</span><h4>Vegetable poha with peanuts</h4><ul><li>1 bowl poha</li><li>A handful of peanuts</li><li>1 glass buttermilk</li></ul><div class="bal"><i style="--f:1.1;--c:#299D6B"></i><i style="--f:1.5;--c:#E7C144"></i><i style="--f:.9;--c:#444CE7"></i></div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+      <div class="opt no reveal" style="--d:.5s"><span class="tg">Flagged to the coach</span><h4>Two parathas with butter</h4><ul><li>Far richer than this breakfast allows</li><li>Falls outside the meal’s range</li><li>The coach swaps it before sharing</li></ul><div class="bal"><i style="--f:.5;--c:#299D6B"></i><i style="--f:1.9;--c:#E7C144"></i><i style="--f:2.2;--c:#444CE7"></i></div><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></span></div>
+    </div>
+  </section>
+
+  <!-- 9 chapter: the user eats -->
+  <section class="slide ch">
+    <i class="sc" style="background-image:url(../icons/meals/bg/lunch.webp)"></i>
+    <div class="num reveal">02</div>
+    <h2 class="reveal" style="--d:.1s">Then, <em>the user eats</em></h2>
+    <p class="reveal" style="--d:.2s">The user logs each meal as they have it. Every log is checked against that meal’s target, and their score moves straight away.</p>
+  </section>
+
+  <!-- 10 follow the plan -->
+  <section class="slide">
+    <div class="eyebrow reveal">Eat as planned</div>
+    <h2 class="h2 reveal" style="--d:.08s">Follow the plan, and <em>the score follows</em></h2>
+    <p class="lede reveal" style="--d:.12s">Each meal eaten as planned fills its share of the day. Bigger meals fill more. When every meal is done, the day is full.</p>
+    <div class="fill reveal" style="--d:.2s">
+      <div class="fms"><div class="fm" style="--w:22;--i:0"><div class="im" style="background-image:url(../icons/meals/bg/bf.webp)"><i>✓</i></div><b>Breakfast</b><span>Eaten as planned</span></div><div class="fm" style="--w:30;--i:1"><div class="im" style="background-image:url(../icons/meals/bg/lunch.webp)"><i>✓</i></div><b>Lunch</b><span>Eaten as planned</span></div><div class="fm" style="--w:15;--i:2"><div class="im" style="background-image:url(../icons/meals/bg/snack.webp)"><i>✓</i></div><b>Snack</b><span>Eaten as planned</span></div><div class="fm" style="--w:28;--i:3"><div class="im" style="background-image:url(../icons/meals/bg/dinner.webp)"><i>✓</i></div><b>Dinner</b><span>Eaten as planned</span></div><div class="fm" style="--w:15;--i:4"><div class="im" style="background-image:url(../icons/meals/bg/bed.webp)"><i>✓</i></div><b>Bedtime</b><span>Eaten as planned</span></div></div>
+      <div class="fbar"><span style="--w:22;--i:0"><i></i></span><span style="--w:30;--i:1"><i></i></span><span style="--w:15;--i:2"><i></i></span><span style="--w:28;--i:3"><i></i></span><span style="--w:15;--i:4"><i></i></span></div>
+      <div class="fend"><span>Morning, nothing logged</span><b>Fully sufficient · a medal day 🏅</b></div>
+    </div>
+  </section>
+
+  <!-- 11 sweet spot -->
+  <section class="slide">
+    <div class="eyebrow reveal">The sweet spot</div>
+    <h2 class="h2 reveal" style="--d:.08s">A little more or a little less <em>is fine</em></h2>
+    <p class="lede reveal" style="--d:.15s">Real life is not exact. Each meal has a generous range around its target, so the user is never punished for a spoon more or a bite less.</p>
+    <div class="zone reveal" style="--d:.3s">
+      <span class="zpin" style="--x:44%">The coach’s target</span>
+      <div class="zbar"><div class="lo">Too little</div><div class="ok">Just right</div><div class="hi">Too much</div></div>
+      <div class="zcap"><div><b>Partial credit</b><span>The user still earns for what they ate. More of the plan fills it.</span></div><div><b>Full marks</b><span>Close to the target, on either side, counts as perfect.</span></div><div><b>Pulled down</b><span>Past the range, the meal starts to lose what it earned.</span></div></div>
+    </div>
+  </section>
+
+  <!-- 12 overeating -->
+  <section class="slide">
+    <div class="eyebrow reveal" style="color:var(--red)">Eating past the plan</div>
+    <h2 class="h2 reveal" style="--d:.08s">More is not better. <em class="red">Too much costs.</em></h2>
+    <div class="pull">
+      <div class="pc good reveal" style="--d:.25s"><div class="k">Lunch, as planned</div><h3>Every part lands in range</h3><p>Protein, carbs and fats all sit in the sweet spot, so lunch gives everything it can to the day.</p>
+        <div class="bars"><div class="br">Protein<div class="tr"><span style="--v:68%"></span></div></div><div class="br">Carbs<div class="tr"><span style="--v:70%;--c:#E7C144"></span></div></div><div class="br">Fats<div class="tr"><span style="--v:66%;--c:#444CE7"></span></div></div></div>
+        <div class="res"><i>✓</i>Lunch fully counts</div></div>
+      <div class="pc bad reveal" style="--d:.4s"><div class="k">Lunch, a double helping</div><h3>Everything runs past the range</h3><p>Twice the plan is not twice as good. Going far over takes back more than eating half would have.</p>
+        <div class="bars"><div class="br">Protein<div class="tr"><span style="--v:100%;--c:#F04438"></span></div></div><div class="br">Carbs<div class="tr"><span style="--v:100%;--c:#F04438"></span></div></div><div class="br">Fats<div class="tr"><span style="--v:100%;--c:#F04438"></span></div></div></div>
+        <div class="res"><i>!</i>Lunch drags the day down</div></div>
+    </div>
+    <div class="zk reveal" style="--d:.6s"><span><i></i>Shaded band: the sweet spot for each</span></div>
+  </section>
+
+  <!-- 13 junk -->
+  <section class="slide">
+    <div class="eyebrow reveal" style="color:var(--red)">Heavy, fried, sugary</div>
+    <h2 class="h2 reveal" style="--d:.08s">Junk tips the balance. <em class="red">The score sees it.</em></h2>
+    <div class="pull">
+      <div class="pc good reveal" style="--d:.25s"><div class="k">Evening snack, as planned</div><h3>Roasted chana and tea</h3><p>Light, balanced and right for the hour.</p>
+        <div class="bars"><div class="br">Protein<div class="tr"><span style="--v:66%"></span></div></div><div class="br">Carbs<div class="tr"><span style="--v:70%;--c:#E7C144"></span></div></div><div class="br">Fats<div class="tr"><span style="--v:64%;--c:#444CE7"></span></div></div></div>
+        <div class="res"><i>✓</i>The snack fully counts</div></div>
+      <div class="pc bad reveal" style="--d:.4s"><div class="k">Evening snack, swapped</div><h3>Two samosas and a cold drink</h3><p>Fats and carbs shoot far past what the snack allows, while protein falls short. The meal loses what it earned, and can take some of the day with it.</p>
+        <div class="bars"><div class="br">Protein<div class="tr"><span style="--v:30%;--c:#FDB022"></span></div></div><div class="br">Carbs<div class="tr"><span style="--v:100%;--c:#F04438"></span></div></div><div class="br">Fats<div class="tr"><span style="--v:100%;--c:#F04438"></span></div></div></div>
+        <div class="res"><i>!</i>The day’s score drops</div></div>
+    </div>
+  </section>
+
+  <!-- 14 honest logging -->
+  <section class="slide">
+    <div class="eyebrow reveal" style="color:var(--red)">Shortcuts do not pay</div>
+    <h2 class="h2 reveal" style="--d:.08s">Every meal counts <em class="red">in its own place</em></h2>
+    <div class="pull">
+      <div class="pc good reveal" style="--d:.25s"><div class="k">Logged as eaten</div><h3>Each meal in its own place</h3><p>Breakfast at breakfast, lunch at lunch. Each is checked against its own target, and each fills its own part of the day.</p>
+        <div class="tl"><div class="slot f"><div class="fd"></div><div class="fd" style="width:70%"></div><b>Breakfast</b></div><div class="slot f"><div class="fd"></div><div class="fd" style="width:80%"></div><b>Lunch</b></div><div class="slot f"><div class="fd" style="width:60%"></div><b>Snack</b></div><div class="slot f"><div class="fd"></div><div class="fd" style="width:75%"></div><b>Dinner</b></div><div class="slot f"><div class="fd" style="width:40%"></div><b>Bedtime</b></div></div>
+        <div class="res"><i>✓</i>A full, honest day</div></div>
+      <div class="pc bad reveal" style="--d:.4s"><div class="k">Everything logged into breakfast</div><h3>The whole day piled into one meal</h3><p>Breakfast overflows far past its target, and every other meal stays empty. Editing or removing a log is checked again too, so the score always reflects the truth.</p>
+        <div class="tl"><div class="slot x"><div class="fd"></div><div class="fd"></div><div class="fd"></div><div class="fd"></div><b>Breakfast</b></div><div class="slot e"><b>Lunch</b></div><div class="slot e"><b>Snack</b></div><div class="slot e"><b>Dinner</b></div><div class="slot e"><b>Bedtime</b></div></div>
+        <div class="res"><i>!</i>The score falls, not rises</div></div>
+    </div>
+  </section>
+
+  <!-- 15 three rules -->
+  <section class="slide">
+    <div class="eyebrow reveal">In short</div>
+    <h2 class="h2 reveal" style="--d:.08s">Three things keep a user <em>fully sufficient</em></h2>
+    <div class="rules">
+      <div class="rule reveal" style="--d:.25s"><div class="n">1</div><h3>What the coach planned</h3><p>Any option at each meal works. Every one of them is made to fit.</p></div>
+      <div class="rule reveal" style="--d:.35s"><div class="n">2</div><h3>In the right amount</h3><p>Close to the target is perfect. Far past it, or far under it, costs.</p></div>
+      <div class="rule reveal" style="--d:.45s"><div class="n">3</div><h3>At the right meal</h3><p>Each meal is logged where it belongs. The day only fills when every meal does.</p></div>
+    </div>
+  </section>
+
+  <!-- 16 chapter: the coach reads it -->
+  <section class="slide ch">
+    <i class="sc" style="background-image:url(../icons/meals/bg/dinner.webp)"></i>
+    <div class="num reveal">03</div>
+    <h2 class="reveal" style="--d:.1s">The score <em>talks back</em></h2>
+    <p class="reveal" style="--d:.2s">Day after day, Nutrition Sufficiency shows the coach how the plan is really working, and where to make it better.</p>
+  </section>
+
+  <!-- 17 overview: the live coach card (Nutrition Sufficiency on the patient overview) -->
+  <section class="slide">
+    <div class="eyebrow reveal">For the coach · Overview</div>
+    <h2 class="h2 reveal" style="--d:.08s">Every day, <em>at a glance</em></h2>
+    <div class="ov">
+      <div class="panel reveal" style="--d:.2s">
+        <div class="ph"><div><b>Nutrition Sufficiency</b><small class="psub">How close logged meals came to the diet plan targets</small></div><div class="seg"><span class="on">Daily</span><span>Weekly</span><span>Monthly</span></div></div>
+        <div class="tiles"><div><small>Average score</small><b>Solid</b></div><div><small>Days logged</small><b>7 of 7</b></div><div><small>Medal days</small><b>🏅 4</b></div></div>
+        <div class="chart2"><i class="band b1"></i><i class="band b2"></i><i class="band b3"></i><i class="avg"></i><div class="sb" style="--i:0"><i class="mi" style="--v:16"></i><i style="--v:24;--c:#444CE7"></i><i style="--v:30;--c:#E7C144"></i><i style="--v:30;--c:#299D6B"></i></div><div class="sb" style="--i:1"><i class="mi" style="--v:9"></i><i style="--v:28;--c:#444CE7"></i><i style="--v:31;--c:#E7C144"></i><i style="--v:32;--c:#299D6B"></i></div><div class="sb" style="--i:2"><i class="mi" style="--v:54"></i><i style="--v:12;--c:#444CE7"></i><i style="--v:16;--c:#E7C144"></i><i style="--v:18;--c:#299D6B"></i></div><div class="sb" style="--i:3"><i class="mi" style="--v:18"></i><i style="--v:25;--c:#444CE7"></i><i style="--v:26;--c:#E7C144"></i><i style="--v:31;--c:#299D6B"></i></div><div class="sb" style="--i:4"><i class="mi" style="--v:5"></i><i style="--v:30;--c:#444CE7"></i><i style="--v:32;--c:#E7C144"></i><i style="--v:33;--c:#299D6B"></i></div><div class="sb" style="--i:5"><i class="mi" style="--v:64"></i><i style="--v:10;--c:#444CE7"></i><i style="--v:12;--c:#E7C144"></i><i style="--v:14;--c:#299D6B"></i></div><div class="sb" style="--i:6"><i class="mi" style="--v:46"></i><i style="--v:16;--c:#444CE7"></i><i style="--v:18;--c:#E7C144"></i><i style="--v:20;--c:#299D6B"></i></div></div>
+        <div class="days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div class="keys"><span><i style="--c:#299D6B"></i>Protein</span><span><i style="--c:#E7C144"></i>Carbs</span><span><i style="--c:#444CE7"></i>Fats</span><span><i class="mk"></i>Missed</span><span><i class="dash"></i>Average</span></div>
+      </div>
+      <div class="reads">
+        <div class="rd reveal" style="--d:.3s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div><b>Daily, weekly, monthly</b><span>Each bar shows what protein, carbs and fats earned, and what was missed.</span></div></div>
+        <div class="rd reveal" style="--d:.38s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><div><b>Hover any day</b><span>See the score, and grams eaten against target for each.</span></div></div>
+        <div class="rd reveal" style="--d:.46s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4 5.9.9-4.3 4.1 1 5.9L12 16.5 6.8 19.3l1-5.9L3.5 9.3l5.9-.9z"/></svg></div><div><b>Four simple bands</b><span>Great earns a medal, then Solid, Room to grow and Needs attention.</span></div></div>
+        <div class="rd reveal" style="--d:.54s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><div><b>Not logged is not zero</b><span>Days with nothing logged stay out of the averages, so trends stay honest.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18 patterns to next plan -->
+  <section class="slide">
+    <div class="eyebrow reveal">For the coach · The next plan</div>
+    <h2 class="h2 reveal" style="--d:.08s">Patterns become <em>a better plan</em></h2>
+    <div class="pat">
+      <div class="pt reveal" style="--d:.2s"><div class="see"><b>The coach sees</b><span>Breakfast keeps falling short on protein</span></div><i class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><div class="do"><b>Next plan</b><span>Adds an egg, paneer or sprouts option the user enjoys</span></div></div>
+      <div class="pt reveal" style="--d:.28s"><div class="see"><b>The coach sees</b><span>Dinners run heavy, most nights</span></div><i class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><div class="do"><b>Next plan</b><span>Moves some of dinner to a fuller lunch and a lighter night</span></div></div>
+      <div class="pt reveal" style="--d:.36s"><div class="see"><b>The coach sees</b><span>Weekends dip while weekdays stay strong</span></div><i class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><div class="do"><b>Next plan</b><span>Builds eating-out and family meal options into the weekend</span></div></div>
+      <div class="pt reveal" style="--d:.44s"><div class="see"><b>The coach sees</b><span>One option is never picked</span></div><i class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><div class="do"><b>Next plan</b><span>Swaps it for a food from the user’s own kitchen</span></div></div>
+      <div class="pt reveal" style="--d:.52s"><div class="see"><b>The coach sees</b><span>Weeks of steady, high scores</span></div><i class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><div class="do"><b>Next plan</b><span>Takes the next step towards the user’s goal</span></div></div>
+      <div class="pt reveal" style="--d:.6s"><div class="see"><b>The coach sees</b><span>Meals logged less and less often</span></div><i class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><div class="do"><b>Next plan</b><span>A check-in call, and a simpler plan that is easier to keep</span></div></div>
+    </div>
+  </section>
+
+  <!-- 19 the loop -->
+  <section class="slide">
+    <div class="loopw">
+      <div>
+        <div class="eyebrow reveal">The whole idea</div>
+        <h2 class="h2 reveal" style="--d:.08s">A plan that <em>keeps learning the user</em></h2>
+        <p class="lede reveal" style="--d:.2s">Every meal the user logs teaches the plan a little more. Every plan the coach refines fits them a little better. That is how sufficiency becomes a habit.</p>
+      </div>
+      <div class="loop reveal" style="--d:.2s">
+        <i class="c"></i><div class="spin"><i></i></div>
+        <div class="mid"><b>Fully<br>sufficient</b><span>more days, every month</span></div>
+        <div class="st" style="left:50%;top:9%"><img src="../../home-lab/a/pic-care-programs.png" alt=""><b>Understand</b><span>The coach learns the user’s life</span></div>
+        <div class="st" style="left:88%;top:50%"><img src="../../home-lab/a/pic-today-new.png" alt=""><b>Plan</b><span>Day, meals and options</span></div>
+        <div class="st" style="left:50%;top:91%"><img src="../../home-lab/a/pic-nutrition.png" alt=""><b>Eat</b><span>The user logs each meal as they go</span></div>
+        <div class="st" style="left:12%;top:50%"><img src="../../home-lab/a/pic-measure.png" alt=""><b>Refine</b><span>Patterns shape the next plan</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 20 close -->
+  <section class="slide close">
+    <img class="logo reveal" src="../../home-lab/a/gf-full-logo.png" alt="GoodFlip">
+    <h1 class="reveal" style="--d:.1s">Nutrition<em>Sufficiency</em></h1>
+    <p class="reveal" style="--d:.25s">Not how much a user eats. How well.</p>
+  </section>
+
+</div>
+<div class="nav"><button id="prev" aria-label="Previous slide">‹</button><span id="count"></span><button id="next" aria-label="Next slide">›</button></div>
+<script>
+  // the orbs: a 270 degree gauge drawn to the slide's value
+  document.querySelectorAll('.orb').forEach(o => {
+    const v = +o.dataset.v, r = 44, C = 2 * Math.PI * r, L = C * .75;
+    o.innerHTML = `<svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="${r}" stroke-width="7" stroke-dasharray="${L} ${C}" transform="rotate(135 50 50)"/>
+      <circle class="arc" cx="50" cy="50" r="${r}" stroke-width="7" stroke-dasharray="${L} ${C}" stroke-dashoffset="${L}" data-off="${L * (1 - v / 100)}" transform="rotate(135 50 50)"/></svg>
+      <div class="core"><div><b>${v}<sup>%</sup></b><small>Sufficient</small></div></div>`;
+  });
+  const stage = document.getElementById('stage'), slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const fit = () => stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
+  const go = n => { i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => { const on = k === i; s.classList.toggle('on', on);
+      s.querySelectorAll('.orb .arc').forEach(a => a.style.strokeDashoffset = on ? a.dataset.off : a.getAttribute('stroke-dasharray').split(' ')[0]); });
+    count.textContent = `${i + 1} / ${slides.length}`; if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1)); };
+  const fromHash = () => go((+location.hash.slice(1) || 1) - 1);
+  addEventListener('resize', fit); addEventListener('hashchange', fromHash);
+  addEventListener('keydown', e => { if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) go(i + 1); if (['ArrowLeft', 'PageUp'].includes(e.key)) go(i - 1); });
+  prev.onclick = () => go(i - 1); next.onclick = () => go(i + 1);
+  fit(); fromHash();
+</script>
+</body>
+</html>

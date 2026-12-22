@@ -8,13 +8,14 @@
   // "hero and tiles as one piece" studies (?hx=) keep their own hero.
   var q = new URLSearchParams(location.search), key = q.get('nph') || 'orbspiral';
   if (key === 'off' || q.get('ver') === 'old' || q.get('hx')) return;
-  var MAP = { liquid: ['liquid', 0, ''], 'liquid-full': ['liquid', 1, ''], orbdrift: ['orbdrift', 1, ''], orbspiral: ['orbspiral', 1, ''], 'orbspiral-inline': ['orbspiral', 1, 'inline'] };
+  var MAP = { liquid: ['liquid', 0, ''], 'liquid-full': ['liquid', 1, ''], orbdrift: ['orbdrift', 1, ''], orbspiral: ['orbspiral', 1, ''], 'orbspiral-light': ['orbspiral-light', 1, ''], 'orbspiral-inline': ['orbspiral', 1, 'inline'] };   // -light: the pillar's palest tint as the window (22 Dec)
   var cfg = MAP[key]; if (!cfg) return;
   var variant = cfg[0], full = cfg[1], cta = cfg[2], FREE = q.get('prog') === 'none', d = document, BASE = '/v7/home-portal/';
   var css = d.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'component.css'; d.head.appendChild(css);
   var hide = d.createElement('style'); hide.textContent = '#todo .hscene, #todo .fh, #todo .vStrip, .hscene, .ashp { display: none !important; }'; d.head.appendChild(hide);
 
   var slot = d.createElement('div'); slot.className = 'np-slot' + (full ? ' np-full' : '') + (cta ? ' np-cta-' + cta : ''); slot.id = 'np-slot';
+  { const tone = q.get('nphc'); if (tone && tone !== 'ink') slot.classList.add('np-tone-' + tone); }   // the window's colour: ink, the near black, by default (21 Dec); ?nphc=forest | indigo | slate tries a design-system tone
   if (q.get('em3t') === '1') { slot.classList.add('np-noscores'); slot.dataset.ph = 150; }   // Eat, Move, Mind live in the tiles below: the hero drops its score row and gets shorter
   slot.style.margin = full ? '-4px -16px 10px' : '12px 0 10px';   // full width: flush under the Today, Program, Devices tabs
   slot.innerHTML = '<div class="np-portal" id="np-portal"><div class="np-win" id="np-win"><canvas id="np-gl"></canvas></div>' +
@@ -105,7 +106,7 @@
     new MutationObserver(function (recs) { if (recs.every(function (r) { return slot.contains(r.target); })) return; sync(); })
       .observe(todo, { childList: true, subtree: true, characterData: true });
     load(BASE + 'portal.js', function () {
-      load(BASE + 'variants/' + variant + '.js', function () {
+      load(BASE + 'variants/' + variant.replace(/-light$/, '') + '.js', function () {   // a light variant lives in its dark sibling's file
         PORTAL.bridge.go = function () { go(); };
         sync(); PORTAL.start(variant);
       });
