@@ -294,8 +294,8 @@
 <script>
 /* ?pillar=move: the same Sunrise for Move's medal (the Sneaker, v7/move-medal-options.html), in Move's words */
 const PQ = new URLSearchParams(location.search), MOVE = PQ.get("pillar") === "move", MIND = PQ.get("pillar") === "mind";
-/* ?pillar=mind: Mind's medal (Lotus at dawn, v7/mind-medal-options.html). ?coins=0 hides every FlipCoins line (Mind has none for now) */
-if (PQ.get("coins") === "0" || MIND) document.head.insertAdjacentHTML("beforeend", "<style>.coins,.coinsd,.cbig,.cbigl,.big,.bigl,.chip,.rule{display:none!important}</style>");
+/* ?pillar=mind: Mind's medal (Lotus at dawn, v7/mind-medal-options.html). ?coins=0 hides every FlipCoins line; Mind shows +4 */
+if (PQ.get("coins") === "0") document.head.insertAdjacentHTML("beforeend", "<style>.coins,.coinsd,.cbig,.cbigl,.big,.bigl,.chip,.rule{display:none!important}</style>");
 const COIN = "r3/assets/flipcoin-icon.webp", HERO = MIND ? "icons/badge/mind/lotus-glow.svg" : MOVE ? "icons/badge/move/sneaker.svg" : "icons/badge/simple/heart-apple.svg";
 const X = '<span class="x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>';
 const RE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4M3 3v5h5"/></svg>';
@@ -432,7 +432,7 @@ function play(id) {
   ph.className = "phone v" + (v.cls || id); ph.innerHTML = day + v.html() + '<canvas class="fx"></canvas>';
   void ph.offsetWidth; ph.classList.add("go");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  ph.querySelectorAll("[data-count]").forEach(el => { const d = parseFloat(getComputedStyle(el.closest(".up") || el).getPropertyValue("--d")) || 1.3; setTimeout(() => count(el, reduced ? 1 : 700), reduced ? 0 : d * 1000); });
+  ph.querySelectorAll("[data-count]").forEach(el => { if (MIND && el.dataset.count === "45") el.dataset.count = "4";   /* Mind's medal day earns +4 (22 Dec) */ const d = parseFloat(getComputedStyle(el.closest(".up") || el).getPropertyValue("--d")) || 1.3; setTimeout(() => count(el, reduced ? 1 : 700), reduced ? 0 : d * 1000); });
   if (reduced) return;
   (v.fx || []).forEach(s => setTimeout(() => {
     if (s.kind === "coinsin") {

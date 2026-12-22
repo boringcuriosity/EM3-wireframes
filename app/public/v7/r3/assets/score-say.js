@@ -39,7 +39,7 @@ SC.empty = SC.start;
 if (window.SAY_CTA) Object.keys(SC).forEach(function (k) { if (SC[k].cta) { SC[k].cta = window.SAY_CTA; if (!SC[k].rest) SC[k].lead = SC[k].lead.replace(/,$/, "."); } });   /* "dropped by 14%," reads "dropped by 14%." before Learn more */
 /* Eat before a plan: no score yet, so the line says when it unlocks (Move speaks for itself, momentum.js) */
 /* before a plan: no score yet, so the line says when it unlocks. A pillar that copies this screen brings its own words (Move: SAY_LOCK) */
-var LOCKLINE = window.SAY_LOCK || (!window.SAY_REST && "Your Nutrition sufficiency score unlocks after your Eat Coach consultation, once your coach assigns you a plan.");
+var LOCKLINE = window.SAY_LOCK || (!window.SAY_REST && "Your Nutrition sufficiency score unlocks once your Eat Coach assigns your plan.");
 if (LOCKLINE) SC.noplanempty = SC.noplan = { lock: true, delta: "", tone: "calm", lead: "", rest: LOCKLINE };   /* a note, not news: no bold */
 var DAY = { mac: [[0, 95], [0, 238], [0, 63]], kcal: 1900 };
 function day(p, c, f) { return [[p, 95], [c, 238], [f, 63]]; }
@@ -248,8 +248,10 @@ var tcls = function (d) { return /^[\u2212-]/.test(d) ? "down" : /^\+/.test(d) ?
 var html = function (s) { var lead = s.lead.replace(/( by (?:only )?| is up | added )\d+%?(\.?)/, function (m, p, dot) { return p + '<span class="dc ' + tcls(s.delta) + '">' + s.delta + "</span>" + dot; }); return '<div class="in"><svg class="q" viewBox="0 0 24 24" fill="currentColor"><path d="M4.6 18.7C3.5 17.5 3 16.3 3 14.3c0-3.5 2.5-6.6 6-8.2l.9 1.4C6.6 9.3 5.9 11.6 5.7 13.1c.5-.3 1.2-.4 1.8-.3 1.8.2 3.2 1.6 3.2 3.4a3.4 3.4 0 0 1-3.4 3.4c-1 0-2.1-.4-2.7-.9Zm10 0c-1.1-1.2-1.6-2.4-1.6-4.4 0-3.5 2.5-6.6 6-8.2l.9 1.4c-3.3 1.8-4 4.1-4.2 5.6.5-.3 1.2-.4 1.8-.3 1.8.2 3.2 1.6 3.2 3.4a3.4 3.4 0 0 1-3.4 3.4c-1 0-2.1-.4-2.7-.9Z"/></svg><span class="sk"><i></i><i></i></span><span class="sw"></span><span class="tx"><b>' + lead + "</b> " + s.rest.replace(/ gained (\d+%)(\.?)/, ' gained <span class="dc up">+$1</span>$2').replace(/ went up by \d+%/, ' went up by <span class="dc ' + tcls(s.delta) + '">' + s.delta + "</span>") + ask(s) + "</span></div>"; };
 
 /* before a plan (16 Dec): the line ends in Book consultation, the way to get the plan that unlocks the score */
-var html0 = html; html = function (s) { var h = html0(s); return s.lock ? h.replace(/<\/span><\/div>$/, ' <button class="bk" type="button">Book consultation' + CHEV_IN + '</button></span></div>') : h; };   /* in the sentence, after its last word */
-CSS += "#cm .bk{position:relative;display:inline;white-space:nowrap;margin:0;padding:0;border:0;background:none;color:#299D6B;font:600 12.5px/22px Roboto,sans-serif;cursor:pointer}";   /* a tertiary text link, as Learn more (16 Dec) */
+/* the house primary button under the line, with the app's forward arrow (the logger's back arrow, mirrored), 22 Dec: was a text link at the end of the sentence */
+var BK_ARR = '<svg class="bka" style="transform:scaleX(-1)" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path fill="currentColor" d="M9.409 3.444c-.015-.015-.473-.13-1.018-.255s-.997-.208-1.004-.185-.064.401-.125.84c-.124.882-.424 1.911-.744 2.555-1 2.006-2.791 3.334-4.964 3.68L1 10.165v1.773l.502.084c3.286.551 5.429 3.008 5.83 6.686.026.24.057.436.069.436.11 0 1.947-.443 1.982-.478.025-.025.006-.25-.042-.5-.531-2.765-2.053-5.015-4.027-5.955l-.474-.226 9.74-.018 6.16-.01v-1.794l-6.176-.011-9.717-.018.598-.303c1.552-.786 2.78-2.328 3.503-4.397.206-.59.517-1.934.46-1.99"/></svg>';
+var html0 = html; html = function (s) { var h = html0(s); return s.lock ? h.replace(/<\/span><\/div>$/, '<button class="gf-btn bk" type="button">Book consultation' + BK_ARR + '</button></span></div>') : h; };
+CSS += "#cm .bk.gf-btn{display:flex;width:100%;margin:12px 0 0}#cm .tx:has(.bk){padding-bottom:8px}#cm .in:has(.bk) .q{top:32px}#cm .bk .bka{width:18px;height:18px;flex:none}";   /* primary, full width under the sentence (22 Dec) */
 /* a ?say= case is the moment just after a log: its score, and the step up (or down) to it */
 window.GFSay = {
   hero: function (opts) {

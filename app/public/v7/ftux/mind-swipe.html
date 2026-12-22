@@ -48,13 +48,16 @@
   .x { width: 44px; height: 44px; margin: 0 -6px 0 0; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; border-radius: 9999px; }
   .x:focus-visible, .ok:focus-visible, .back:focus-visible { outline: 2px solid var(--in-600); outline-offset: 2px; }
   .sbody { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 0 0; }
-  .sfoot { flex-shrink: 0; padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .sfoot { flex-shrink: 0; padding: 0 16px calc(28px + env(safe-area-inset-bottom, 0px)); }
+  /* the iPhone home indicator, as r3/chrome.js draws it on every screen */
+  .gf-home { position: fixed; left: 50%; bottom: 0; z-index: 99; width: 100%; max-width: 390px; height: 24px; transform: translateX(-50%); display: grid; place-items: center; pointer-events: none; }
+  .gf-home span { width: 134px; height: 5px; border-radius: 9999px; background: #101828; opacity: .28; }
   .ok { width: 100%; height: 48px; margin-bottom: 7px; border: 0; border-radius: var(--r-sm); background: var(--brand-600); color: #fff;
     font-size: 16px; font-weight: 600; box-shadow: 0 7px 0 var(--brand-700); cursor: pointer; }
   .ok:active { transform: translateY(3px); box-shadow: 0 4px 0 var(--brand-700); }
 
   /* dots, with Back on the left from step 2 */
-  .nav { position: relative; height: 44px; display: flex; align-items: center; justify-content: center; margin: 8px 0 12px; }
+  .nav { position: relative; height: 44px; display: flex; align-items: center; justify-content: center; margin: 0 0 8px; }
   .back { position: absolute; left: -8px; top: 0; height: 44px; padding: 0 8px; border: 0; background: none; color: var(--g-600);
     font-size: 14px; font-weight: 600; cursor: pointer; border-radius: var(--r-sm); transition: opacity .32s var(--ease); }
   .back[aria-hidden="true"] { opacity: 0; pointer-events: none; }
@@ -69,7 +72,7 @@
   .slide { flex: 0 0 100%; padding: 0 16px; }
   .slide img { -webkit-user-drag: none; }
   /* every panel shares one fixed height, so the text below starts on the same line on every step */
-  .art { position: relative; height: 252px; border-radius: 20px; overflow: hidden; isolation: isolate; }
+  .art { position: relative; height: 222px; border-radius: 20px; overflow: hidden; isolation: isolate; }
   /* the parallax: everything inside the panel trails the panel by --px */
   .art > * { transform: translateX(var(--px, 0px)); }
   .a1 .rings { transform: translateX(calc(var(--px, 0px) * .6)); }
@@ -78,17 +81,19 @@
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
   /* step 1: the live score on a soft gold glow with faint rings: the score carries Mind's gold, the only place gold is used */
-  .a1 { background: radial-gradient(closest-side at 50% 48%, var(--gold-100) 0%, var(--gold-50) 55%, #fff 100%); }
+  .a1 { background: #fff; }   /* white, as the Mind screen draws the Rhythm score (22 Dec): the score brings its own soft glow, a second gold wash made it look like a sun */
   /* before a plan the score is locked, so the glow is a quiet grey, as the Mind screen shows it */
   .a1.lk { background: radial-gradient(closest-side at 50% 48%, var(--g-100) 0%, var(--g-50) 55%, #fff 100%); }
   .a1.lk .rings { background: repeating-radial-gradient(circle at 50% 48%, transparent 0 43px, rgb(152 162 179 / .12) 44px, transparent 45.5px); }
   /* the score's glow fades into the sheet, so the panel has no edge (a hard cut against the white otherwise) */
   .a1::after { -webkit-mask: radial-gradient(closest-side at 50% 48%, #000 50%, transparent 100%); mask: radial-gradient(closest-side at 50% 48%, #000 50%, transparent 100%); }
   .a1 .rings { position: absolute; inset: 0; z-index: 0;
-    background: repeating-radial-gradient(circle at 50% 48%, transparent 0 43px, rgb(205 169 53 / .12) 44px, transparent 45.5px);
+    display: none; background: repeating-radial-gradient(circle at 50% 48%, transparent 0 43px, rgb(205 169 53 / .12) 44px, transparent 45.5px);
     -webkit-mask: radial-gradient(closest-side at 50% 48%, #000 40%, transparent 100%); mask: radial-gradient(closest-side at 50% 48%, #000 40%, transparent 100%); }
-  .a1 iframe { position: absolute; left: 0; top: -24px; width: 100%; height: 300px; border: 0; background: transparent; pointer-events: none; z-index: 1;
-    -webkit-mask: radial-gradient(50% 50% at 50% 50%, #000 72%, transparent 100%); mask: radial-gradient(50% 50% at 50% 50%, #000 72%, transparent 100%); }
+  .a1 iframe { position: absolute; left: 0; top: -28px; width: 100%; height: 300px; border: 0; background: transparent; pointer-events: none; z-index: 1;
+    -webkit-mask: radial-gradient(closest-side, #000 86%, transparent 100%); mask: radial-gradient(closest-side, #000 86%, transparent 100%); }
+  /* the score may spill past its panel so no pearl is cut, and the panel is shorter so the text sits closer under it (22 Dec) */
+  .art.a1 { overflow: visible; height: 214px; }   /* the swipe area clips anything above the panel, so the top pearls must stay inside it: iframe from -28, pearls start about 12px down */
 
   /* steps 2 and 3: the shared kit (kit.js) fills the panel, clipped to its radius; the parallax moves it like any panel content */
   .kit { position: absolute; inset: 0; }
@@ -137,7 +142,8 @@
 
 <button class="replay" type="button" id="replay">Replay</button>
 
-<script src="/v7/ftux/mind-kit.js"></script>
+<div class="gf-home" aria-hidden="true"><span></span></div>
+<script src="/v7/ftux/mind-kit.js?v=2"></script>
 
 <script>
 (function () {
@@ -159,11 +165,11 @@
   var FLOW = {
     plan: { cta: "Start my day", steps: [
       ["cloud", "Introducing", "Rhythm", WHO === "current"
-        ? "The sleep, breathing and mood check-ins you already log now add up to a score out of 100. It shows how steady your night and day were, and starts fresh every morning."
-        : "From today, your sleep and your calm moments add up to a score out of 100. It shows how steady your night and day were, and starts fresh every morning.",
+        ? "The sleep, breathing and mood check-ins you log now add up to a score out of 100. It starts fresh every morning."
+        : "From today, your sleep and calm moments add up to a score out of 100. It starts fresh every morning.",
         "The Rhythm score"],
       ["day", "How it works", "Your coach plans your rhythm",
-        "Log last night&rsquo;s sleep, close to your coach&rsquo;s hours and bedtime. Then tick off your wind-down, breathing, a little me-time and a mood check-in.",
+        "Log last night&rsquo;s sleep, then tick off your wind-down, breathing, me-time and mood check-in.",
         "A Morning card. Last night's sleep is logged, then Simple Breathing is ticked, then a mood check-in, and the Rhythm score fills to 69."],
       ["reward", "Your reward", "Earn the Rhythm medal",
         "Reach 80% in a day to earn it. A steady routine counts for more than a long lie-in.",
@@ -171,10 +177,10 @@
     ] },
     noplan: { cta: "Log last night&rsquo;s sleep", steps: [
       ["lock", "Introducing", "Rhythm",
-        "A score out of 100 for how steady your night and day were. It unlocks after your first Mind Coach consultation, once your coach sets your plan.",
+        "A score out of 100 for how steady your day is. It unlocks once your Mind Coach sets your plan.",
         "The Rhythm score, locked."],
       ["early", "While you wait", "Start with sleep and breathing",
-        "Log last night&rsquo;s sleep and try any of the seven breathing exercises. Your coach will look at your sleep before building your plan.",
+        "Log last night&rsquo;s sleep and try a breathing exercise. Your coach looks at your sleep to build your plan.",
         "Today's card. Last night's sleep is logged and Simple Breathing is ticked. The Rhythm score stays locked."]
     ] },
     free: { cta: "Try a breathing exercise", steps: [

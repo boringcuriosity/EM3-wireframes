@@ -36,6 +36,8 @@
       "-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 22px rgb(130 110 45/.16),inset 0 0 0 1px rgb(255 255 255/.9);" +
       "display:grid;place-items:center;opacity:0;transform:translateY(-6px);transition:opacity .6s var(--ease) .15s,transform .6s var(--ease) .15s}" +
     ".nk-on .nk-score{opacity:1;transform:none}" +
+    /* the ring and its gains are hidden in the sheet (22 Dec): step 1 already shows the score, the card tells the plan */
+    ".nk-score,.nk-gain{display:none!important}" +
     ".nk-score svg.r{position:absolute;inset:6px;width:64px;height:64px;transform:rotate(-90deg)}.nk-score circle{fill:none;stroke-width:5}" +
     ".nk-score .b{stroke:var(--gold-100)}.nk-score .f{stroke:url(#nkGold);stroke-linecap:round}" +
     ".nk-score .v{position:relative;text-align:center;font:600 18px/20px Roboto,sans-serif;color:var(--g-900);font-variant-numeric:tabular-nums}" +
