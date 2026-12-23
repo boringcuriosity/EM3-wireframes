@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleep strip cases</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Mind, Last night card: how the sleep strip should draw every kind of night (23 Dec).
+     The strip today (mind/variants/sleep.js bar()): a fixed 14 h window from 2.5 h before the coach's bedtime; anything
+     outside it is clamped to the edge. Rhythm reads every sleep that ended between 6 PM yesterday and 6 PM today
+     (mind/sleep-rule.js), so a night can reach 24 h. Times below are minutes from 00:00 yesterday (1350 = 10:30 PM). -->
+<style>
+  :root { --ink:#101828; --g600:#475467; --g500:#667085; --g400:#98A2B3; --g200:#EAECF0; --g100:#F2F4F7; --g50:#F9FAFB;
+    --in50:#EEF4FF; --in200:#C7D7FE; --in600:#444CE7; --amber:#DC6803; --amber1:#FEF0C7; --b600:#299D6B; --b50:#F3FCF8; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:#F2F4F7; font-family:Roboto, system-ui, sans-serif; color:var(--ink); padding:40px 24px 80px; }
+  .wrap { max-width:1240px; margin:0 auto; }
+  .eb { font-size:12px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--b600); }
+  h1 { margin-top:6px; font-size:30px; line-height:38px; }
+  .lede { margin-top:10px; max-width:860px; font-size:15px; line-height:24px; color:var(--g600); }
+  .rules { margin-top:22px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; } .rules.two { grid-template-columns:1fr; max-width:640px; }
+  .rule { background:#fff; border-radius:16px; padding:16px 18px; border:1px solid var(--g200); }
+  .rule b { font-size:15px; } .rule p { margin-top:6px; font-size:13px; line-height:20px; color:var(--g600); }
+  .rule.rec { border-color:#CBF0E0; background:linear-gradient(180deg,var(--b50),#fff); }
+  .tag { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:700; vertical-align:2px; }
+  .tag.rec { background:#E6FAF1; color:#2A805A; } .tag.cut { background:var(--amber1); color:var(--amber); } .tag.wide { background:var(--in50); color:var(--in600); } .tag.run { background:var(--g100); color:var(--g600); }
+  .grid { margin-top:28px; display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+  .case { background:#fff; border-radius:20px; padding:20px 22px 18px; border:1px solid var(--g200); }
+  .case h3 { font-size:17px; line-height:24px; } .case h3 i { font-style:normal; color:var(--g400); font-weight:500; margin-right:6px; }
+  .case .ex { margin-top:2px; font-size:13px; color:var(--g500); }
+  .row { margin-top:16px; }
+  .rl { display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:600; color:var(--g600); margin-bottom:6px; }
+  .rl em { font-style:normal; font-weight:500; color:var(--g400); }
+  /* the strip, as the Last night card draws it */
+  .tl { position:relative; }
+  .tr { position:relative; height:18px; border-radius:6px; background:var(--g50); }
+  .band { position:absolute; top:-3px; bottom:-3px; border-radius:8px; background:var(--in50); border:1.5px dashed var(--in200); }
+  .bar { position:absolute; top:3px; bottom:3px; border-radius:4px; background:linear-gradient(90deg,#E7C144,#826E2D); }
+  .bar.nap { background:linear-gradient(90deg,#F4D168,#B8952F); }
+  .bar.cl { border-radius:0; } .bar.cl.l { -webkit-mask:linear-gradient(90deg,transparent,#000 14px); mask:linear-gradient(90deg,transparent,#000 14px); }
+  .bar.cl.r { -webkit-mask:linear-gradient(270deg,transparent,#000 14px); mask:linear-gradient(270deg,transparent,#000 14px); }
+  .bar.cl.l.r { -webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent); mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent); }
+  .gap { position:absolute; top:6px; bottom:6px; background:repeating-linear-gradient(135deg,#E4E7EC 0 3px,transparent 3px 6px); }
+  .ax { position:relative; height:16px; margin-top:6px; }
+  .ax span { position:absolute; transform:translateX(-50%); font-size:10px; line-height:14px; color:var(--g400); white-space:nowrap; }
+  .ax span:first-child { transform:none; } .ax span.end { transform:translateX(-100%); }
+  .note { margin-top:14px; padding-top:12px; border-top:1px solid var(--g100); font-size:13px; line-height:20px; color:var(--g600); }
+  .note b { color:var(--ink); }
+  .conds { margin-top:22px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .cd { background:#fff; border:1px solid var(--g200); border-radius:16px; padding:16px 18px; display:flex; flex-direction:column; gap:6px; }
+  .cd > b { font-size:16px; color:var(--in600); } .cd span { font-size:14px; line-height:21px; color:var(--g600); } .cd span b { color:var(--ink); }
+  .cd em { margin-top:auto; padding-top:6px; font-style:normal; font-size:12px; font-weight:700; color:var(--b600); }
+  .cnt { margin-top:12px; font-size:13px; line-height:20px; color:var(--g600); } .cnt b { color:var(--ink); }
+  .legend { margin-top:18px; display:flex; gap:18px; flex-wrap:wrap; font-size:12px; color:var(--g600); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .legend i { display:inline-block; width:22px; height:8px; border-radius:3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eb">Mind · Last night card</div>
+  <h1>The sleep strip, for every kind of night</h1>
+  <p class="lede">The strip has three sizes, picked by how long the sleeps run. The 12 and 18 hour windows centre on when the user slept.</p>
+  <div class="conds">
+    <div class="cd"><b>12 hour window</b><span>The sleeps run <b>12 hours or less</b>, from the first falling asleep to the last waking up.</span><em>Centred on the sleep</em></div>
+    <div class="cd"><b>18 hour window</b><span>The sleeps run <b>more than 12 hours, up to 18</b>.</span><em>Centred on the sleep</em></div>
+    <div class="cd"><b>24 hour window</b><span>The sleeps run <b>more than 18 hours</b>.</span><em>The whole Rhythm day, 6 PM to 6 PM</em></div>
+  </div>
+  <p class="cnt">Which sleeps count: every sleep that <b>ended between 6 PM yesterday and 6 PM today</b>. A sleep that counts is always drawn in full, even the part before 6 PM yesterday.</p>
+  <div class="legend"><span><i style="background:linear-gradient(90deg,#E7C144,#826E2D)"></i>The night</span><span><i style="background:linear-gradient(90deg,#F4D168,#B8952F)"></i>Another sleep</span><span><i style="background:#EEF4FF;border:1.5px dashed #C7D7FE"></i>Coach’s sleep window</span><span><i style="background:repeating-linear-gradient(135deg,#E4E7EC 0 3px,transparent 3px 6px)"></i>Awake between</span></div>
+  <div class="grid" id="g"></div>
+</div>
+<script>
+  var DAY0 = 1080, DAY1 = 2520;   /* the Rhythm day: 6 PM yesterday to 6 PM today */
+  var P = { bed: 1350, wake: 1800 };
+  var CASES = [
+    { t: "A normal night", ex: "10:50 PM to 6:10 AM", s: [[1370, 1810]], n: "Runs 7 h 20 m, so 12 hours, centred on the night." },
+    { t: "Awake for a while in the night", ex: "10:50 PM to 3:30 AM, then 4:30 to 6:10 AM", s: [[1370, 1650], [1710, 1810]], n: "Runs 7 h 20 m including the hour awake, so 12 hours. The gap shows hatched inside one sleep." },
+    { t: "Night, then a short sleep after waking", ex: "10:50 PM to 6:10 AM, then 7:10 to 7:40 AM", s: [[1370, 1810], [1870, 1900]], n: "Runs 8 h 50 m to the end of Sleep 2, so 12 hours, centred on both." },
+    { t: "To bed very early", ex: "7:00 PM to 5:00 AM", s: [[1140, 1740]], n: "Runs 10 hours, so 12 hours, centred on the sleep: it starts earlier than the coach’s window." },
+    { t: "Woke up late", ex: "1:00 AM to 11:30 AM", s: [[1500, 2130]], n: "Runs 10 h 30 m, so 12 hours, centred later in the morning." },
+    { t: "A very long sleep, ill or jet-lagged", ex: "9:00 PM to 1:00 PM, 16 hours", s: [[1260, 2220]], n: "Runs 16 hours, more than 12, so 18 hours, centred on the sleep." },
+    { t: "An afternoon nap", ex: "10:50 PM to 6:10 AM, then 2:00 to 3:00 PM", s: [[1370, 1810], [2280, 2340]], n: "Runs 16 h 10 m from the night to the end of the nap, so 18 hours with the nap in its place." },
+    { t: "Sleep in bits and pieces, across 24 hours", ex: "8:00 to 10:30 PM, 1:00 to 4:00 AM, 9:00 to 11:00 AM, 1:30 to 3:00 PM, 4:30 to 5:30 PM", s: [[1200, 1350], [1500, 1680], [1980, 2100], [2250, 2340], [2430, 2490]], n: "Runs 21 h 30 m from the first piece to the last, more than 18, so the whole 24 hour Rhythm day." },
+    { t: "A night-shift sleeper", ex: "Plan 9:00 AM to 4:30 PM; slept 9:10 AM to 4:20 PM", plan: { bed: 1980, wake: 2430 }, s: [[1990, 2420]], n: "Runs 7 h 10 m in the daytime, so 12 hours, centred on the day sleep." },
+    { t: "A sleep that began before the Rhythm day", ex: "4:00 PM yesterday to 6:00 AM", s: [[960, 1800]], n: "It began before 6 PM yesterday but ended inside the Rhythm day, so it counts. Runs 14 hours, so 18 hours, with the whole sleep." },
+    { t: "An evening nap after 6 PM today", ex: "Night as usual, plus 5:30 to 7:00 PM", s: [[1370, 1810], [2490, 2580]], n: "That nap ends after 6 PM, so it counts for <b>tomorrow</b> and is left out. The night runs 7 h 20 m, so 12 hours." },
+    { t: "No plan yet", ex: "Free user or waiting for a plan; 12:00 AM to 7:00 AM", plan: null, s: [[1440, 1860]], n: "No coach’s window to draw. Runs 7 hours, so 12 hours, centred on the sleep." }
+  ];
+  function dur(m) { var h = Math.floor(m / 60), mm = m % 60; return h + ' h' + (mm ? ' ' + mm + ' m' : ''); }
+  function clk(m) { m = ((m % 1440) + 1440) % 1440; var h = Math.floor(m / 60), mm = m % 60, ap = h < 12 ? "AM" : "PM"; h = h % 12 || 12; return h + (mm ? ":" + String(mm).padStart(2, "0") : "") + " " + ap; }
+  var fl = function (m) { return Math.floor(m / 60) * 60; }, ce = function (m) { return Math.ceil(m / 60) * 60; };
+  function counted(s) { return s.filter(function (x) { return x[1] > DAY0 && x[1] <= DAY1; }); }
+  /* the window holds every counted sleep in full, even the part of one that began before 6 PM yesterday: the 6 PM edges only decide which sleeps count */
+  function need(s, room) { var c = counted(s); return [fl(Math.min.apply(null, c.map(function (x) { return x[0]; })) - room), Math.min(DAY1, ce(Math.max.apply(null, c.map(function (x) { return x[1]; })) + room))]; }
+  function base(plan, s) { if (plan) return fl(plan.bed - 150); var c = counted(s)[0]; return fl((c[0] + c[1]) / 2 - 360); }
+  function wToday(plan, s) { var a = base(plan, s); return [a, a + 840]; }
+  /* how long the sleeps run: from the first falling asleep to the last waking up, among the sleeps that count */
+  function runOf(s) { var c = counted(s); return [Math.min.apply(null, c.map(function (x) { return x[0]; })), Math.max.apply(null, c.map(function (x) { return x[1]; }))]; }
+  function sizeOf(s) { var r = runOf(s), d = r[1] - r[0]; return d <= 720 ? 720 : d <= 1080 ? 1080 : 1440; }
+  /* 12 h and 18 h: centred on the sleep, on the hour. 24 h: the whole Rhythm day, 6 PM to 6 PM */
+  function wShift(plan, s) {
+    var r = runOf(s), W = sizeOf(s);
+    if (W === 1440) return r[0] < DAY0 ? [fl(r[0]), fl(r[0]) + 1440] : [DAY0, DAY1];
+    var st = Math.round(((r[0] + r[1]) / 2 - W / 2) / 60) * 60;
+    if (r[0] < st) st = fl(r[0]); if (r[1] > st + W) st = ce(r[1]) - W;   /* on the hour, without cutting the sleep */
+    return [st, st + W];
+  }
+  function wWiden(plan, s) { var a = base(plan, s), nd = need(s); return [Math.max(DAY0, Math.min(a, nd[0])), Math.min(DAY1, Math.max(a + 720, nd[1]))]; }
+  function strip(w, plan, s) {
+    var A0 = w[0], A1 = w[1], pc = function (m) { return (Math.max(A0, Math.min(A1, m)) - A0) / (A1 - A0) * 100; };
+    var c = counted(s), h = "", cut = false;
+    if (plan) h += '<span class="band" style="left:' + pc(plan.bed) + '%;width:' + (pc(plan.wake) - pc(plan.bed)) + '%"></span>';
+    c.forEach(function (x, i) {
+      if (i) h += '<span class="gap" style="left:' + pc(c[i - 1][1]) + '%;width:' + Math.max(0, pc(x[0]) - pc(c[i - 1][1])) + '%"></span>';
+      var l = x[0] < A0, r = x[1] > A1; if (l || r) cut = true;
+      if (x[1] <= A0 || x[0] >= A1) { h += '<span class="bar cl ' + (x[0] >= A1 ? "r" : "l") + '" style="left:' + (x[0] >= A1 ? 98 : 0) + '%;width:2%"></span>'; return; }
+      var gp = i ? x[0] - c[i - 1][1] : 0, inWin = plan && x[0] < plan.wake && c[i - 1] && c[i - 1][1] > plan.bed, nap = i && (gp > 180 || (gp > 60 && !inWin));   /* sleep-rule.js: a break of 1 h, or up to 3 h inside the coach's window, is the same sleep */
+      h += '<span class="bar' + (nap ? " nap" : "") + (l || r ? " cl" : "") + (l ? " l" : "") + (r ? " r" : "") + '" style="left:' + pc(x[0]) + '%;width:' + (pc(x[1]) - pc(x[0])) + '%"></span>';
+    });
+    var span = A1 - A0, step = Math.max(60, Math.round(span / 4 / 60) * 60), ax = "";
+    for (var m = A0, k = 0; m < A1 - step / 2 && k < 6; m += step, k++) ax += '<span style="left:' + pc(m) + '%">' + clk(m) + '</span>';
+    ax += '<span class="end" style="left:100%">' + clk(A1) + '</span>';
+    return { html: '<div class="tl"><div class="tr">' + h + '</div><div class="ax">' + ax + '</div></div>', cut: cut, hrs: Math.round(span / 60) };
+  }
+  var g = document.getElementById("g");
+  CASES.forEach(function (cs, i) {
+    var plan = cs.plan === undefined ? P : cs.plan;
+    var rows = [["Window shift", wShift(plan, cs.s)]].map(function (r, j) {
+      var st = strip(r[1], plan, cs.s), rn = runOf(cs.s), tag = '<span class="tag wide">' + st.hrs + ' h window</span><span class="tag run">Sleeps run ' + dur(rn[1] - rn[0]) + '</span>';
+      return '<div class="row"><div class="rl"><span>' + tag + '</span><em>' + clk(r[1][0]) + ' to ' + clk(r[1][1]) + ' · ' + st.hrs + ' h</em></div>' + st.html + '</div>';
+    }).join("");
+    var el = document.createElement("div"); el.className = "case";
+    el.innerHTML = '<h3><i>' + (i + 1) + '</i>' + cs.t + '</h3><p class="ex">' + cs.ex + '</p>' + rows + '<p class="note">' + cs.n + '</p>';
+    g.appendChild(el);
+  });
+</script>
+</body>
+</html>
