@@ -5,6 +5,7 @@
 (function () {
   const STEPS = [
     { sel: '#folders [data-go="today"]', top: true, v: 'today', t: 'Today', b: 'Your day at a glance. See what to eat, how to move and how you feel, and log it as you go.' },
+    { sel: '.ib[aria-label="Menu"]', top: true, pill: true, v: 'lay', t: 'Change Today’s layout', b: 'Group your day by time, morning to night, or by Eat, Move and Mind. Find it in the menu under Customise.' },   // step 2 of the welcome tour (23 Dec): Change layout lives in the side menu
     { sel: '#folders [data-go="prog"]', top: true, v: 'prog', t: 'Program', b: 'Your care plan lives here, with your next steps and upcoming appointments.' },
     { sel: '#folders [data-go="dev"]', top: true, v: 'dev', t: 'Devices', b: 'Connect your smart devices and see their readings in one place.' },
     // the program section, one tab at a time (seg: the tab the tour opens first)
@@ -28,6 +29,8 @@
   const row = (img, a, b2) => `<span class="hvr"><img src="${img}" alt=""><span class="hvb">${bars(a, b2)}</span></span>`;
   const VIS = {
     today: ['m', `<span class="hvs hq hq-td">${[['a/pic-nutrition.png', 'Morning snack', '6:00–7:00 AM', 'Done', 'ok'], ['a/pic-movement.png', 'Move', '6 AM to 12 PM', '4 of 7'], ['a/pic-mind.png', 'Mind', 'Suggested 7:00 AM', '2 of 3']].map(([i, t, w, n, k]) => `<span class="hq-tc"><img src="${i}" alt=""><span><b>${t}</b><small>${w}</small></span><em class="${k || ''}">${n}</em></span>`).join('')}</span>`],
+    // Change layout: the two ways Today can be grouped, side by side, with a swap badge between them (23 Dec)
+    lay: ['i', `<span class="hvduo hvly"><span class="hvcd"><small>By time of day</small><span class="ly-t">${['<path class="b" d="M6.5 16.5a5.5 5.5 0 0 1 11 0z"/><path d="M3 16.5h18M8 20h8M12 4.5v2.5M5.6 8.1l1.6 1.6M18.4 8.1l-1.6 1.6"/>', '<circle class="b" cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>', '<path class="b" d="M7 14.5a5 5 0 0 1 10 0z"/><path d="M3 14.5h18M6 18h12M9 21h6M12 4.5v2M6.3 7.3l1.4 1.4M17.7 7.3l-1.4 1.4"/>', '<path class="b" d="M15.5 3.5A8.5 8.5 0 1 0 20.5 15 6.5 6.5 0 0 1 15.5 3.5Z"/>'].map((d, k) => `<i class="${k ? '' : 'on'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg></i>`).join('')}</span><span class="ly-l">${row('a/pic-nutrition.png', 64, 40)}${row('a/pic-movement.png', 56, 34)}</span></span><span class="ly-sw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4"/></svg></span><span class="hvcd"><small>By Eat, Move, Mind</small><span class="ly-t">${['nutrition', 'movement', 'mind'].map((n, k) => `<i class="${k ? '' : 'on'}"><img src="a/pic-${n}.png" alt=""></i>`).join('')}</span><span class="ly-l"><span class="hvl">${bars(80, 52)}</span><span class="hvl">${bars(70, 44)}</span></span></span></span>`],
     prog: ['g', `<span class="hvs"><span class="hvh"><img src="a/pic-care-programs.png" alt=""><span class="hvb">${bars(70, 40)}</span></span><span class="hvl">${bars(92, 76, 84)}</span></span>`],
     dev: ['i', `<span class="hvs">${row('a/dev-cgm.png', 60, 36)}${row(R + 'dev-ring.png', 52, 30)}${row('a/dev-bca.png', 56, 32)}</span>`],
     psx: ['g', `<span class="hvs"><span class="hvp"><i class="on"></i><i></i><i></i></span><span class="hvl">${bars(88, 70)}</span><span class="hvl">${bars(80, 56)}</span></span>`],
@@ -45,7 +48,7 @@
     progress: ['i', `<span class="hvduo"><span class="hvcd hvms2"><small>Metabolic Score</small><span class="ring"><img src="${R}outerFrame.webp" alt=""><b>365</b></span><span class="sc"><i class="d">88</i><i class="h">89</i><i class="w">93</i><i class="p">95</i></span></span><span class="hvcd hvvi"><small>Vitals</small><span class="hvvt"><span class="ic"><img src="a/dev-cgm.png" alt=""></span><span class="tx">${bars(80, 50)}</span></span><span class="hvvt"><span class="ic"><img src="a/ic-heart-rate.svg" alt=""></span><span class="tx">${bars(70, 44)}</span></span><span class="hvvt"><span class="ic"><img src="a/ic-muscle.svg" alt=""></span><span class="tx">${bars(76, 40)}</span></span></span></span>`],
     more: ['g', `<span class="hvduo hvmo2">${[['Virtual Health Scan', 'a/more/vhs-face.png', 'f'], ['Track your symptoms', R + 'symptom-home.webp', 's'], ['AI Lab Reports', 'a/more/lab-art.png', 'l']].map(([t, i, k]) => `<span class="hvcd hvmc2 k-${k}"><b>${t}</b><img src="${i}" alt=""></span>`).join('')}</span>`]
   };
-  const PIC = { qcp: 'a/pic-care-programs.png', live: 'a/prog/live_sessions_icon.webp', today: 'a/pic-today-new.png', prog: 'a/pic-care-programs.png', dev: 'a/pic-devices.png', psx: 'a/pic-care-programs.png', psp: 'a/pic-care-programs.png', psn: 'a/pic-care-programs.png', psu: 'a/qa-appointments.png', quick: 'a/qa-appointments.png', qap: 'a/qa-appointments.png', qoh: 'a/qa-orders.png', qas: 'a/qa-assessments.png', qmd: 'a/qa-medicine.png', home: 'a/pic-today-new.png', progress: 'a/pic-steps-2.png', more: 'a/pic-measure.png' };
+  const PIC = { lay: 'a/pic-today-new.png', qcp: 'a/pic-care-programs.png', live: 'a/prog/live_sessions_icon.webp', today: 'a/pic-today-new.png', prog: 'a/pic-care-programs.png', dev: 'a/pic-devices.png', psx: 'a/pic-care-programs.png', psp: 'a/pic-care-programs.png', psn: 'a/pic-care-programs.png', psu: 'a/qa-appointments.png', quick: 'a/qa-appointments.png', qap: 'a/qa-appointments.png', qoh: 'a/qa-orders.png', qas: 'a/qa-assessments.png', qmd: 'a/qa-medicine.png', home: 'a/pic-today-new.png', progress: 'a/pic-steps-2.png', more: 'a/pic-measure.png' };
   const vis = S => { const V = VIS[S.v]; return V ? `<div class="hv hv-${V[0]}" aria-hidden="true">${V[1]}</div>` : ''; };
   const EASE = 'cubic-bezier(.32,.72,0,1)';
   const st = document.createElement('style');
@@ -181,6 +184,16 @@
   .hvvi { gap: 9px; } .hvvi .hvvt .tx { gap: 4px; } .hvvi .ic { width: 24px; height: 24px; }
   .hvduo.hvmo2 { gap: 8px; } .hvmc2 { width: 92px; gap: 6px; padding: 9px 10px 0; overflow: hidden; } .hvmc2 b { font: 600 10.5px/13px Roboto, sans-serif; color: #344054; min-height: 26px; }
   .hvmc2 img { display: block; width: calc(100% + 20px); height: 86px; margin: 0 -10px; object-fit: cover; object-position: center top; border-top: 1px solid #F2F4F7; } .hvmc2.k-s img { object-fit: contain; border: 0; padding: 4px 6px 10px; } .hvmc2.k-l img { object-position: left top; } .hvmc2.k-f img { object-position: center 22%; }
+  /* Change layout: two mini Todays, folder tabs on top (the chosen one indigo, as on Today), a green swap badge between */
+  .hv:has(.hvly), .htc-b .hv:has(.hvly) { height: 140px; }
+  .hv > .hvly { left: 16px; gap: 14px; } .hvly .hvcd { width: 136px; gap: 8px; }
+  .ly-t { display: flex; gap: 3px; } .ly-t i { flex: 1; height: 24px; display: grid; place-items: center; border-radius: 8px 8px 0 0; border: 1px solid #E4E7EC; border-bottom: 0; color: #98A2B3; }
+  .ly-t i.on { border-color: #C7D7FE; background: linear-gradient(180deg, #E0EAFF, #F5F8FF); color: #2D3282; } .ly-t i.on .b { fill: currentColor; fill-opacity: .18; }
+  .ly-t svg { width: 13px; height: 13px; } .ly-t img { width: 14px; height: 14px; object-fit: contain; }
+  .ly-l { display: flex; flex-direction: column; gap: 8px; margin-top: -4px; padding-top: 8px; border-top: 1px solid #C7D7FE; }
+  .ly-l .hvr img { width: 18px; height: 18px; }
+  .ly-sw { position: absolute; left: 128px; top: 46px; z-index: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #299D6B; color: #fff; box-shadow: 0 0 0 3px #EEF2FF, 0 4px 10px rgba(41,157,107,.35); }
+  .ly-sw svg { width: 16px; height: 16px; }
   /* More: its cards, listed */
   .hvmo { gap: 8px !important; } .hvmc { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 10px; border-radius: 10px; background: #F9FAFB; box-shadow: inset 0 0 0 1px #F2F4F7; }
   .hvmc img { flex: none; width: 34px; height: 26px; object-fit: contain; }
@@ -251,9 +264,9 @@
   const card = S => CLOSE + body(S) + (CARD === 'v' || CARD === 'b' ? '' : foot());
   const place = () => {
     const S = steps[i], el = document.querySelector(S.sel); if (!el) return;
-    const r = el.getBoundingClientRect(), pad = S.nav ? 2 : 8, H = innerHeight, vh = Math.min(r.height, H * .46);
+    const r = el.getBoundingClientRect(), pad = S.nav ? 2 : S.pill ? 4 : 8, H = innerHeight, vh = Math.min(r.height, H * .46);
     const L = r.left - pad, T = r.top - pad, Wd = r.width + pad * 2, Ht = vh + pad * 2;
-    Object.assign(s.style, { width: Wd + 'px', height: Ht + 'px', transform: `translate(${L}px, ${T}px)`, borderRadius: S.nav ? '999px' : '22px' }); s.classList.add('on');
+    Object.assign(s.style, { width: Wd + 'px', height: Ht + 'px', transform: `translate(${L}px, ${T}px)`, borderRadius: S.nav || S.pill ? '999px' : '22px' }); s.classList.add('on');
     const ch = Math.max(c.offsetHeight, 180), below = T + Ht + ch + 24 < H; c.className = 'htc ' + (below ? 'dn' : 'up');
     const hv = c.querySelector('.hv'); if (hv) c.style.setProperty('--cb', getComputedStyle(hv).backgroundColor);
     c.style.top = below ? T + Ht + 14 + 'px' : 'auto'; c.style.bottom = below ? 'auto' : H - T + 14 + 'px';
@@ -279,14 +292,14 @@
     /* steps: 'prog' (the Home tour after onboarding) runs five Program steps in this order (15 Dec):
        Next Actions, Upcoming Consultations, Appointments, Orders, then Your Program */
     /* FTUX per kind of user (16 Dec, home-lab/ftux-variations.html): the steps in order, and words that fit that user ([step, title, body]) */
-    const ALL = ['today', 'prog', 'dev', 'psp', 'psn', 'psu', 'qap', 'qoh', 'qas', 'qmd', 'live', 'home', 'progress', 'more'];   // the whole welcome tour; steps this user does not have drop out on their own
+    const ALL = ['today', 'lay', 'prog', 'dev', 'psp', 'psn', 'psu', 'qap', 'qoh', 'qas', 'qmd', 'live', 'home', 'progress', 'more'];   // the whole welcome tour; steps this user does not have drop out on their own
     const EXP = ['prog', 'Programs', 'Explore care programs led by doctors and coaches, made for your health goals.'];
     const FT = {
       prog: ['psn', 'psu', 'qoh', ['today', 'Today', 'Log your meals, movement and mood here. Your plan shows up once your coaches assign it.'], 'dev', 'prog'],   // right after onboarding (onboarding.html): what needs them now, then the top tabs (16 Dec)
       pna: ALL,   // program user with Next Actions: the full tour
       plan: ALL,   // program user, plans assigned, nothing to act on: the full tour, Next Actions drops out
-      free: [['today', 'Today', 'Log what you eat, how you move and how you feel, and watch your day add up.'], EXP, 'dev', 'qcp', 'qap', 'qoh', 'qmd', 'live', 'home', 'progress', 'more'],   // free user
-      dev: [['dev', 'Devices', 'Your connected devices and their latest readings, all in one place.'], 'today', EXP, 'qcp', 'qap', 'qoh', 'qmd', 'live', 'home', 'progress', 'more'] };   // device user without a program: Devices first, where they land   // device user without a program (lands on Devices)
+      free: [['today', 'Today', 'Log what you eat, how you move and how you feel, and watch your day add up.'], 'lay', EXP, 'dev', 'qcp', 'qap', 'qoh', 'qmd', 'live', 'home', 'progress', 'more'],   // free user
+      dev: [['dev', 'Devices', 'Your connected devices and their latest readings, all in one place.'], 'today', 'lay', EXP, 'qcp', 'qap', 'qoh', 'qmd', 'live', 'home', 'progress', 'more'] };   // device user without a program: Devices first, where they land   // device user without a program (lands on Devices)
     const SPEC = FT[o.steps], ORDER = SPEC && SPEC.map(x => Array.isArray(x) ? x[0] : x), WORDS = {}; (SPEC || []).forEach(x => { if (Array.isArray(x)) WORDS[x[0]] = { t: x[1], b: x[2] }; });
     const only = ORDER && (S => ORDER.includes(S.v));
     steps = (ORDER ? ORDER.map(v => Object.assign({}, STEPS.find(S => S.v === v), WORDS[v] || {})) : STEPS).filter(S => { if (only && !only(S)) return false; const was = document.body.dataset.tab; if (S.tab) document.body.dataset.tab = S.tab; const el = document.querySelector(S.sel), ok = el && el.getClientRects().length; document.body.dataset.tab = was; return ok && (!S.seg || document.querySelector(`.psx .qtab[data-pt="${S.seg}"]`)); });
