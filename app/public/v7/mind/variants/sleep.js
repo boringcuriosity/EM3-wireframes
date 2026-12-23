@@ -1278,7 +1278,9 @@
   place();
   /* SX: the first time on Mind, Apple Health is asked for once (?sdev=new), unless a doc opens another sheet */
   if (SX && DEV === "new" && !Q.get("sheet") && Q.get("sask0") !== "1") setTimeout(permJ, 1200);
-  if (SX && MD.noplan && Q.get("sheet") === "sleep") setTimeout(function () { sxLog(); }, 900);   /* free users: the screen's own ?sheet= waits for a plan */
+  if (SX && MD.noplan && Q.get("sheet") === "sleep") setTimeout(function () { sxLog(); }, 900);
+  /* doc links (23 Dec): ?sheet=sleep opens Log sleep, sleepedit opens Edit your sleep, sleepadd opens Add another sleep */
+  if (SX && !MD.noplan && /^sleep(edit|add)?$/.test(Q.get("sheet") || "")) setTimeout(function () { var w = Q.get("sheet"); if (w === "sleepadd") window.SVX.addMore = true; sxLog(w === "sleep" ? undefined : "skipwarn"); }, 900);   /* free users: the screen's own ?sheet= waits for a plan */
   /* doc-only URL hooks for v7/mind-rhythm.html; nothing here runs without them.
      ?act=sleep  last night arrives from Health 1.6 s after the screen settles, so the score and its line move
      ?serr=order|long|overlap  opens the sheet with times that fail a check (overlap needs ?sstate=split) */

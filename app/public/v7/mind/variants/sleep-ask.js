@@ -261,7 +261,9 @@
     if (s.open !== k) return "";
     var w = picker(k); if (sm) w = w.replace('class="sq-whs"', 'class="sq-whs sm"');
     var xl = V === "m" && XA === "a" && k === "wake" && !s.x.length ? '<button class="sq-qx" data-sq="xafter">Slept again after this? Add it</button>' : "";
-    return '<div class="sq-op' + fresh() + '">' + w + '<button class="sq-sec" data-sq="done" data-k="' + k + '">Done</button>' + xl + '</div>';
+    /* No picked: a small label names what the wheel is for (23 Dec) */
+    var wl = { bed: "Select the time you fell asleep", wake: "Select the time you woke up", aw: "Select when you were awake", all: "Select when you slept" }[k] || "";
+    return '<div class="sq-op' + fresh() + '">' + (wl ? '<p class="sq-wl">' + wl + '</p>' : '') + w + '<button class="sq-sec" data-sq="done" data-k="' + k + '">Done</button>' + xl + '</div>';
   }
   function hero(k, inner, cls, nopic) { return '<div class="sq-hero' + (cls ? " " + cls : "") + fresh() + '" data-sq-act>' + (nopic ? "" : pic(k)) + '<h3 class="sq-hq" id="sqq-' + k + '">' + hq(k) + '</h3>' + inner + '</div>'; }
   function askG(k, cls, nopic) { return hero(k, (s.np && k !== "aw" ? "" : yn(k)) + opened(k), cls, nopic); }
@@ -379,9 +381,19 @@
   function rM() {
     if (cur()) return flow(cardOf, false, function (k) { return qa(k, true); });
     var open = s.x.some(function (o) { return o.st < 2 || o.ed; });
-    return '<div class="sq-flow">' + keys().map(function (k) { return qa(k, true); }).join("") + s.x.map(function (o, i) { return xGroup(i); }).join("") +
+    /* adding another sleep: last night is one quiet line, not two editable cards (23 Dec), so the sheet is about the new sleep only */
+    var main = s.add ? '<p class="sq-main"><i class="sq-mo" aria-hidden="true"></i><span>Sleep 1, <b>' + T(s.bed) + '</b> to <b>' + T(s.wake) + '</b></span></p>' : keys().map(function (k) { return qa(k, true); }).join("");
+    /* more than one sleep, nothing open: one compact card per sleep, Fell asleep and Woke up on two short rows (23 Dec) */
+    if (!s.add && !open && (s.x.length || s.edit)) {   /* editing a single sleep gets the same one card, without a number (23 Dec) */
+      var rowE = function (lb, t, act, k) { return '<div class="sq-sr"><span>' + lb + '</span><b>' + T(t) + '</b><button class="sq-ed" data-sq="' + act + '" data-k="' + k + '" aria-label="Edit, ' + lb + ' ' + T(t) + '">Edit' + EDI + '</button></div>'; };
+      var card = function (n, bed, wake, kb, kw, act) { return '<div class="sq-slc">' + (s.x.length ? '<p class="sq-sn">Sleep ' + n + '</p>' : '') + rowE("Fell asleep", bed, act, kb) + rowE("Woke up", wake, act, kw) + '</div>'; };
+      return '<div class="sq-flow">' + card(1, s.bed, s.wake, "bed", "wake", "chg") + s.x.map(function (o, i) { return card(i + 2, o.bed, o.wake, "x" + i + "b", "x" + i + "w", "xchg"); }).join("") +
+        '<div class="sq-mt' + fresh() + '" data-sq-act><div data-sq-sum aria-live="polite">' + sumInner() + '</div></div></div>' + saveBtn();
+    }
+    if (s.add) main += s.x.filter(function (o) { return o.prev; }).map(function (o, j) { return '<p class="sq-main"><i class="sq-mo" aria-hidden="true"></i><span>Sleep ' + (j + 2) + ', <b>' + T(o.bed) + '</b> to <b>' + T(o.wake) + '</b></span></p>'; }).join("");
+    return '<div class="sq-flow' + (s.add ? ' sq-addm' : '') + '">' + main + s.x.map(function (o, i) { return s.add && o.prev ? "" : (s.add ? '<p class="sq-sn sq-nl">Sleep ' + (i + 2) + '</p>' : '') + xGroup(i); }).join("") +
       (open || s.x.length >= 2 || XA !== "1" ? "" : '<button class="sq-add" data-sq="xadd">' + c.PLUSQ + 'Add another sleep</button>') +
-      (open ? "" : '<div class="sq-mt' + fresh() + '" data-sq-act><div data-sq-sum aria-live="polite">' + sumInner() + '</div>' + (XA === "b" && s.x.length < 2 ? '<button class="sq-qx c" data-sq="xadd">Slept more than once? Add it</button>' : "") + '</div>') + '</div>' + saveBtn();
+      (open ? "" : '<div class="sq-mt' + fresh() + '" data-sq-act><div data-sq-sum aria-live="polite">' + sumInner() + '</div>' + (XA === "b" && s.x.length < 2 ? '<button class="sq-qx c" data-sq="xadd">Slept more than once? Add it</button>' : "") + '</div>') + '</div>' + (open ? "" : saveBtn());   /* a sleep being added has its own Save; Save Sleep waits until it is in (23 Dec) */
   }
 
   /* N: one card holds the whole night; each answer folds inside it and the next question follows */
@@ -443,7 +455,7 @@
   function act(t) {
     var a = t.dataset.sq, k = t.dataset.k; booted = true;   /* doc states hold until the first tap */
     if (a === "ans") return answer(k, t.dataset.v);
-    if (a === "chg") { s.re = k; s.open = null; s.tc = null; if (s.np && k !== "aw") { s.open = k; s.pk = k === "all" ? "bed" : k; } s.fresh = true; return render(); }
+    if (a === "chg") { s.re = k; s.open = null; s.tc = null; s.a[k] = 0;   /* Edit reopens the question with Yes and No both unpicked (23 Dec) */ if (s.np && k !== "aw") { s.open = k; s.pk = k === "all" ? "bed" : k; } s.fresh = true; return render(); }
     if (a === "back") { var ks = keys(), cu = cur(), i = cu ? ks.indexOf(cu) : ks.length; if (cu) { if (s.open === cu && !s.np) s.a[cu] = 0; s.re = null; s.open = null; } return act({ dataset: { sq: "chg", k: ks[i - 1] } }); }
     if (a === "done") { s.open = null; s.last = k; if (s.re === k) s.re = null; if (!s.a[k]) s.a[k] = k === "aw" ? "y" : "n"; s.fresh = true; return render(); }
     if (a === "fld") { s.pk = k; s.open = k === "from" || k === "to" ? "aw" : s.open; return render(); }
@@ -482,8 +494,13 @@
     var f = n && n.segs ? n.segs : null;
     s = { edit: !!n, np: np, sug: n ? { bed: n.bed, wake: n.wake } : { bed: P.bed, wake: P.wake }, a: {}, open: null, re: null, pk: "bed", tc: null, mv: {}, fresh: false,
       aw: f ? { on: true, set: true, from: f[0].wake, to: f[f.length - 1].bed } : { on: false }, x: [] };
+    /* M: a night saved with more than one sleep opens as the main sleep plus each other sleep, every one editable (23 Dec).
+       Before, the extra sleeps folded into one long night with a gap, and only the first and last times could change */
+    if (f && V === "m") { s.sug = { bed: f[0].bed, wake: f[0].wake }; s.aw = { on: false }; s.x = f.slice(1).map(function (o) { return { bed: o.bed, wake: o.wake, st: 2, prev: true }; }); f = null; }
     s.bed = s.sug.bed; s.wake = s.sug.wake; if (!s.aw.set) { gapDef(); s.aw.set = false; }
     if (f) s.a.aw = "y";
+    /* editing a saved night opens on the summary, every answer already in (23 Dec): nothing is asked again unless Edit is tapped */
+    if (n) keys().forEach(function (k) { if (!s.a[k]) s.a[k] = k === "aw" ? (f ? "y" : "n") : "y"; });
     if (np && V === "c") { s.a.bed = s.a.wake = "n"; s.open = "bed"; }
     if (np && V === "e") { s.a.all = "n"; s.open = "all"; s.pk = "bed"; }
     /* doc states */
@@ -493,9 +510,10 @@
       if (Q.get("sqaw") === "1") { s.aw.on = true; s.a.aw = "y"; gapDef(); s.open = "aw"; s.pk = "from"; }
       if (Q.get("sqno") === "1") { var cu = cur() || ks[0]; if (V === "d" && cu !== "aw") s.tc = cu; else s.a[cu] = cu === "aw" ? "y" : "n"; if (V !== "d" || cu === "aw") { s.open = cu; s.pk = cu === "all" ? "bed" : cu === "aw" ? "from" : cu; } if (cu === "aw") s.aw.on = true; }
     }
-    var sh = c.open("svAsk", n ? "Edit last night’s sleep" : "Log last night’s sleep", '<div class="sq ' + (NEW ? "sqv-" : "sq-") + V + ' sqw-' + W + '"></div>');
+    var ADD = SVX.addMore && V === "m";   /* opened from "Add another sleep": the sheet says so, every time (23 Dec) */
+    var sh = c.open("svAsk", ADD ? "Add another sleep" : n ? "Edit last night’s sleep" : "Log last night’s sleep", '<div class="sq ' + (NEW ? "sqv-" : "sq-") + V + ' sqw-' + W + '"></div>');
     box = sh.querySelector(".sq");
-    if (SVX.addMore && V === "m") { SVX.addMore = false; s.a.bed = s.a.wake = "y"; s.open = null; act({ dataset: { sq: "xadd" } }); return sh; }
+    if (ADD) { SVX.addMore = false; s.add = true; s.a.bed = s.a.wake = "y"; s.open = null; act({ dataset: { sq: "xadd" } }); return sh; }
     render();
     return sh;
   };
@@ -526,7 +544,11 @@
       ".sq-chg{min-height:44px;margin:-10px -4px -10px auto;padding:0 4px;border:0;background:none;color:var(--brand-600);font:600 14px Roboto,sans-serif;cursor:pointer}",
       "#svAsk button:focus-visible{outline:2px solid var(--in-400);outline-offset:2px}",
       /* the wheel */
+      ".sq-main{display:flex;align-items:center;gap:8px;margin:0 2px 4px;font:400 14px/20px Roboto,sans-serif;color:var(--g-600)}.sq-main .sq-mo{width:16px;height:16px;flex:none;background:var(--g-500,#667085);-webkit-mask:url(/mind/icons/moon.svg) center/contain no-repeat;mask:url(/mind/icons/moon.svg) center/contain no-repeat}.sq-main b{font-weight:600;color:var(--g-900)}",
+      ".sq-slc{padding:12px 16px 4px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--g-100),0 6px 16px -10px rgb(68 76 231/.25)}.sq-sn{margin:0 0 2px;font:600 12px/16px Roboto,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:var(--g-500)}.sq-sr{display:flex;align-items:center;gap:10px;min-height:40px;border-top:1px solid var(--g-100)}.sq-sn+.sq-sr,.sq-slc>.sq-sr:first-child{border-top:0}.sq-slc>.sq-sr:first-child{margin-top:-4px}.sq-sr span{flex:1;font:400 14px/20px Roboto,sans-serif;color:var(--g-600)}.sq-sr b{font:600 16px/22px Roboto,sans-serif;color:var(--g-900)}",
+      ".sq-addm{gap:12px}.sq-addm .sq-nl{margin:-2px 0 -6px;padding:12px 4px 0;border-top:1px solid var(--g-200)}.sq-addm .sq-dv{display:none}.sq-addm .sq-main{margin-bottom:0}.sq-addm .sq-main+.sq-main{margin-top:-4px}",
       ".sq-whs{position:relative;display:flex;gap:4px;height:200px;border-radius:16px;background:var(--g-50);padding:0 8px}",
+      ".sq .sq-op .sq-wl{margin:8px 0 -4px 2px;font:500 13px/18px Roboto,sans-serif;color:var(--g-600)}",
       ".sq-whs::before{content:'';position:absolute;left:8px;right:8px;top:80px;height:40px;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08);pointer-events:none}",
       ".sq-whs::after{content:'';position:absolute;inset:0;border-radius:16px;pointer-events:none;background:linear-gradient(180deg,var(--g-50),rgba(249,250,251,0) 35%,rgba(249,250,251,0) 65%,var(--g-50))}",
       ".sq-wh{position:relative;flex:1;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:80px 0;outline:none;border-radius:10px}.sq-wh::-webkit-scrollbar{display:none}.sq-wh:focus-visible{box-shadow:inset 0 0 0 2px var(--in-300)}",
