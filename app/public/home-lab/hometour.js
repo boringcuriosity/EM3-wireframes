@@ -329,5 +329,8 @@
   addEventListener('resize', () => c && place());
   addEventListener('message', e => { if (e.data && e.data.t === 'htour') start(e.data); });
   const q = new URLSearchParams(location.search);
+  // side menu, Support: Take a quick tour (23 Dec) replays the welcome tour for this kind of user, once the menu has slid away
+  document.addEventListener('click', e => { if (!e.target.closest('[data-tour]')) return; const none = q.get('prog') === 'none', k = q.get('hts') || (none ? (q.get('devs') ? 'dev' : 'free') : 'pna');
+    setTimeout(() => start({ card: q.get('htc'), edge: q.get('hte'), steps: k === 'prog' ? 'pna' : k }), 380); });
   if (q.get('htour')) addEventListener('load', () => setTimeout(() => start({ card: q.get('htc'), edge: q.get('hte'), intro: q.get('htin') === '1', steps: q.get('hts') }), 100));   // the tour arrives right away (15 Dec)
 })();
