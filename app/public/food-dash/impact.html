@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score impact</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fff; --ink: #111827; --sub: #4b5563; --mut: #8b929c; --line: #eef0f2; --line2: #e3e6ea; --soft: #f7f8f9;
+  --paid: #1f8a5c; --free: #5b74d6;   /* the two series colours, validated on the main dashboard */
+  --up: #12704a; --upbg: #e9f6ef; --down: #b42318; --downbg: #fdeeec; --flat: #4b5563; --flatbg: #f2f4f7;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 Roboto, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.num { font-family: "Roboto Mono", ui-monospace, monospace; font-feature-settings: "tnum"; letter-spacing: -.02em; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px 120px; }
+header { padding: 56px 0 24px; }
+h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+.lede { margin: 8px 0 0; color: var(--sub); max-width: 620px; }
+.flag { display: inline-block; margin-top: 12px; font: 500 12px Roboto; color: var(--sub); border: 1px solid var(--line2); border-radius: 999px; padding: 3px 10px; }
+
+/* the comparison: one sticky row */
+.bar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); margin: 0 -24px; padding: 12px 24px; display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+.fg { display: flex; align-items: center; gap: 8px; } .fg > span { font-size: 13px; color: var(--mut); }
+.seg { display: inline-flex; background: var(--soft); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: transparent; font: 500 13px Roboto; color: var(--sub); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(16,24,40,.08), 0 0 0 1px var(--line2); }
+input[type=date] { font: 400 13px Roboto; color: var(--ink); border: 1px solid var(--line2); border-radius: 8px; padding: 5px 8px; background: #fff; }
+.when { margin-left: auto; font-size: 13px; color: var(--mut); }
+
+/* a component: the question, the direct answers, then the trend behind them */
+.comp { margin-top: 64px; }
+.comp > .k { font: 600 12px Roboto; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+.comp > h2 { margin: 6px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
+.ans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; }
+.a { border: 1px solid var(--line2); border-radius: 16px; padding: 18px 20px 16px; background: #fff; }
+.a .who { display: flex; align-items: center; gap: 8px; font: 500 14px Roboto; color: var(--sub); }
+.a .who i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.a .big { margin-top: 10px; font: 600 34px/1 Roboto; letter-spacing: -.02em; }
+.a .big small { font-size: 16px; font-weight: 500; color: var(--sub); margin-left: 6px; letter-spacing: 0; }
+.a .ft { margin-top: 8px; color: var(--sub); font-size: 14px; }
+.a .ft b { color: var(--ink); font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font: 500 12px Roboto; padding: 4px 10px; border-radius: 999px; }
+.chip.up { color: var(--up); background: var(--upbg); } .chip.down { color: var(--down); background: var(--downbg); } .chip.flat { color: var(--flat); background: var(--flatbg); }
+.a .st { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); } .a .st span { color: var(--sub); font-size: 14px; } .a .st b { font: 600 20px Roboto; letter-spacing: -.01em; } .a .st b small { font-size: 13px; font-weight: 500; color: var(--sub); margin-left: 6px; }
+.mini { margin: 14px -6px 0; }
+.ans.four { grid-template-columns: repeat(4, 1fr); } @media (max-width: 900px) { .ans.four { grid-template-columns: 1fr 1fr; } }
+.a .usual { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line2); font-size: 13px; color: var(--mut); }
+.a .usual b { color: var(--sub); font-weight: 500; }
+.card { margin-top: 16px; border: 1px solid var(--line2); border-radius: 16px; padding: 18px 20px; }
+.card .h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.card h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--sub); } .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: 3px; }
+.tl { border: 0; background: none; font: 500 13px Roboto; color: var(--sub); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.note { margin: 12px 0 0; font-size: 13px; color: var(--mut); max-width: 760px; }
+svg text { font: 400 11px Roboto; fill: var(--mut); }
+table.t { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+table.t th, table.t td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; } table.t th { color: var(--mut); font-weight: 500; } table.t .r { text-align: right; }
+/* more / same / less: one bar per group */
+.split { margin-top: 14px; display: grid; gap: 14px; }
+.sp .lab { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); margin-bottom: 6px; }
+.sp .row { display: flex; height: 14px; gap: 2px; } .sp .row span { border-radius: 4px; }
+.sp .keys { display: flex; gap: 14px; margin-top: 6px; font-size: 12px; color: var(--mut); } .sp .keys b { color: var(--ink); font-weight: 600; }
+.tip { position: fixed; pointer-events: none; z-index: 9; background: #111827; color: #fff; font-size: 12px; line-height: 1.5; padding: 8px 10px; border-radius: 8px; opacity: 0; transition: opacity .12s; }
+.tip b { font-weight: 600; } .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+details.defs { margin-top: 80px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--sub); font-size: 14px; } details.defs summary { cursor: pointer; font-weight: 500; color: var(--ink); }
+details.defs dt { margin-top: 12px; font-weight: 600; color: var(--ink); } details.defs dd { margin: 2px 0 0; }
+@media (max-width: 640px) { .when { margin-left: 0; } .a .big { font-size: 28px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>What changed after the score went live?</h1>
+    <p class="lede">The Nutrition Sufficiency score went live on 21 Nov 2026. Each section asks one question and answers it by comparing the days before a date with the days after it.</p>
+    <span class="flag" id="flag">Sample data</span>
+  </header>
+
+  <div class="bar" role="group" aria-label="Comparison">
+    <div class="fg"><span>Compare around</span><div class="seg" id="fDate"><button data-v="launch" aria-pressed="true">Score live, 21 Nov</button><button data-v="pick">Pick a date</button></div><input type="date" id="dPick" hidden></div>
+    <div class="fg"><span>Days on each side</span><div class="seg" id="fWin"><button data-v="7">7</button><button data-v="14" aria-pressed="true">14</button><button data-v="28">28</button></div></div>
+    <span class="when num" id="when"></span>
+  </div>
+
+  <!-- 1 -->
+  <section class="comp">
+    <div class="k">1 · Food logging</div>
+    <h2>Are more people logging food each day?</h2>
+    <div class="ans" id="a1"></div>
+    <div class="card">
+      <div class="h"><h3>Lines show people logging each day, as a 7-day average. Each has its own scale.</h3><button class="tl" data-tbl="t1">Numbers</button></div>
+      <div id="t1" hidden></div>
+      <p class="note" id="n1"></p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="comp">
+    <div class="k">2 · People already on a plan</div>
+    <h2>Did people with a coach plan log more once the score was live?</h2>
+    <p class="note" style="margin-top:6px" id="q2"></p>
+    <div class="ans four" id="a2"></div>
+    <div class="card"><div class="h"><h3>Each person’s logging days, after compared with before</h3></div><div class="split" id="s2"></div>
+      <p class="note">About the same means within one day of each other. People who stopped logging count as logging less.</p></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="comp">
+    <div class="k">3 · New and existing users</div>
+    <h2>Did more people start logging, and did they keep going?</h2>
+    <div class="ans" id="a3"></div>
+    <div class="card"><div class="h"><h3>Weekly first-time loggers, as numbers</h3><button class="tl" data-tbl="t3">Numbers</button></div>
+      <div id="t3" hidden></div>
+      <p class="note">A first log is the first one since 1 Aug, when this data starts. Kept going means they logged on 3 or more of their first 7 days.</p></div>
+  </section>
+
+  <details class="defs">
+    <summary>How these are counted</summary>
+    <dl>
+      <dt>Before and after</dt><dd>The same number of days on each side of the date. The date itself counts as after.</dd>
+      <dt>Paid and free</dt><dd>Paid: on a paid program longer than 30 days that day. Everyone else is free. Free users never see the score.</dd>
+      <dt>Normal ups and downs</dt><dd>How much this number usually moves from one period to the next of the same length, from the weeks before. A change smaller than that is marked as normal, not news.</dd>
+      <dt>Usually</dt><dd>The same measure for a similar group one period earlier. People drift away over time anyway; this shows how much.</dd>
+      <dt>Had a plan</dt><dd>A paid user who logged at least once in the days before with a coach plan running.</dd>
+    </dl>
+  </details>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script src="data/days.js"></script>
+<script>
+/* ---------- data: the real export (window.REAL, one record per person per logged day) or a small simulation ---------- */
+const DAY = 864e5;
+const DATA = window.REAL || (() => {   // ponytail: a rough simulation so the page still draws on Vercel, where the real export is not pushed
+  let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647, recs = [];
+  for (let u = 0; u < 900; u++) { const paid = u < 300, st = Math.floor(R() * 130), p = paid ? .55 : .3, len = 5 + R() * 120;
+    for (let d = st; d < Math.min(144, st + len); d++) if (R() < p * (d > 112 && paid ? 1.08 : 1)) { const m = 1 + Math.floor(R() * 5); recs.push({ u, d, s: paid ? 'program' : 'free', plan: paid ? 1 : 0, mask: [...Array(m).keys()], score: paid ? Math.round(20 + R() * 70) : null }); } }
+  return { start: '2026-08-01', end: '2026-12-22', launch: '2026-11-21', records: recs };
+})();
+if (window.REAL) document.getElementById('flag').textContent = `Real logs, ${+DATA.start.slice(8)} Aug to ${+DATA.end.slice(8)} Dec 2026`;
+const T0 = new Date(DATA.start + 'T00:00:00'), ND = Math.round((new Date(DATA.end + 'T00:00:00') - T0) / DAY) + 1;
+const di = iso => Math.round((new Date(iso + 'T00:00:00') - T0) / DAY);
+const dt = i => new Date(+T0 + i * DAY), fd = i => dt(i).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).replace('Sept', 'Sep');
+const SEGS = ['program', 'free'], NAME = { program: 'Paid users', free: 'Free users' }, COL = { program: 'var(--paid)', free: 'var(--free)' };
+const $ = id => document.getElementById(id), sum = a => a.reduce((x, y) => x + y, 0), avg = a => a.length ? sum(a) / a.length : null;
+const med = a => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+
+/* pre-count once: loggers per day per segment, each person's logged days, first log, plan days, meals and scores */
+const daily = { program: new Array(ND).fill(0), free: new Array(ND).fill(0) }, P = new Map();
+for (const r of DATA.records) {
+  daily[r.s][r.d]++;
+  let p = P.get(r.u); if (!p) P.set(r.u, p = { days: new Map(), first: r.d });
+  p.first = Math.min(p.first, r.d); p.days.set(r.d, r);
+}
+const firstSeg = new Map(); P.forEach((p, u) => firstSeg.set(u, p.days.get(p.first).s));
+const ma7 = a => a.map((_, i) => i < 6 ? null : avg(a.slice(i - 6, i + 1)));
+
+/* ---------- state ---------- */
+let L = di(DATA.launch), W = 14;
+const win = () => { const w = Math.min(W, L, ND - L); return { b0: L - w, b1: L - 1, a0: L, a1: L + w - 1, w }; };
+
+/* ---------- small helpers for the answers ---------- */
+const pctCh = (a, b) => a ? (b - a) / a * 100 : null;
+const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : v.toLocaleString('en-IN', { maximumFractionDigits: d, minimumFractionDigits: d });
+const sign = (v, d = 0, u = '%') => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), d) + u;
+/* the usual move: median size of the change between back-to-back periods of the same length, all before the comparison */
+function usualSwing(series) {
+  const { b0, w } = win(), ch = [];
+  for (let e = b0; e - 2 * w >= 0; e -= w) { const a = avg(series.slice(e - 2 * w, e - w)), b = avg(series.slice(e - w, e)); if (a) ch.push(Math.abs((b - a) / a * 100)); }
+  return ch.length >= 2 ? med(ch) : null;
+}
+const chip = (ch, usual, goodUp = true) => {
+  if (ch == null) return '';
+  if (usual != null && Math.abs(ch) <= usual) return `<span class="chip flat">Within normal ups and downs (±${fmt(usual)}%)</span>`;
+  const up = ch > 0, good = up === goodUp;
+  return `<span class="chip ${good ? 'up' : 'down'}">${up ? '▲' : '▼'} ${usual != null ? 'Bigger than the usual ±' + fmt(usual) + '%' : 'Changed'}</span>`;
+};
+
+/* ---------- a line chart: two series, a shaded before and after, the date marked; crosshair tooltip ---------- */
+function lineChart(el, series, labels, { x0 = 0, ymax, marks = [], unitSay = 'people', bands = win(), pad = .5 } = {}) {
+  const Wd = el.clientWidth || 960, H = el.dataset.h ? +el.dataset.h : 260, m = { l: 40, r: 12, t: 22, b: 26 }, n = labels.length;
+  const raw = ymax || Math.max(1, ...series.flatMap(s => s.v.filter(v => v != null))) * 1.08, mag = Math.pow(10, Math.floor(Math.log10(raw / 4)));
+  const stepY = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k * 4 >= raw), top = stepY * 4;   // round axis steps
+  const X = i => m.l + (Wd - m.l - m.r) * i / Math.max(1, n - 1), Y = v => m.t + (H - m.t - m.b) * (1 - v / top);
+  const { b0, b1, a0, a1 } = bands; let g = '';
+  const band = (i0, i1, fill, lab) => { const xa = X(Math.max(0, i0 - x0 - pad)), xb = X(Math.min(n - 1, i1 - x0 + pad)); g += `<rect x="${xa}" y="${m.t}" width="${Math.max(0, xb - xa)}" height="${H - m.t - m.b}" fill="${fill}"/><text x="${(xa + xb) / 2}" y="${m.t - 8}" text-anchor="middle" style="font-weight:500;fill:#4b5563">${lab}</text>`; };
+  band(b0, b1, '#f3f4f6', 'Before'); band(a0, a1, '#eef7f2', 'After');
+  for (let k = 0; k <= 4; k++) { const v = top * k / 4, y = Y(v); g += `<line x1="${m.l}" x2="${Wd - m.r}" y1="${y}" y2="${y}" stroke="#eef0f2"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end">${fmt(v)}</text>`; }
+  const step = Math.ceil(n / 8); labels.forEach((l, i) => { if (i % step === 0) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${l}</text>`; });
+  marks.forEach(mk => { const i = mk.d - x0; if (i < 0 || i >= n) return; g += `<line x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${H - m.b}" stroke="${mk.strong ? '#111827' : '#9aa1ab'}" stroke-dasharray="${mk.strong ? '' : '3 3'}"/><text x="${X(i) + (mk.left ? -5 : 5)}" text-anchor="${mk.left ? 'end' : 'start'}" y="${m.t + 12 + (mk.row || 0) * 13}" style="fill:${mk.strong ? '#111827' : '#6b7280'};font-weight:${mk.strong ? 600 : 400}">${mk.l}</text>`; });
+  series.forEach(s => { let d = ''; s.v.forEach((v, i) => { if (v == null) return; d += (d && s.v[i - 1] != null ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }); g += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`; });
+  el.innerHTML = `<svg width="100%" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${unitSay} over time">${g}<line class="xh" y1="${m.t}" y2="${H - m.b}" stroke="#111827" stroke-opacity=".25" visibility="hidden"/>${series.map((s, k) => `<circle class="dot${k}" r="4" fill="${s.c}" stroke="#fff" stroke-width="2" visibility="hidden"/>`).join('')}<rect x="${m.l}" y="${m.t}" width="${Wd - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+  const svg = el.querySelector('svg'), xh = svg.querySelector('.xh'), tip = $('tip');
+  svg.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * Wd / r.width, i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / (Wd - m.l - m.r) * (n - 1))));
+    if (series.every(s => s.v[i] == null)) { tip.style.opacity = 0; return; }
+    xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.setAttribute('visibility', 'visible');
+    series.forEach((s, k) => { const c = svg.querySelector('.dot' + k); if (s.v[i] == null) return c.setAttribute('visibility', 'hidden'); c.setAttribute('cx', X(i)); c.setAttribute('cy', Y(s.v[i])); c.setAttribute('visibility', 'visible'); });
+    tip.innerHTML = `<b>${labels[i]}</b><br>` + series.map(s => `<i style="background:${s.c}"></i>${s.n}: <b>${fmt(s.v[i], s.d || 0)}</b>`).join('<br>');
+    tip.style.left = Math.min(innerWidth - 180, e.clientX + 14) + 'px'; tip.style.top = e.clientY + 14 + 'px'; tip.style.opacity = 1;
+  });
+  svg.addEventListener('mouseleave', () => { tip.style.opacity = 0; xh.setAttribute('visibility', 'hidden'); svg.querySelectorAll('circle').forEach(c => c.setAttribute('visibility', 'hidden')); });
+}
+const table = (el, head, rows) => { el.innerHTML = `<table class="t"><tr>${head.map((h, i) => `<th class="${i ? 'r' : ''}">${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i ? 'r num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table>`; };
+const MARKS = () => [{ d: di(DATA.launch), l: 'Score live', strong: true }, { d: di('2026-11-07'), l: 'Free app change', left: true }].concat(L !== di(DATA.launch) ? [{ d: L, l: 'Your date', strong: true, row: 2 }] : []);
+
+/* ---------- 1. food logging: people logging a day, before and after, paid and free ---------- */
+function c1() {
+  const { b0, b1, a0, a1, w } = win();
+  $('a1').innerHTML = SEGS.map(s => {
+    const b = avg(daily[s].slice(b0, b1 + 1)), a = avg(daily[s].slice(a0, a1 + 1)), ch = pctCh(b, a), u = usualSwing(daily[s]);
+    return `<div class="a"><div class="who"><i style="background:${COL[s]}"></i>${NAME[s]}</div>
+      <div class="big num">${sign(ch)}</div>
+      <div class="ft"><b class="num">${fmt(a)}</b> people logging a day, ${ch >= 0 ? 'up' : 'down'} from <b class="num">${fmt(b)}</b></div>${chip(ch, u)}
+      <div class="mini" id="c1${s}" data-h="200"></div></div>`;
+  }).join('');
+  const x0 = Math.max(0, b0 - 42), x1 = Math.min(ND - 1, a1 + 14), lab = []; for (let i = x0; i <= x1; i++) lab.push(fd(i));
+  SEGS.forEach(s => lineChart($('c1' + s), [{ n: s === 'program' ? 'Paid' : 'Free', c: COL[s], v: ma7(daily[s]).slice(x0, x1 + 1) }], lab, { x0, marks: MARKS() }));
+  const rows = []; for (let i = x0; i <= x1; i += 7) rows.push([`Week of ${fd(i)}`, fmt(avg(daily.program.slice(i, i + 7))), fmt(avg(daily.free.slice(i, i + 7)))]);
+  table($('t1'), ['', 'Paid, a day', 'Free, a day'], rows);
+  const fc = di('2026-11-07');
+  $('n1').textContent = (b0 <= fc + 3 && b0 > fc - 28 ? 'Free logging fell sharply around 7 Nov, two weeks before the score, after an app change. Free users never see the score, so their line is a check on everything else, not an effect of it. ' : 'Free users never see the score, so their line is a check: if both lines move the same way, the cause is probably not the score. ') + 'The shaded parts are the days being compared.';
+}
+
+/* ---------- 2. people already on a plan: the same people, before and after; "usually" is the same thing one period earlier ---------- */
+function cohort(s0, s1, t0, t1) {   // paid users with a plan who logged in [s0,s1], measured again in [t0,t1]
+  const ppl = []; P.forEach(p => { let inB = false; for (let d = s0; d <= s1; d++) { const r = p.days.get(d); if (r && r.s === 'program' && r.plan) { inB = true; break; } } if (inB) ppl.push(p); });
+  const per = ppl.map(p => { const pick = (x, y) => { const out = []; for (let d = x; d <= y; d++) if (p.days.has(d)) out.push(p.days.get(d)); return out; }; return { b: pick(s0, s1), a: pick(t0, t1) }; });
+  const wk = (s1 - s0 + 1) / 7;
+  const sc = per.filter(x => x.b.filter(r => r.score != null).length >= 2 && x.a.filter(r => r.score != null).length >= 2).map(x => med(x.a.filter(r => r.score != null).map(r => r.score)) - med(x.b.filter(r => r.score != null).map(r => r.score)));
+  return { n: per.length, per,
+    bDays: avg(per.map(x => x.b.length / wk)), aDays: avg(per.map(x => x.a.length / wk)),
+    stopped: per.filter(x => !x.a.length).length,
+    bMeals: med(per.filter(x => x.b.length).map(x => avg(x.b.map(r => r.mask.length)))), aMeals: med(per.filter(x => x.a.length).map(x => avg(x.a.map(r => r.mask.length)))),
+    scoreCh: med(sc), scoreN: sc.length,
+    more: per.filter(x => x.a.length > x.b.length + 1).length, less: per.filter(x => x.a.length < x.b.length - 1).length };
+}
+function c2() {
+  const { b0, b1, a0, a1, w } = win(), C = cohort(b0, b1, a0, a1), U = b0 - w >= 0 ? cohort(b0 - w, b0 - 1, b0, b1) : null;
+  $('q2').textContent = `${fmt(C.n)} paid users logged with a coach plan running in the ${w} days before. The same people, followed into the ${w} days after.`;
+  const usual = (t) => U ? `<div class="usual">Usually: ${t}</div>` : '';
+  const dCh = pctCh(C.bDays, C.aDays), uCh = U ? pctCh(U.bDays, U.aDays) : null;
+  const stopP = C.n ? C.stopped / C.n * 100 : null, uStop = U && U.n ? U.stopped / U.n * 100 : null;
+  const verdict = (a, b, goodUp = true, tol = 3) => a == null || b == null ? '' : Math.abs(a - b) <= tol ? '<span class="chip flat">Same as usual</span>' : `<span class="chip ${(a > b) === goodUp ? 'up' : 'down'}">${(a > b) === goodUp ? 'Better' : 'Worse'} than usual</span>`;
+  $('a2').innerHTML = [
+    `<div class="a"><div class="who">Days logged a week</div><div class="big num">${fmt(C.bDays, 1)} → ${fmt(C.aDays, 1)}</div><div class="ft"><b class="num">${sign(dCh)}</b> for the same people</div>${verdict(dCh, uCh)}${usual(`a similar group went ${fmt(U && U.bDays, 1)} → ${fmt(U && U.aDays, 1)} (${sign(uCh)})`)}</div>`,
+    `<div class="a"><div class="who">Stopped logging</div><div class="big num">${fmt(stopP)}%<small>${fmt(C.stopped)} of ${fmt(C.n)}</small></div><div class="ft">logged before, not once after</div>${verdict(stopP, uStop, false)}${usual(`${fmt(uStop)}% of a similar group stopped`)}</div>`,
+    `<div class="a"><div class="who">Meals on a logged day</div><div class="big num">${fmt(C.bMeals, 1)} → ${fmt(C.aMeals, 1)}</div><div class="ft">typical person, on days they logged</div>${verdict(C.aMeals - C.bMeals, U ? U.aMeals - U.bMeals : null, true, .2)}${usual(`${fmt(U && U.bMeals, 1)} → ${fmt(U && U.aMeals, 1)}`)}</div>`,
+    `<div class="a"><div class="who">Sufficiency score</div><div class="big num">${C.scoreCh == null ? '–' : sign(C.scoreCh, 0, '')}<small>points</small></div><div class="ft">typical change for the <b class="num">${fmt(C.scoreN)}</b> people with 2+ scored days on each side</div>${verdict(C.scoreCh, U ? U.scoreCh : null, true, 2)}${usual(`${U && U.scoreCh != null ? sign(U.scoreCh, 0, '') : '–'} points`)}</div>`].join('');
+  const bar = (X, lab) => { const same = X.n - X.more - X.less, p = v => X.n ? v / X.n * 100 : 0;
+    return `<div class="sp"><div class="lab"><span>${lab}</span><span class="num">${fmt(X.n)} people</span></div><div class="row"><span style="width:${p(X.more)}%;background:var(--paid)"></span><span style="width:${p(same)}%;background:#d6d9de"></span><span style="width:${p(X.less)}%;background:#9aa1ab"></span></div>
+      <div class="keys"><span>Logged more <b class="num">${fmt(p(X.more))}%</b></span><span>About the same <b class="num">${fmt(p(same))}%</b></span><span>Logged less <b class="num">${fmt(p(X.less))}%</b></span></div></div>`; };
+  $('s2').innerHTML = bar(C, `Around ${L === di(DATA.launch) ? 'the score going live' : 'your date'}`) + (U ? bar(U, 'Usually (a similar group, one period earlier)') : '');
+}
+
+/* ---------- 3. new and existing ---------- */
+function newStats(s, x0, x1) {   // people whose first log falls in [x0,x1]; kept going = logged on 3+ of their first 7 days (only those with 7 days of data after)
+  let n = 0, k = 0, kn = 0;
+  P.forEach((p, u) => { if (p.first < x0 || p.first > x1 || firstSeg.get(u) !== s) return; n++; if (p.first + 6 > ND - 1) return; kn++; let c = 0; for (let d = p.first; d < p.first + 7; d++) c += p.days.has(d); if (c >= 3) k++; });
+  return { n, kept: kn ? k / kn * 100 : null, kn };
+}
+function c3() {
+  const { b0, b1, a0, a1, w } = win(), wk = w / 7;
+  $('a3').innerHTML = SEGS.map(s => {
+    const B = newStats(s, b0, b1), A = newStats(s, a0, a1);
+    const ex = (x, y) => { const v = []; for (let d = x; d <= y; d++) { let c = 0; P.forEach(p => { const r = p.days.get(d); if (r && r.s === s && p.first < d - 6) c++; }); v.push(c); } return avg(v); };   // existing: first log over a week earlier
+    const eb = ex(b0, b1), ea = ex(a0, a1);
+    return `<div class="a"><div class="who"><i style="background:${COL[s]}"></i>${NAME[s]}</div>
+      <div style="margin-top:8px"><div class="st"><span>New people a week</span><b class="num">${fmt(B.n / wk)} → ${fmt(A.n / wk)}<small>${sign(pctCh(B.n, A.n))}</small></b></div>
+      <div class="st"><span>New people who kept going</span><b class="num">${fmt(B.kept)}% → ${fmt(A.kept)}%</b></div>
+      <div class="st"><span>Existing people logging a day</span><b class="num">${fmt(eb)} → ${fmt(ea)}<small>${sign(pctCh(eb, ea))}</small></b></div></div>
+      <div class="ft" style="margin-top:16px">First-time loggers each week</div><div class="mini" id="c3${s}" data-h="170"></div>
+      ${A.kn < A.n ? `<div class="usual">${fmt(A.n - A.kn)} of the newest don’t have 7 days yet, so they are left out of kept going.</div>` : ''}</div>`;
+  }).join('');
+  const { b0: B0 } = win(), x0 = Math.max(0, B0 - 42), x1 = Math.min(ND - 1, a1 + 14), weeks = [], lab = [];
+  for (let i = x0; i + 6 <= x1; i += 7) { weeks.push(i); lab.push(fd(i)); }
+  const ser = SEGS.map(s => ({ n: s === 'program' ? 'Paid' : 'Free', c: COL[s], v: weeks.map(i => newStats(s, i, i + 6).n) }));
+  // weekly points: reuse the line chart with weeks as the x axis (bands drawn by week index)
+  SEGS.forEach((s, k) => lineChartWeeks($('c3' + s), [ser[k]], lab, weeks));
+  table($('t3'), ['', 'Paid, new', 'Free, new'], weeks.map((i, k) => [`Week of ${fd(i)}`, fmt(ser[0].v[k]), fmt(ser[1].v[k])]));
+}
+function lineChartWeeks(el, ser, lab, weeks) {   // day indices mapped onto week points, so the same chart draws the bands and marks
+  const map = d => { let k = 0; while (k < weeks.length - 1 && weeks[k + 1] <= d) k++; return k + (d - weeks[k]) / 7; }, o = win();
+  lineChart(el, ser, lab, { x0: 0, marks: MARKS().map(m => ({ ...m, d: map(m.d) })), unitSay: 'new people', pad: 0, bands: { b0: map(o.b0), b1: map(o.b1), a0: map(o.a0), a1: map(o.a1) } });
+}
+
+/* ---------- wiring ---------- */
+function render() {
+  const { b0, b1, a0, a1, w } = win();
+  $('when').textContent = `Before ${fd(b0)} to ${fd(b1)} · After ${fd(a0)} to ${fd(a1)}`;
+  c1(); c2(); c3();
+}
+const press = (box, b) => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+$('fWin').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press($('fWin'), b); W = +b.dataset.v; render(); });
+$('fDate').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press($('fDate'), b);
+  const pick = b.dataset.v === 'pick'; $('dPick').hidden = !pick; if (!pick) { L = di(DATA.launch); render(); } else { $('dPick').min = dt(7).toISOString().slice(0, 10); $('dPick').max = DATA.end; if (!$('dPick').value) $('dPick').value = DATA.launch; } });
+$('dPick').addEventListener('change', e => { if (!e.target.value) return; L = Math.max(7, Math.min(ND - 7, di(e.target.value))); render(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-tbl]'); if (!b) return; const t = $(b.dataset.tbl); t.hidden = !t.hidden; b.textContent = t.hidden ? 'Numbers' : 'Chart only'; });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+render();
+</script>
+</body>
+</html>
