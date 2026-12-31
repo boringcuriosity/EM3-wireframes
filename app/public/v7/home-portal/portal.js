@@ -51,6 +51,7 @@
   function mark() {
     portal.style.setProperty('--pc', PIL[S.act].css);
     portal.style.setProperty('--pt', PIL[S.act].tint);
+    portal.style.setProperty('--pa', ['#299D6B', '#444CE7', '#CDA935'][S.act]);   /* the pillar's main colour, for the em3 and glass skins */
     [].forEach.call(scores.children, function (c, i) { c.classList.toggle('on', i === S.act); });
   }
 
@@ -210,6 +211,7 @@
   P.start = function (id) {
     var v = P.cur = P.V[id] || P.V[Object.keys(P.V)[0]];
     if (v.light) slot.classList.add('np-light');
+    if (v.skin) slot.classList.add('np-' + v.skin);   /* a skin restyles the same layout: em3, glass */
     if (v.draw) slot.classList.add('np-dots');
     if (v.blur) slot.classList.add('np-sblur');   /* frosted score row on a dots background */
     mark(); if (v.draw) start2D(v); else startGL(v.frag);

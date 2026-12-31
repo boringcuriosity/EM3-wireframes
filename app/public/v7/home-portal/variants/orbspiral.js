@@ -26,4 +26,6 @@
     }
   });
   PORTAL.V.orbspiral.blur = PORTAL.V['orbspiral-light'].blur = true;   /* frosted Eat, Move, Mind row */
+  /* a skin on the same layout (31 Dec): glass, frosted panes on a soft colour mesh */
+  ['glass'].forEach(function (k) { var l = PORTAL.V['orbspiral-light']; PORTAL.add('orbspiral-' + k, { name: 'Spiral, ' + k, swap: l.swap, draw: l.draw, light: true, blur: true, skin: k }); });
 })();
