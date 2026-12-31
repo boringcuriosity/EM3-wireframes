@@ -12,7 +12,7 @@
   var cfg = MAP[key]; if (!cfg) return;
   var variant = cfg[0], full = cfg[1], cta = cfg[2], FREE = q.get('prog') === 'none', d = document, BASE = '/v7/home-portal/';
   var css = d.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'component.css'; d.head.appendChild(css);
-  var hide = d.createElement('style'); hide.textContent = '#todo .hscene, #todo .fh, #todo .vStrip, .hscene, .ashp { display: none !important; }'; d.head.appendChild(hide);
+  var hide = d.createElement('style'); hide.textContent = '#todo .hscene, #todo .fh, #todo .vStrip, .hscene, .ashp { display: none !important; } .np-noarr .np-go { display: none !important; } .np-more { all: unset; position: relative; display: none; align-items: center; gap: 4px; margin-top: 12px; padding: 7px 10px 7px 14px; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.22), inset 0 -8px 14px rgba(255,255,255,.05), 0 8px 20px -8px rgba(0,0,0,.45); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); font: 500 13px/18px Roboto, sans-serif; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.2); cursor: pointer; pointer-events: auto; } .np-noarr .np-more { display: inline-flex; } .np-more svg { width: 14px; height: 14px; opacity: .8; }'; d.head.appendChild(hide);
 
   var slot = d.createElement('div'); slot.className = 'np-slot' + (full ? ' np-full' : '') + (cta ? ' np-cta-' + cta : ''); slot.id = 'np-slot';
   { const tone = q.get('nphc'); if (tone && tone !== 'ink') slot.classList.add('np-tone-' + tone); }   // the window's colour: ink, the near black, by default (21 Dec); ?nphc=forest | indigo | slate tries a design-system tone
@@ -79,6 +79,7 @@
       scored++; if (n >= 100) full++; PORTAL.score(PI[k], n);
     });
     // the question: Home's next action, or Home's static line when there is nothing to tap
+    slot.classList.toggle('np-noarr', !h && !FREE);   // program before a plan: the line stands alone, no arrow (30 Dec); free users keep theirs
     if (h) {
       var h3 = h.querySelector('h3'), who = h.querySelector('.who'), pil = PI[(who && who.dataset.pil) || 'eat'];
       // every score at 100: nothing left to ask, so the hero celebrates and goes still
@@ -91,10 +92,20 @@
     // free users and before a plan: Home's hero is static (Milind and one line pointing below), so the portal is too
     go = function () {}; PORTAL.setStatic(true); PORTAL.setFigure('a/milind-free-move.webp');   // as Home's static hero: Milind, the line, an arrow pointing below
     var f3 = fh && fh.querySelector('h3');
-    ask(0, f3 ? f3.textContent.replace(/\s+/g, ' ').trim() : (FREE ? 'Start tracking your day here' : 'Let’s get your plan ready'), false, true);
+    if (!FREE && !info.on) { info.on = 1; var qe = d.getElementById('np-q'); info(); qe && new MutationObserver(info).observe(qe, { childList: true }); }   // the line can render late or re-render: put the (i) back each time
+    ask(0, f3 ? f3.textContent.replace(/\s+/g, ' ').trim() : (FREE ? 'Start tracking your day here' : 'Lift your metabolism with EM3 framework'), false, true);
   }
   // full width sits flush under the tabs whatever Today's top padding is (4px, 14px for free users); that padding can
   // land after the portal does, so it is checked again while the screen settles. ponytail: timed rechecks, not an observer
+  // the (i) after the line before a plan: opens the EM3 framework sheet on Home
+  // before a plan: a small glass pill under the line, What is EM3?, opens the EM3 framework sheet on Home (a pill reads as tappable, an (i) did not)
+  function info() {
+    var row = d.querySelector('#np-portal .np-qrow'); if (!row || row.querySelector('.np-more')) return;
+    var b = d.createElement('button'); b.className = 'np-more';
+    b.innerHTML = 'What is EM3?<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
+    b.addEventListener('click', function (e) { e.stopPropagation(); window.em3Sheet && window.em3Sheet(); });
+    row.appendChild(b);
+  }
   function flush() { var t = d.getElementById('todo'); if (!full || !t) return; var mt = -parseFloat(getComputedStyle(t).paddingTop) + 'px'; if (slot.style.marginTop !== mt) slot.style.marginTop = mt; }
   [300, 1000, 2500].forEach(function (ms) { setTimeout(flush, ms); });
   function load(src, cb) { var s = d.createElement('script'); s.src = src; s.onload = cb; d.body.appendChild(s); }

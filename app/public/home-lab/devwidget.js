@@ -92,7 +92,7 @@
 
   /* C. live card above nav + Kaira */
   .dv-c { position: fixed; z-index: 49; left: max(16px, calc((100vw - 390px) / 2 + 16px)); bottom: calc(78px + var(--gf-home-h, 0px)); display: flex; gap: 8px; transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .3s ease; }
-  .dv-pl { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 6px 0 6px; border-radius: 999px; border: 1px solid #C7D7FE; background: #fff; box-shadow: 0 4px 12px -4px rgba(16,24,40,.16); }   /* soft indigo stroke so the pill reads over busy cards */
+  .dv-pl { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 6px 0 6px; border-radius: 999px; border: 1px solid #B2CCFF; background: linear-gradient(180deg, #fff, #F8FAFF); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(16,24,40,.06), 0 4px 10px -4px rgba(16,24,40,.12); }   /* a crisper indigo stroke and a soft neutral lift over busy cards (31 Dec) */
   .dv-pl .dv-ch { margin-left: 0; width: 16px; height: 16px; }
   body.navhide .dv-c { transform: translate(var(--dvx, 0px), 52px) scale(.8); opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.32,.72,0,1), opacity .2s ease .3s; }   /* slides down behind the nav, then goes once tucked */
 

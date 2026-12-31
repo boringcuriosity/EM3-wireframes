@@ -135,15 +135,21 @@
     const m = e.target.closest('.qslot'); if (m && m.querySelector('[data-say="Initiate Medicine Order"]') && window.openMedOrder) { e.stopPropagation(); openMedOrder(() => mark('med')); } }, true);
   // Live Sessions: a slim card below Your Metabolic Score, with only what the app's live cards carry (status, coach photo, role, name,
   // session title, Join or View). ?plv=a slim rows (default) | b title first | c photo tiles | d sideways rail.
-  if (hasNow || hasNext) {
+  const PAST = q.get('plvs') === 'past' || q.get('lv') === 'past';   // nothing live or upcoming: the latest past session; recordings are not kept, so no play mark (31 Dec, as the live app)
+  if (hasNow || hasNext || PAST) {
     const D = [];
     if (hasNow) D.push({ live: true, st: 'Live Now', img: 2, role: 'Diabetologist', name: 'Dr. Ritu Mehta', t: 'Sweet Smarts: Managing Sugar in the Festive Season', cta: 'Join Session' });
     if (hasNext) D.push({ live: false, st: 'Upcoming : 12th December', img: 4, role: 'Physiotherapist', name: 'Dr. Nabil Khan', t: 'Move Better, Feel Better: Live Exercise Session', cta: 'View Session' });
     const V = ['a', 'c', 'e', 'f'].includes(q.get('plv')) ? q.get('plv') : 'd';
-    const one = q.get('plvs') === 'up' || !hasNow ? D[D.length - 1] : D[0];   // one session: live when there is one, else the upcoming one (?plvs=up shows the upcoming state)
+    // ?lvpast: how the card says it is over. a ENDED tag (default) | b ENDED over 10 DEC in the tag | c faded photo, date tag | d Last session by the heading | e Held on 10 Dec under the title | f date tag only
+    const LP = ['b', 'c', 'd', 'e', 'f'].includes(q.get('lvpast')) ? q.get('lvpast') : 'a';
+    if (PAST) D.length = 0, D.push({ past: true, tag: LP === 'a' ? 'ENDED' : LP === 'b' ? 'ENDED<br>10 DEC' : '10 DEC', img: 1, role: 'Eat Coach', name: 'Vrushali Atavale', t: 'Smart Swaps: Eating Well Through the Winter', cta: 'View details' });
+    const one = PAST ? D[0] : q.get('plvs') === 'up' || !hasNow ? D[D.length - 1] : D[0];   // one session: live when there is one, else the upcoming one (?plvs=up shows the upcoming state)
     const ph = x => `<img src="../home-new/a/coach-${x.img}.jpg" alt="">`, ARR = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const stl = x => `<span class="lvs ${x.live ? 'on' : ''}">${x.live ? '<i></i>' : ''}${x.st}</span>`;
     const GO = '<img class="lvgo" src="../home-new/a/nav-arrow.svg" alt="">';   // the program card's green circle chevron: the whole card opens the session
+    const PLAY = '';   // no recordings are kept: the photo stays a photo
+    const REC = LP === 'e' ? '<span class="lvrec">Held on 10 Dec</span>' : '';
     const who = x => `<span class="lvrole">${x.role}</span><b class="lvnm">${x.name}</b><small class="two">${x.t}</small>`;   // coach first, session title as the subtext
     const row = {
       // A. Quiet row: ring on the photo, title then coach
@@ -151,16 +157,22 @@
       // C. Indigo wash, title first: status, the session title, coach in a small footer
       c: x => `<div class="lvk lvi ${x.live ? 'on' : ''}" data-say="${x.cta}"><span class="lvpk"></span>${GO}${stl(x)}<b class="lvtt two">${x.t}</b><div class="lvf">${ph(x)}<small>${x.name} · ${x.role}</small></div></div>`,
       // D. Square photo with a tag, coach first
-      d: x => `<div class="lvk lvm ${x.live ? 'on' : ''}" data-say="${x.cta}">${GO}<span class="lvph">${ph(x)}<em>${x.live ? '<i></i>LIVE' : '12 DEC'}</em></span><div class="lvx">${who(x)}</div></div>`,
+      d: x => `<div class="lvk lvm ${x.live ? 'on' : ''}${x.past ? ' past' : ''}" data-say="${x.cta}">${GO}<span class="lvph">${ph(x)}${x.past ? PLAY : ''}<em>${x.live ? '<i></i>LIVE' : x.tag || '12 DEC'}</em></span><div class="lvx">${who(x)}${x.past ? REC : ''}</div></div>`,
       // E. Indigo wash, coach first: round photo with the state ring, role, name, title
       e: x => `<div class="lvk lvi lve2 ${x.live ? 'on' : ''}" data-say="${x.cta}"><span class="lvpk"></span>${GO}${stl(x)}<div class="lvrow"><span class="lvav">${ph(x)}</span><div class="lvx">${who(x)}</div></div></div>`,
       // F. Indigo wash with the square photo: D on the indigo card
-      f: x => `<div class="lvk lvi lvm ${x.live ? 'on' : ''}" data-say="${x.cta}"><span class="lvpk"></span>${GO}<span class="lvph">${ph(x)}<em>${x.live ? '<i></i>LIVE' : '12 DEC'}</em></span><div class="lvx">${who(x)}</div></div>` }[['c', 'd', 'e', 'f'].includes(V) ? V : 'a'];
+      f: x => `<div class="lvk lvi lvm ${x.live ? 'on' : ''}${x.past ? ' past' : ''}" data-say="${x.cta}"><span class="lvpk"></span>${GO}<span class="lvph">${ph(x)}${x.past ? PLAY : ''}<em>${x.live ? '<i></i>LIVE' : x.tag || '12 DEC'}</em></span><div class="lvx">${who(x)}${x.past ? REC : ''}</div></div>` }[['c', 'd', 'e', 'f'].includes(V) ? V : 'a'];
     const SH = ['a', 'b', 'd'].includes(q.get('plsh')) ? q.get('plsh') : 'c', RC = q.get('plrc') === 'n' ? 'n' : 'g';   // D: shadow look, role colour (g dark golden, n neutral)
     const ls = document.createElement('section'); ls.className = 'block'; ls.dataset.in = 'today prog'; ls.dataset.sec = 'plive'; ls.dataset.label = 'Live Sessions'; ls.dataset.sh = SH; ls.dataset.rc = RC;
-    ls.innerHTML = `<h2 class="sec-t lvhd">Live Sessions<a data-href="live.html${location.search}">View all<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h2>` + `<div class="lvc">${row(one)}</div>`;
+    ls.dataset.lp = PAST ? LP : '';
+    ls.innerHTML = `<h2 class="sec-t lvhd"><span>Live Sessions${PAST && LP === 'd' ? '<em class="lvlast">Last session</em>' : ''}</span><a data-href="live.html${location.search}">View all<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h2>` + `<div class="lvc">${row(one)}</div>`;
     const anchor = document.querySelector('[data-sec="score"]'); if (anchor) one.live ? anchor.before(ls) : anchor.after(ls);   // live now goes above Your Metabolic Score, upcoming below
     const ls2 = document.createElement('style'); ls2.textContent = `
+      [data-sec="plive"][data-lp="b"] .lvph em { text-align: center; line-height: 13px; padding-top: 3px; padding-bottom: 3px; }
+      [data-sec="plive"] .lvdt { color: #667085; font-weight: 400; }
+      [data-sec="plive"][data-lp="e"] small.two { -webkit-line-clamp: 1; }
+      [data-sec="plive"][data-lp="c"] .lvph img { filter: grayscale(.65) brightness(1.04); opacity: .85; }
+      [data-sec="plive"] .lvlast { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #F2F4F7; font: 500 12px/18px Roboto, sans-serif; font-style: normal; color: #475467; vertical-align: 2px; }
       [data-sec="plive"] .lvhd { display: flex !important; align-items: center; justify-content: space-between; }
       [data-sec="plive"] .lvhd a { display: inline-flex; align-items: center; gap: 2px; font: 600 14px/20px Roboto, sans-serif; color: #299D6B; cursor: pointer; text-decoration: none; } [data-sec="plive"] .lvhd a svg { width: 16px; height: 16px; }
       [data-sec="plive"] .lvc { display: block !important; margin: 0 16px; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
@@ -209,6 +221,11 @@
       [data-sec="plive"][data-sh="d"] .lvk { border-color: #EEF0F3; box-shadow: 0 6px 16px -8px rgba(16,24,40,.12); } [data-sec="plive"][data-sh="d"] .lvph img { box-shadow: 0 8px 16px -6px rgba(138,97,22,.35); }
       /* E */
       [data-sec="plive"] .lve2 { display: block !important; padding: 12px 14px 14px; } [data-sec="plive"] .lvrow { display: flex !important; align-items: center; gap: 12px; margin-top: 10px; } [data-sec="plive"] .lve2 .lvav { width: 52px; height: 52px; }
+      /* past: the date tag in neutral grey and a quiet Session ended line (no recordings, so no play mark); the title keeps one line so the card holds its height */
+      [data-sec="plive"] .lvm.past .lvph em { background: #475467; }
+      [data-sec="plive"] .lvplay { position: absolute; left: 50%; top: 42%; z-index: 1; width: 28px; height: 28px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(16,24,40,.45); box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); display: grid; place-items: center; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+      [data-sec="plive"] .lvplay svg { width: 16px; height: 16px; margin-left: 1px; } [data-sec="plive"] .lvm.past .lvph em { z-index: 1; }
+      [data-sec="plive"] .lvrec { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font: 500 12.5px/18px Roboto, sans-serif; color: #667085; } [data-sec="plive"] .lvrec svg { width: 15px; height: 15px; }
       @media (prefers-reduced-motion: reduce) { [data-sec="plive"] .lvs i { animation: none; } }`;
     document.head.append(ls2);
   }
