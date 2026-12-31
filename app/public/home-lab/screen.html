@@ -2653,6 +2653,7 @@ window.LAB = {
     { key: 'dvq', label: 'Peek colour (device data Q)', choices: [['', 'White glass (default)'], ['dvq=navy', 'Deep navy'], ['dvq=smoke', 'Smoked glass, dark see-through'], ['dvq=ink', 'Ink edge, white with a black outline']] },
     { key: 'dvst', label: 'Glucose reading (device data)', choices: [['', 'Fresh reading (default)'], ['dvst=stale', 'No recent reading']] },
     { key: 'plvs', label: 'Live Sessions state', choices: [['', 'Live now (default)'], ['plvs=up', 'Upcoming'], ['plvs=past', 'Past, nothing upcoming']] },
+    { key: 'lwin', label: 'Logging win (log anything on Today)', choices: [['', 'Aurora rise: tick and Logged (default)'], ['lwin=wave', 'Green wave with the pill, as before']] },
     { key: 'lvpast', label: 'Past session cue (with Past)', choices: [['', 'A. ENDED tag (default)'], ['lvpast=b', 'B. ENDED over 10 DEC in the tag'], ['lvpast=c', 'C. Faded photo, date tag'], ['lvpast=d', 'D. Last session by the heading'], ['lvpast=e', 'E. Held on 10 Dec under the title'], ['lvpast=f', 'F. Date tag only, as now']] },
     { key: 'refv', label: 'Refer & Earn card', choices: [['', 'P. Meal card: gift steps out (default)'], ['refv=a', 'A. Wallet card (old)'], ['refv=g', 'G. Gift a healthier start'], ['refv=c', 'C. You both win, split'], ['refv=d', 'D. Faces, get healthy together'], ['refv=f', 'F. Milestone ladder'], ['refv=h', 'H. Story card, art on top'], ['refv=k', 'K. Envelope, send a little care'], ['refv=m', 'M. Meal card: family scene, share row'], ['refv=n', 'N. Meal card: friends scene, compact'], ['refv=o', 'O. Meal card: who to invite chips'], ['refv=q', 'Q. Meal card: gift steps out, with scene']] },
     { key: 'pav', label: 'Avatar backdrop (Profile)', choices: [['', 'Light indigo (default)'], ['pav=gold', 'Soft gold']] },
@@ -3667,6 +3668,11 @@ window.LAB = {
       celebrate(gain, () => { render(); settle(items.map(x => x.id)); });
       loadOnce(R + 'flipcoin-toast.js?v=2').then(() => setTimeout(() => window.GFFlipcoin && GFFlipcoin.show(), 2000));
     };
+    // ?lwin=wave keeps the old green wave; the default is the standard Logged moment, Aurora rise (31 Dec, home-lab/log-anim.html A)
+    // the line says what was logged: one kind gets its own word (2 foods logged, 1 small move logged), a mix is activities
+    const NOUN = { food: ['food', 'foods'], ex: ['workout', 'workouts'], sm: ['small move', 'small moves'], mood: ['mood check-in', 'mood check-ins'], br: ['breathing session', 'breathing sessions'], me: ['me-time activity', 'me-time activities'], wd: ['wind-down', 'wind-downs'], tip: ['tip', 'tips'] };
+    const nn = items.length, nw = k1.length === 1 && NOUN[k1[0]] ? NOUN[k1[0]][nn === 1 ? 0 : 1] : nn === 1 ? 'activity' : 'activities';
+    if (q.get('lwin') !== 'wave') return loadOnce('logged-aurora.js?v=2').then(() => window.GFLogged ? GFLogged.play({ land, text: `${nn} ${nw} logged` }) : land());
     loadOnce(R + 'win-moment.js?v=14').then(() => {
       const ctl = window.WinMoment && WinMoment.begin(rect, names);
       if (!ctl) return land();
@@ -3695,8 +3701,9 @@ window.LAB = {
       PILL.forEach(([k, , v]) => { const pc = v > before[k] && root.querySelector(`.vStrip .p-${k} .pct`); if (pc) pc.innerHTML = `${before[k]}<small>%</small>`; });
       const nh = root.querySelector('.hscene'); if (nh && ghost && heroAsk && heroAsk.q !== oldQ) nh.classList.add('arrive');
       if (ghost) ashes(ghost);
-      setTimeout(() => scoreUp(before), SLOW() ? 0 : 1100);
+      setTimeout(() => scoreUp(before), SLOW() ? 0 : 350);   // quicker after a log (31 Dec): the climb starts as the light lifts
     };
+    if (document.querySelector('.lga')) { scrollTo(0, 0); return go(); }   // the Logged light still covers the screen: jump to the top under it, no glide
     if (scrollY > 8 && !SLOW()) { scrollTo({ top: 0, behavior: 'smooth' }); const t0 = Date.now(), wait = () => scrollY < 2 || Date.now() - t0 > 1100 ? setTimeout(go, 120) : requestAnimationFrame(wait); wait(); }
     else go();
   }
@@ -3726,7 +3733,7 @@ window.LAB = {
       const card = root.querySelector(`.vStrip .p-${k}`), pct = card && card.querySelector('.pct'); if (!pct) return;
       card.classList.remove('gain'); void card.offsetWidth; card.classList.add('gain');
       const plus = document.createElement('span'); plus.className = 'plus'; plus.textContent = `+${now - from}%`; card.append(plus); setTimeout(() => plus.remove(), 2300);
-      const D = SLOW() ? 1 : 1200, t0 = performance.now();
+      const D = SLOW() ? 1 : 800, t0 = performance.now();
       const tick = () => { const f = Math.min(1, Math.max(0, (performance.now() - t0) / D)), e = 1 - Math.pow(1 - f, 3); pct.innerHTML = `${Math.round(from + (now - from) * e)}<small>%</small>`; if (f < 1) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
       if (SLOW()) return;

@@ -32,7 +32,7 @@
   function ask(i, text, end, nopic) {
     if (text === lastQ) return; lastQ = text;
     if (first || !window.PORTAL.ask) { first = false; return window.PORTAL.ask(i, text, end, nopic); }
-    setTimeout(function () { window.PORTAL.ask(i, text, end, nopic); }, 1400);   // after a log: the score climbs first, then the next action arrives (quicker, 21 Dec)
+    setTimeout(function () { window.PORTAL.ask(i, text, end, nopic); }, 500);   // after a log: the score starts climbing, then the next action arrives (quicker again, 31 Dec)
   }
   // The questions, from the Hero logic doc (home-lab/hero-logic.html): one per meal and per part of the day (Shaheer, 31 Dec).
   // Any other meal falls back to Home's own line, What did you have for {meal name}? The day done: one of seven lines, no pictogram, no button.

@@ -284,6 +284,10 @@
         <p class="mlabel">Live Sessions card <small>on the Program tab</small></p>
         <div class="chips">${[['', 'Live now'], ['up', 'Upcoming'], ['past', 'Past']].map(([k, l]) => `<label class="chip"><input type="radio" name="lvst" value="${k}" ${(p.get('plvs') || '') === k ? 'checked' : ''}>${l}</label>`).join('')}</div>
       </div>
+      <div class="mods">
+        <p class="mlabel">Today hero <small>the next action portal</small></p>
+        <div class="chips">${[['', 'Dark'], ['orbspiral-light', 'Light']].map(([k, l]) => `<label class="chip"><input type="radio" name="hmode" value="${k}" ${(p.get('nph') === 'orbspiral-light' ? 'orbspiral-light' : '') === k ? 'checked' : ''}>${l}</label>`).join('')}</div>
+      </div>
         <p class="tgrp">Devices only <small>8</small></p>${all.filter(c => c.length).map(c => type(false, c)).join('')}${type(false, ['bpm'])}
         <p class="tgrp">Free <small>1</small></p>${type(false, [])}
       </div>
@@ -299,6 +303,7 @@
     }
     if (el.name === 'prog') p.set('prog', el.value);
     if (el.name === 'dvon') { const devs = list(p, 'devs'); if (el.value) { p.delete('dvw'); if (!devs.some(d => d === 'cgm' || d === 'ring')) p.set('devs', [...devs, 'cgm']); } else p.set('dvw', 'off'); }   // On is the default (C, pills above the nav)   // the peek needs a CGM or Ring, so On adds a CGM if there is none
+    if (el.name === 'hmode') { el.value ? p.set('nph', el.value) : p.delete('nph'); p.set('tab', 'today'); }   // Dark is the default Spiral; Light is its pale-tint window
     if (el.name === 'lvst') { el.value ? p.set('plvs', el.value) : p.delete('plvs'); p.set('tab', 'prog'); }   // the Live Sessions card's state, shown on the Program tab
     if (el.name === 'obon') el.value ? (p.get('obar') || p.set('obar', 'a'), p.set('tab', 'prog')) : p.delete('obar');   // on shows look A on the Program tab; the look itself is under Variations
     if (el.name === 'plans') { const s = [...document.querySelectorAll('#who [name=plans]:checked')].map(i => i.value); s.length ? p.set('plans', s) : p.set('plans', ''); }
